@@ -1,31 +1,34 @@
+---
+title: Cory 4-Layer Memory
+description: Local-first Cory 4-layer Markdown + SQLite WAL/FTS5 memory (USER.md, MEMORY.md, CONSTRAINTS.md, daily/), Dialectic User Model, and Knowledge Scribe.
+---
+
 # Cory 4-Layer Memory Engine
 
-The Cory Memory Engine provides persistent, structured, and sub-millisecond contextual memory for autonomous CoreBlow agents. It implements an immutable Single Memory Authority invariant where the Gateway microkernel is the exclusive single writer.
+**Cory** (`src/memory/cory.ts`) is CoreBlow's built-in, zero-cloud, local-first hybrid memory subsystem. Unlike external SaaS memory layers, Cory operates 100% offline using single-writer SQLite WAL + FTS5/BM25 (`< 2ms` recall) paired with human-readable Markdown source files.
 
-## Architecture & Layers
+## 4-Layer Cognitive Architecture
 
-Cory organizes memory into four distinct architectural layers:
+1. **Identity Layer (`USER.md`)**: Curated user profile, communication style, timezone, and preferred tooling (`charLimit: 1375`).
+2. **Durable Layer (`MEMORY.md`)**: Long-lived architectural decisions, repository conventions, and operational facts (`charLimit: 2200`, mirrored cleanly into workspaces).
+3. **Constraint Layer (`CONSTRAINTS.md`)**: Hard operational boundaries (`charLimit: 1500`) tagged with `immutableConstraint: true` so compactions never drop active safety guardrails.
+4. **Episodic Layer (`daily/YYYY-MM-DD.md`)**: Compact session summaries, daily activity logs, and searchable turn insights.
 
-1. **Layer 1: Identity (`IDENTITY.md`)**
-   - Defines the immutable persona, communication tone, and fundamental identity directives of the agent.
-2. **Layer 2: Durable Knowledge (`MEMORY.md`)**
-   - High-confidence facts, user preferences, and project-specific knowledge.
-   - Indexed via native SQLite WAL with hybrid full-text (BM25) search for `< 2ms` sub-millisecond retrieval without vector database bloat.
-3. **Layer 3: System Constraints (`CONSTRAINTS.md`)**
-   - Active operational guardrails and non-negotiable repository policies pinned directly to every conversation turn.
-4. **Layer 4: Episodic Memory (Session WAL)**
-   - Chronological turn logs and tool execution trajectories recorded with SHA-256 integrity checksums.
+## Dialectic User Model & Knowledge Scribe
 
-## Knowledge Scribe & Zero-Stall Compaction
+- **Dialectic Trust Zones (`src/memory/dialectic-user-model.ts`)**: Zone 0 (`public` / group) messages cannot silently overwrite private `USER.md` or durable `MEMORY.md` state; inferred signals (`communication_style`, `tech_stack`, `active_projects`, `hard_constraints`) stage in `PendingMemoryProposal` for explicit operator review.
+- **Knowledge Scribe & 3-Stage Compaction (`src/memory/knowledge-scribe.ts` & `src/memory/compaction.ts`)**: Compiles browsable wiki topic pages (`architecture`, `decisions`, `constraints`, `workflows`, `daily_log`, `identity`), protects `fact`/`preference` entries in `MemoryCompactor`, and runs `prepareZeroStallCompaction` with **(immutable)** governance tags.
 
-To prevent token context overflow while avoiding hallucinatory summarization, Cory uses the **Knowledge Scribe**:
-- Trajectories are distilled into durable memory notes before token budgets are exhausted.
-- Zero-stall prepared compaction preserves critical constraints across long conversations without blocking agent turns.
+## Managing Cory via CLI & API
 
-## Client Access
-
-All external surfaces (Desktop Studio, Web Cockpit, CLI) query memory via the Gateway REST endpoint:
-```http
-GET /api/cory/layers
-GET /api/cory/search?q=<query>
+```bash
+# Inspect and query Cory SQLite FTS5 + vector memory locally
+coreblow memory index --force
+coreblow memory search "CoreFlow deterministic gates"
 ```
+
+## Related Documentation
+
+- [Memory Architecture Design](/design/memory-architecture)
+- [Memory API](/api/memory-api)
+- [Memory Debugging](/debug/memory-debug)

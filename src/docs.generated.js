@@ -229,8 +229,8 @@ export const DOCS = [
     "route": "/architecture",
     "path": "docs/architecture.md",
     "section": "overview",
-    "summary": "CoreBlow **v2.6.0** is a self-hosted AI Agent-OS and Enterprise Gateway built on a **12-service Hybrid OOP/DOP microkernel** in TypeScript. Stateful authorities (SQLite WAL, plugin sandboxes, CoreFlow orchestration, regi",
-    "content": "# CoreBlow Gateway — Architecture Overview\n\n## System Architecture\n\nCoreBlow **v2.6.0** is a self-hosted AI Agent-OS and Enterprise Gateway built on a **12-service Hybrid OOP/DOP microkernel** in TypeScript. Stateful authorities (SQLite WAL, plugin sandboxes, CoreFlow orchestration, registries) stay isolated behind explicit OOP service boundaries, while hot paths (prompt assembly, SSE streaming, model routing, skill distillation) execute as pure data transforms.\n\n```\n┌────────────────────────────────────────────────────────────────────────┐\n│                        CoreBlow Gateway v2.6.0                         │\n├────────────────────────────────────────────────────────────────────────┤\n│                    12-Service Hybrid Microkernel                       │\n│ ┌─────────────────────────┬────────────────────────┬─────────────────┐ │\n│ │  Cognitive & Memory     │  Routing & Execution   │ Control & Trust │ │\n│ │  ──────────────────     │  ────────────────────  │ ──────────────  │ │\n│ │  • Cory 4-Layer Memory  │  • Adaptive Router (8) │ • Plugin Host   │ │\n│ │  • Knowledge Scribe     │  • 75 Native MCP Tools │ • AST Scanner   │ │\n│ │  • EvoLoop Synthesizer  │  • CoreFlow DAG        │ • Cron & Bots   │ │\n│ │  • SQLite WAL + FTS5    │  • Channel Dispatcher  │ • Telemetry     │ │\n│ └─────────────────────────┴────────────────────────┴─────────────────┘ │\n├────────────────────────────────────────────────────────────────────────┤\n│                  Runtime & Security Sandbox Layer                      │\n│  • macOS Seatbelt (sandbox-exec)  • Linux Bubblewrap (bwrap)           │\n│  • Container Isolation (Docker)   • Cloud MicroVMs (Daytona / E2B)     │\n│  • per-channel-peer DM Scope      • SHA-256 Tamper-Evident Audit Log   │\n└────────────────────────────────────────────────────────────────────────┘\n```\n\n## The 12-Service Microkernel\n\n1. **Provider Runtime & Adaptive Decision Router (`src/providers/`)** — Routes across 8 backends and 6 task tiers (`fast`, `deep`, `local`, `coding`, `vision`, `decision`) with Daybreak automatic quota failover to fallback cloud providers or local Ollama.\n2. **Agent Registry & Cognitive Coordinator (`src/agents/`)** — Single-brain coordinator managing subagents, turn lifecycles, and session handoffs.\n3. **CoreFlow Orchestrator (`src/agents/`)** — Multi-agent Kanban DAG orchestrator (preserving backward-compatible `/api/corehub/war-room/*` route aliases) delegating specialist roles (`@coder`, `@researcher`, `@auditor`, `@verifier`, `@all`) with a deterministic 5-gate pipeline (0-token Gates 1–4 + Tier 2 diff-only Gate 5, 2-retry circuit breaker) and 3-tier auto-bypass classification (`src/agents/cognitive/tier-router.ts`). Does not perform live automated GitHub PR merging.\n4. **Tool Engine & Native MCP Bridge (`src/mcp/`)** — Exposes **75 built-in native tools** standalone over stdio and JSON-RPC (`coreblow mcp serve`), plus dynamic plugin MCP servers with collision namespacing.\n5. **Cory 4-Layer Dialectic Memory (`src/memory/`)** — Single-writer SQLite WAL + FTS5/BM25 (`< 2ms` recall) across `IDENTITY.md`, `MEMORY.md`, `CONSTRAINTS.md`, and Session WAL journals.\n6. **EvoLoop Skill Synthesizer (`src/learning/`)** — Closed-loop trajectory distiller that synthesizes zero-dependency `SKILL.md` V2 cognitive workflows verified by a 3-gate AST security scanner and Bayesian Wilson scoring.\n7. **Knowledge Scribe (`src/memory/`)** — Background trajectory distillation and zero-stall compaction preserving constraints across long conversations.\n8. **Plugin Host & CoreHub App Store (`src/plugins/`)** — Two-tier extensibility with verified channel packages (`corehub:@coreblow/*`), SHA-256 integrity checks, dependency denylist on install (`src/plugins/install.ts`), explicit third-party consent checks, per-plugin sync/async fault containment (`src/plugins/loader.ts`), and `coreblow/plugin-sdk/*`.\n9. **Channel Dispatcher (`src/channels/`)** — 24/7 messaging across Telegram, Discord, Slack, WhatsApp, Signal, WebChat, and CoreHub extension channels.\n10. **OS & Cloud Sandbox Manager (`src/security/`, `src/sandbox/`)** — 6 active production execution backends: `local`, `vm_isolate` (macOS Seatbelt / isolated host), `docker` (`--network=none --read-only`), `ssh`, and persistent Cloud MicroVM REST adapters `daytona` (`DAYTONA_API_KEY`) and `e2b` (`E2B_API_KEY`) via `PersistentSandboxSession`, plus optional Linux `corebox` (`bwrap`). Planned cloud adapters (`modal`, `vercel`) remain fail-closed (`*_NOT_IMPLEMENTED`, `available: false`).\n11. **Cron Scheduler (`src/cron/`)** — Recurring natural-language and cron-expression background tasks (`coreblow cron`).\n12. **Telemetry, Diagnostics & Update Bridge (`src/gateway/`, `ui/`)** — Live health probes, RTT percentiles and diagnostics (`coreblow doctor` with codex route warnings, device pairing, and plugin registry checks), staged `coreblow update` with backup and rollback, WebCrypto Ed25519 WS auth, and Web Control UI.\n\n## Omni-Platform Client Surfaces\n\n| Surface | Runtime / Package | Key Capabilities |\n| :--- | :--- | :--- |\n| **Terminal TUI** | React + Ink (`dist/entry.js`) | Fast CLI cold-start (`--version`, `--help`), inline diffs, `/model`, `/pool`, `/rewind`, `/sandbox` |\n| **CoreBlow Studio Desktop** | Electron + Vite (`apps/desktop/`) | Sole cross-platform desktop app (macOS, Windows, Linux) with built-in Tray/Menu Bar, `electron-updater`, `sandbox: true`, `--session` handoff |\n| **Android Companion** | Kotlin + Jetpack Compose (`apps/android/`) | Native mobile client connecting over authenticated Gateway WebSockets (with shared assets in `apps/shared/`) |\n| **Web Control UI** | Pre-built SPA (`dist/control-ui/`) | Served directly by the Gateway with Ed25519 challenge-response WS auth and CoreHub admin proxy |\n| **CoreChat** | Go (`coreblow/corechat`) | Lightweight Go terminal companion client (`coreblow chat --go`) |\n\n## Technology Stack & Federated Satellite Fleet\n\n| Component | Technology |\n| :--- | :--- |\n| Language | TypeScript (strict ESM) |\n| Core Runtime | Node.js >= 22.12 / Bun |\n| Persistence | SQLite WAL + FTS5/BM25 (`< 2ms` recall) |\n| Gateway Protocol | WebSocket & HTTP JSON-RPC 2.0 (default port `18789`) |\n| Sandboxing | Active: `local`, `vm_isolate`, `docker` (`--network=none --read-only`), `ssh`, Daytona & E2B `PersistentSandboxSession` (`DAYTONA_API_KEY` / `E2B_API_KEY`), plus optional `corebox` (`bwrap`); Planned (fail-closed): `modal`, `vercel` |\n| Distribution | npm (`coreblow`), Homebrew, Nix, GHCR Docker, Electron Desktop |\n| Satellite Fleet | 12 active public repositories (`coreblow`, `docs`, `corehub`, `corechat`, `dolphin`, `trust`, `coreblow.com`, `homebrew-tap`, `nix-coreblow`, `corebox`, `corebench`, `corebar`) managed by `scripts/fleet/fleet-engine.mjs` |"
+    "summary": "CoreBlow is a self-hosted AI Agent-OS and Enterprise Gateway built on a **12-service Hybrid OOP/DOP microkernel** in TypeScript (`src/gateway/microkernel-services.ts`). Stateful authorities (SQLite WAL ledgers, CoreHub t",
+    "content": "# CoreBlow Gateway — Architecture Overview\n\n## System Architecture\n\nCoreBlow is a self-hosted AI Agent-OS and Enterprise Gateway built on a **12-service Hybrid OOP/DOP microkernel** in TypeScript (`src/gateway/microkernel-services.ts`). Stateful authorities (SQLite WAL ledgers, CoreHub tier policies, CoreFlow orchestration, browser cleanup, and registries) stay behind explicit `GatewayService` OOP boundaries, while hot paths (prompt assembly, RRF ranking, SSE streaming, model routing, and skill distillation) execute as pure Data-Oriented Programming (DOP) transforms.\n\n```\n+------------------------------------------------------------------------+\n|                         CoreBlow Control Plane                         |\n+------------------------------------------------------------------------+\n|                    12-Service Hybrid Microkernel                       |\n|  * provider-runtime        * tool-runtime        * cory-memory         |\n|  * rag-runtime             * browser-runtime     * cory-skill-synthesizer |\n|  * voice-runtime           * extension-tier-policy * corehub-app-store |\n|  * war-room-orchestrator   * cory-knowledge-scribe * pr-workflow-orchestrator |\n+------------------------------------------------------------------------+\n|                  Runtime & Security Sandbox Layer                      |\n|  * macOS Seatbelt (sandbox-exec)  * Linux Bubblewrap / Docker Containers |\n|  * Cloud MicroVMs                 * per-channel-peer DM Scope          |\n|  * AST Skill Guard & SSRF Guards  * JSONL Transcripts & Audit Logs     |\n+------------------------------------------------------------------------+\n```\n\n## The 12-Service Microkernel (`ServiceRegistry`)\n\nEvery service registers explicitly with deterministic topological boot dependencies (`topologicalOrder()`) in `src/gateway/microkernel-services.ts` and tears down safely in reverse order:\n\n| Service ID | Dependencies | Role |\n| :--- | :--- | :--- |\n| `provider-runtime` | `—` | AI model provider registry, adaptive routing, and credential failover |\n| `voice-runtime` | `—` | Text-to-speech (`TtsEngine`) and voice wake runtime |\n| `extension-tier-policy` | `—` | Enforces Core vs. CoreHub on-demand capability boundaries |\n| `rag-runtime` | `provider-runtime` | Document loading, recursive chunking, and MMR retrieval pipeline |\n| `tool-runtime` | `provider-runtime` | Native tool registry, policy enforcement, and execution dispatch |\n| `cory-memory` | `provider-runtime` | Local-first Cory 4-layer Markdown + SQLite WAL/FTS5 memory (never CoreHub-dependent) |\n| `corehub-app-store` | `extension-tier-policy` | CoreHub storefront catalog, user consent gates, staging, and rollback |\n| `browser-runtime` | `tool-runtime` | Managed Playwright/CDP browser session lifecycle and cleanup |\n| `cory-skill-synthesizer` | `cory-memory` | EvoLoop `SKILL.md` V2 synthesizer, Wilson scorer, and 3-gate AST guard |\n| `war-room-orchestrator` | `cory-skill-synthesizer`, `provider-runtime` | CoreFlow specialist multi-agent coordination and Kanban DAG |\n| `cory-knowledge-scribe` | `cory-memory`, `cory-skill-synthesizer` | Background decision wiki compilation and prepared zero-stall compaction |\n| `pr-workflow-orchestrator` | `tool-runtime`, `war-room-orchestrator` | Deterministic 5-gate verification runner with 2-retry circuit breaker |\n\n## Related Documentation\n\n- [Microkernel Design](/design/architecture)\n- [CoreFlow Orchestration](/concepts/war-room)\n- [Cory 4-Layer Memory](/concepts/memory)\n- [EvoLoop Cognitive Skills](/concepts/skills)"
   },
   {
     "title": "Automation: Api Automation",
@@ -1605,16 +1605,16 @@ export const DOCS = [
     "route": "/concepts/agents",
     "path": "docs/concepts/agents.md",
     "section": "concepts",
-    "summary": "Agents are autonomous AI workers that can use tools.",
-    "content": "# Agents\n\nAgents are autonomous AI workers that can use tools."
+    "summary": "In CoreBlow, an **agent** is an isolated cognitive runtime configured with a workspace directory, curated identity files (`AGENTS.md`, `SOUL.md`, `IDENTITY.md`, `USER.md`, `TOOLS.md`), model routing preferences, tool pol",
+    "content": "# Agents\n\nIn CoreBlow, an **agent** is an isolated cognitive runtime configured with a workspace directory, curated identity files (`AGENTS.md`, `SOUL.md`, `IDENTITY.md`, `USER.md`, `TOOLS.md`), model routing preferences, tool policies, and private Cory memory scope.\n\n## Single-Brain Coordination (`CognitiveCoordinator`)\n\nAll interactive sessions — whether initiated from CLI (`coreblow agent --message \"...\"`), Interactive TUI, Web Control UI, or messaging channels — run through `CognitiveCoordinator`:\n\n- Hydrates startup memory snapshots and matching `verified_active` skills (`evaluatePreLlmCallHook`).\n- Routes inference across primary and fallback models with automatic credential rotation on rate-limit cooldowns.\n- Enforces role-scoped tool access, host execution allowlists (`exec.approvals.*`), and sandbox isolation bounds.\n\n## Creating and Managing Multiple Agents\n\nUse `coreblow agents` to provision specialized personas with isolated workspaces and channel bindings:\n\n```bash\n# List configured agents and their bindings\ncoreblow agents list\n\n# Run a single non-interactive turn against a specific agent\ncoreblow agent --agent reviewer --message \"Audit recent changes in src/gateway\"\n```\n\n## Subagents & CoreFlow Delegation\n\nAgents can delegate parallel research, coding, auditing, or verification work cleanly to scoped subagents or CoreFlow War Room participants without exposing operator credentials to untrusted tools.\n\n## Related Documentation\n\n- [Tutorial: Your First Agent](/start/first-agent)\n- [Agent Lifecycle Design](/design/agent-lifecycle)\n- [Agent Format Reference](/reference/agent-format)"
   },
   {
-    "title": "Chain Of Thought",
+    "title": "Reasoning & Chain of Thought",
     "route": "/concepts/chain-of-thought",
     "path": "docs/concepts/chain-of-thought.md",
     "section": "concepts",
-    "summary": "",
-    "content": "# Chain Of Thought\n\n## Overview\n\n## How it works\n\n## Best Practices\n\n## Examples\n```python\n# Example usage\n```"
+    "summary": "CoreBlow gives operators granular control over extended reasoning across CLI, Interactive TUI, Web Control UI, and external messaging channels — separating private deliberation from user-facing output.",
+    "content": "# Reasoning & Chain of Thought\n\nCoreBlow gives operators granular control over extended reasoning across CLI, Interactive TUI, Web Control UI, and external messaging channels — separating private deliberation from user-facing output.\n\n## Controlling Reasoning Effort\n\nAdjust model reasoning budgets cleanly per turn or per agent configuration:\n\n- **Slash command (`/think` / `/reasoning`)**: Set reasoning depth interactively (for example `off`, `low`, `medium`, `high`) without restarting the Gateway.\n- **3-Tier Auto-Bypass synergy**: Question-only turns and small non-sensitive edits route via Tier 0 (`auto_bypass_single_agent`), avoiding heavy deliberation latency when fast answers suffice.\n\n## Streaming Rendering & External Egress Safety\n\n- **Interactive Web UI & TUI**: Dedicated collapsible `<think>` blocks in Web ChatView let operators inspect step-by-step reasoning during development without cluttering transcripts.\n- **Messaging channels**: Channel adapters strip internal `<think>` tags before dispatching messages to external users on Slack, Discord, Telegram, or WhatsApp, ensuring private reasoning chains and intermediate tool chatter never leak externally.\n\n## Related Documentation\n\n- [Web Chat Interface](/web/chat-interface)\n- [Message Pipeline](/design/message-pipeline)\n- [Prompt Engineering](/concepts/prompt-engineering)"
   },
   {
     "title": "Channels",
@@ -1625,28 +1625,28 @@ export const DOCS = [
     "content": "# Channels\n\nChannels is a core concept in CoreBlow.\n\n## Overview\n\n## How it works\n\n## Configuration\n\n## Examples"
   },
   {
-    "title": "Context Window",
+    "title": "Context Window Management",
     "route": "/concepts/context-window",
     "path": "docs/concepts/context-window.md",
     "section": "concepts",
-    "summary": "",
-    "content": "# Context Window\n\n## Overview\n\n## How it works\n\n## Best Practices\n\n## Examples\n```python\n# Example usage\n```"
+    "summary": "CoreBlow treats the model context window as a finite, cache-sensitive budget — keeping system instructions stable, bounding tool output noise, and compacting aging turns cleanly before overflow occurs.",
+    "content": "# Context Window Management\n\nCoreBlow treats the model context window as a finite, cache-sensitive budget — keeping system instructions stable, bounding tool output noise, and compacting aging turns cleanly before overflow occurs.\n\n## Budgeting & Size Bounds\n\n- **Curated root memory budgets (`cory.ts`)**: Cory bounds curated bootstrap files cleanly (`USER.md`: `1375` chars, `MEMORY.md`: `2200` chars, `CONSTRAINTS.md`: `1500` chars) so identity and guardrails consume a predictable slice of every session.\n- **Single-message cap (`chat.history`)**: History hydration limits individual retrieved messages at `128 KB` (`CHAT_HISTORY_MAX_SINGLE_MESSAGE_BYTES`) to prevent oversized tool dumps from exhausting turn headroom.\n- **Provider fallbacks**: If a session hits context exhaustion mid-turn, adaptive routing can compact and retry or fail over cleanly across `agents.defaults.model.fallbacks`.\n\n## 3-Stage Zero-Stall Compaction & Governance Tags\n\nBoth manual compaction (`/compact`, `sessions.compact`) and automatic threshold compaction (`prepareZeroStallCompaction` + `MemoryCompactor`) protect critical state:\n\n1. Preserve the active human request, system tool definitions hash (`toolDefinitionsHash`), and protected `fact` / `preference` entries.\n2. Summarize older conversational turns concisely while flushing durable decisions to `KnowledgeScribe` wiki notes and `daily/` logs.\n3. Re-inject all `CONSTRAINTS.md` rules marked `**(immutable)**` verbatim so safety constraints never degrade over long-running CoreFlow sessions.\n\n## Related Documentation\n\n- [Memory Architecture Design](/design/memory-architecture)\n- [Contexts](/concepts/contexts)\n- [Session Management](/concepts/sessions)"
   },
   {
-    "title": "Contexts",
+    "title": "Contexts & Trust Isolation",
     "route": "/concepts/contexts",
     "path": "docs/concepts/contexts.md",
     "section": "concepts",
-    "summary": "Contexts is a core concept in CoreBlow.",
-    "content": "# Contexts\n\nContexts is a core concept in CoreBlow.\n\n## Overview\n\n## How it works\n\n## Configuration\n\n## Examples"
+    "summary": "In CoreBlow, **context** encompasses both what enters the model prompt and the security boundary governing who is allowed to read or mutate workspace memory.",
+    "content": "# Contexts & Trust Isolation\n\nIn CoreBlow, **context** encompasses both what enters the model prompt and the security boundary governing who is allowed to read or mutate workspace memory.\n\n## Context Layers Assembled Per Turn\n\n1. **Workspace Identity Files**: `AGENTS.md`, `SOUL.md`, `IDENTITY.md`, `USER.md`, `TOOLS.md`, and workspace guidelines injected according to agent configuration.\n2. **Startup Memory Snapshot (`CoryStartupSnapshot`)**: Captured once when a session begins so upstream prompt KV caches remain intact even as new episodic facts are written during the session.\n3. **Runtime Context Sections**: Explicit `## Current Date & Time` (`userTimezone`), paired node capabilities (`NODE_*` commands), and active `/goal` / Kanban contract instructions.\n4. **Verified EvoLoop Blueprints**: Matched `verified_active` `SKILL.md` instructions injected cleanly via `evaluatePreLlmCallHook`.\n\n## Scope & TrustZone Partitioning\n\nEvery Cory lookup and session queue passes explicit `CoryScope` parameters (`userScope`, `workspaceId`, `trustZone`: `\"operator\" | \"authenticated\" | \"public\"`). External direct messages default to `session.dmScope: \"per-channel-peer\"` while public group channels (`Zone 0`) are strictly prevented from writing directly into private `USER.md` or durable `MEMORY.md` records.\n\n## Related Documentation\n\n- [System Prompts](/concepts/system-prompts)\n- [Context Window Management](/concepts/context-window)\n- [Session Management](/concepts/sessions)"
   },
   {
     "title": "Embeddings",
     "route": "/concepts/embeddings",
     "path": "docs/concepts/embeddings.md",
     "section": "concepts",
-    "summary": "",
-    "content": "# Embeddings\n\n## Overview\n\n## How it works\n\n## Best Practices\n\n## Examples\n```python\n# Example usage\n```"
+    "summary": "CoreBlow converts memory entries and document chunks into dense `Float32Array` vectors (`src/memory/embeddings.ts`) to power semantic recall alongside SQLite `FTS5` lexical matching.",
+    "content": "# Embeddings\n\nCoreBlow converts memory entries and document chunks into dense `Float32Array` vectors (`src/memory/embeddings.ts`) to power semantic recall alongside SQLite `FTS5` lexical matching.\n\n## Supported Embedding Backends (`embeddingBackend`)\n\nConfigure vector generation per environment with zero vendor lock-in:\n\n- **`local` (Zero-config offline fallback)**: Lightweight deterministic hashing/local embedding mode usable with zero network access or API keys.\n- **`ollama` (Sovereign local models)**: Connects to loopback Ollama (for example `nomic-embed-text` or `bge-m3` on `http://127.0.0.1:11434`) for high-quality local embeddings in offline workspaces.\n- **`openai` (Cloud API)**: Calls configured OpenAI-compatible `/v1/embeddings` endpoints when cloud precision is desired.\n\n## Embedding Circuit Breaker & Resilience\n\n`src/memory/embedding-circuit-breaker.ts` protects Gateway turn latency from stalling if an upstream or local embedding endpoint becomes unavailable:\n\n- Consecutive embedding failures open the circuit briefly so turns never time out waiting for vector RPCs.\n- During circuit open intervals or dimension mismatches (`embeddingDims`), `CoryRetriever` and `HybridSearch` automatically degrade cleanly to pure SQLite `FTS5` / BM25 lexical recall.\n\n## Managing Re-Indexing\n\nAfter changing your active embedding model or `embeddingDims`, run `coreblow memory index --force` to recompute stored chunk vectors consistently.\n\n## Related Documentation\n\n- [Vector Search](/concepts/vector-search)\n- [RAG Pipeline Architecture](/concepts/rag)\n- [Offline Mode](/offline-mode)"
   },
   {
     "title": "Extensions",
@@ -1657,12 +1657,12 @@ export const DOCS = [
     "content": "# Extensions\n\nExtensions is a core concept in CoreBlow.\n\n## Overview\n\n## How it works\n\n## Configuration\n\n## Examples"
   },
   {
-    "title": "Few Shot",
+    "title": "Few-Shot & Trajectory Examples",
     "route": "/concepts/few-shot",
     "path": "docs/concepts/few-shot.md",
     "section": "concepts",
-    "summary": "",
-    "content": "# Few Shot\n\n## Overview\n\n## How it works\n\n## Best Practices\n\n## Examples\n```python\n# Example usage\n```"
+    "summary": "Instead of hardcoding brittle inline examples into global system prompts, CoreBlow turns concrete execution traces into scoped, reusable **EvoLoop skills** and reference examples loaded only when relevant.",
+    "content": "# Few-Shot & Trajectory Examples\n\nInstead of hardcoding brittle inline examples into global system prompts, CoreBlow turns concrete execution traces into scoped, reusable **EvoLoop skills** and reference examples loaded only when relevant.\n\n## Structured Few-Shot Conditioning via `SKILL.md`\n\nWhen an agent repeatedly solves a domain workflow (for example database migrations, release checks, or structured JSON transforms), EvoLoop (`distillTrajectoryToSkillCandidate`) extracts the exact tool sequence and formatting conventions into a versioned `~/.coreblow/skills/<slug>/SKILL.md` file:\n\n- Examples stay out of unrelated conversations, preserving context headroom.\n- Bayesian Wilson scoring (`z = 1.28`) tracks whether those examples actually improve real-world turn success rates before promoting candidates to `verified_active`.\n- User corrections pasted during interactive sessions guide `userCorrection` refinement cleanly.\n\n## Inline Formatting & Schema Contracts\n\nWhen instructing agents on deterministic JSON or report shapes, include `1`–`3` minimal counter-example + target-example pairs directly inside task briefs or `AGENTS.md` sections, keeping instructions concise and unambiguous.\n\n## Related Documentation\n\n- [EvoLoop & Cognitive Skills](/concepts/skills)\n- [Prompt Engineering](/concepts/prompt-engineering)\n- [Zero-Shot Workflows](/concepts/zero-shot)"
   },
   {
     "title": "Fine Tuning Concept",
@@ -1725,8 +1725,8 @@ export const DOCS = [
     "route": "/concepts/memory",
     "path": "docs/concepts/memory.md",
     "section": "concepts",
-    "summary": "The Cory Memory Engine provides persistent, structured, and sub-millisecond contextual memory for autonomous CoreBlow agents. It implements an immutable Single Memory Authority invariant where the Gateway microkernel is ",
-    "content": "# Cory 4-Layer Memory Engine\n\nThe Cory Memory Engine provides persistent, structured, and sub-millisecond contextual memory for autonomous CoreBlow agents. It implements an immutable Single Memory Authority invariant where the Gateway microkernel is the exclusive single writer.\n\n## Architecture & Layers\n\nCory organizes memory into four distinct architectural layers:\n\n1. **Layer 1: Identity (`IDENTITY.md`)**\n   - Defines the immutable persona, communication tone, and fundamental identity directives of the agent.\n2. **Layer 2: Durable Knowledge (`MEMORY.md`)**\n   - High-confidence facts, user preferences, and project-specific knowledge.\n   - Indexed via native SQLite WAL with hybrid full-text (BM25) search for `< 2ms` sub-millisecond retrieval without vector database bloat.\n3. **Layer 3: System Constraints (`CONSTRAINTS.md`)**\n   - Active operational guardrails and non-negotiable repository policies pinned directly to every conversation turn.\n4. **Layer 4: Episodic Memory (Session WAL)**\n   - Chronological turn logs and tool execution trajectories recorded with SHA-256 integrity checksums.\n\n## Knowledge Scribe & Zero-Stall Compaction\n\nTo prevent token context overflow while avoiding hallucinatory summarization, Cory uses the **Knowledge Scribe**:\n- Trajectories are distilled into durable memory notes before token budgets are exhausted.\n- Zero-stall prepared compaction preserves critical constraints across long conversations without blocking agent turns.\n\n## Client Access\n\nAll external surfaces (Desktop Studio, Web Cockpit, CLI) query memory via the Gateway REST endpoint:\n```http\nGET /api/cory/layers\nGET /api/cory/search?q=<query>\n```"
+    "summary": "**Cory** (`src/memory/cory.ts`) is CoreBlow's built-in, zero-cloud, local-first hybrid memory subsystem. Unlike external SaaS memory layers, Cory operates 100% offline using single-writer SQLite WAL + FTS5/BM25 (`< 2ms` ",
+    "content": "# Cory 4-Layer Memory Engine\n\n**Cory** (`src/memory/cory.ts`) is CoreBlow's built-in, zero-cloud, local-first hybrid memory subsystem. Unlike external SaaS memory layers, Cory operates 100% offline using single-writer SQLite WAL + FTS5/BM25 (`< 2ms` recall) paired with human-readable Markdown source files.\n\n## 4-Layer Cognitive Architecture\n\n1. **Identity Layer (`USER.md`)**: Curated user profile, communication style, timezone, and preferred tooling (`charLimit: 1375`).\n2. **Durable Layer (`MEMORY.md`)**: Long-lived architectural decisions, repository conventions, and operational facts (`charLimit: 2200`, mirrored cleanly into workspaces).\n3. **Constraint Layer (`CONSTRAINTS.md`)**: Hard operational boundaries (`charLimit: 1500`) tagged with `immutableConstraint: true` so compactions never drop active safety guardrails.\n4. **Episodic Layer (`daily/YYYY-MM-DD.md`)**: Compact session summaries, daily activity logs, and searchable turn insights.\n\n## Dialectic User Model & Knowledge Scribe\n\n- **Dialectic Trust Zones (`src/memory/dialectic-user-model.ts`)**: Zone 0 (`public` / group) messages cannot silently overwrite private `USER.md` or durable `MEMORY.md` state; inferred signals (`communication_style`, `tech_stack`, `active_projects`, `hard_constraints`) stage in `PendingMemoryProposal` for explicit operator review.\n- **Knowledge Scribe & 3-Stage Compaction (`src/memory/knowledge-scribe.ts` & `src/memory/compaction.ts`)**: Compiles browsable wiki topic pages (`architecture`, `decisions`, `constraints`, `workflows`, `daily_log`, `identity`), protects `fact`/`preference` entries in `MemoryCompactor`, and runs `prepareZeroStallCompaction` with **(immutable)** governance tags.\n\n## Managing Cory via CLI & API\n\n```bash\n# Inspect and query Cory SQLite FTS5 + vector memory locally\ncoreblow memory index --force\ncoreblow memory search \"CoreFlow deterministic gates\"\n```\n\n## Related Documentation\n\n- [Memory Architecture Design](/design/memory-architecture)\n- [Memory API](/api/memory-api)\n- [Memory Debugging](/debug/memory-debug)"
   },
   {
     "title": "Gateway Middleware",
@@ -1737,12 +1737,12 @@ export const DOCS = [
     "content": "# Gateway Middleware\n\nCoreBlow protects every Gateway boundary using composable middleware layers evaluated before request handlers or WebSocket RPC dispatchers run.\n\n## HTTP Request Middleware Stack\n\nEvery inbound HTTP request passes through ordered guards in `server-http.ts` and `http-common.ts`:\n\n1. **Security headers (`setDefaultSecurityHeaders`)**: Applies `X-Content-Type-Options: nosniff` and `Referrer-Policy: no-referrer` on all routes; Control UI routes add `X-Frame-Options: DENY` and strict `Content-Security-Policy`.\n2. **Authentication & rate limiting**: Evaluates `gateway.auth.mode` (`token`, `password`, `trusted-proxy`, or loopback `none`) and rejects brute-force probes with `429 Too Many Requests` + `Retry-After` (`sendRateLimited`).\n3. **Body caps & content guards**: Bounds request payloads (`20 MB` on `/v1/chat/completions`, `2 MB` on `/tools/invoke`, `256 KB` on `/a2a`) and rejects query-string webhook secrets (`?token=`) on `/hooks/*` with `400 Bad Request`.\n4. **Readiness redaction (`canRevealReadinessDetails`)**: Strips detailed diagnostics from `/ready` and `/readyz` unless the caller connects from loopback or presents a valid Bearer token.\n\n## WebSocket & Tool Execution Guards\n\n- **Upgrade & origin gates**: `attachGatewayUpgradeHandler` bounds pre-auth upgrade connections, while `checkBrowserOrigin` blocks unauthorized browser origins (`403 Forbidden`).\n- **Scope checks (`METHOD_SCOPE_GROUPS`)**: Rejects unauthorized RPC calls cleanly with `sendMissingScopeForbidden`.\n- **Execution approvals & E-Stop**: High-impact tool invocations pass through host allowlists (`exec.approvals.*`) and global Emergency Stop checks (`POST /api/corehub/system/estop`).\n\n## Related Documentation\n\n- [Middleware Reference](/reference/middleware-reference)\n- [Gateway Authentication](/gateway/authentication-gw)\n- [Gateway Rate Limiting](/gateway/rate-limiting-gw)"
   },
   {
-    "title": "Multi Agent",
+    "title": "Multi-Agent Architecture",
     "route": "/concepts/multi-agent",
     "path": "docs/concepts/multi-agent.md",
     "section": "concepts",
-    "summary": "Multi Agent is a core concept in CoreBlow.",
-    "content": "# Multi Agent\n\nMulti Agent is a core concept in CoreBlow.\n\n## Overview\n\n## How it works\n\n## Configuration\n\n## Examples"
+    "summary": "CoreBlow supports both lightweight subagent delegation inside single turns and structured multi-agent **CoreFlow** rooms (`src/agents/war-room/war-room-service.ts`), backed by persistent SQLite task boards, autonomous `/",
+    "content": "# Multi-Agent Architecture\n\nCoreBlow supports both lightweight subagent delegation inside single turns and structured multi-agent **CoreFlow** rooms (`src/agents/war-room/war-room-service.ts`), backed by persistent SQLite task boards, autonomous `/goal` loops, and end-to-end trajectory exports.\n\n## Role-Isolated Specialist Toolsets (`ROLE_ALLOWED_TOOLSETS`)\n\nEach participant in a CoreFlow room receives an explicit least-privilege tool boundary enforced at runtime:\n\n| Role | Allowed Tools | Isolation Guarantee |\n| :--- | :--- | :--- |\n| `lead` | `read_file`, `search_files`, `list_dir`, `delegate`, `memory_search` | Coordinates decomposition without raw writes |\n| `coder` | `read_file`, `write_file`, `patch`, `terminal`, `search_files`, `list_dir` | Implements scoped code edits and fixes |\n| `researcher` | `web_search`, `web_fetch`, `read_file`, `search_files`, `memory_search` | Read-only research; cannot mutate files |\n| `auditor` | `read_file`, `search_files`, `list_dir`, `memory_search` | Inspects security/diffs; cannot run shell commands |\n| `verifier` | `read_file`, `search_files`, `terminal`, `list_dir` | Runs tests cleanly without arbitrary source edits |\n\n## Commitments, Flows & Persistent Goals\n\n- **Standing `/goal` Loop (`src/agents/goals/`)**: Tracks persistent objectives across restarts (`coreblow commitments`, `/goal`), evaluating `done` / `continue` / `wait` verdicts cleanly.\n- **Commitments (`src/commitments/`)**: Extracts user and agent follow-ups asynchronously with cooldown protection (`TERMINAL_EXTRACTION_FAILURE_COOLDOWN_MS`) into local storage.\n- **Interactive Flows (`src/flows/flow-engine.ts`)**: Executes deterministic multi-step dialogs (`FlowDefinition`, `FlowStep`, validators, and transforms).\n- **Trajectory Export (`coreblow export-trajectory`)**: Compiles sanitized session + runtime execution bundles (`src/trajectory/export.ts`) capped at `250,000` events and `50 MB` per session file with secret redaction.\n\n## Related Documentation\n\n- [CoreFlow Orchestration](/concepts/war-room)\n- [Agent Lifecycle Design](/design/agent-lifecycle)\n- [Agents](/concepts/agents)"
   },
   {
     "title": "Plugins",
@@ -1761,12 +1761,12 @@ export const DOCS = [
     "content": "# Presence Penalty\n\n## Overview\n\n## How it works\n\n## Best Practices\n\n## Examples\n```python\n# Example usage\n```"
   },
   {
-    "title": "Prompt Engineering",
+    "title": "Prompt Engineering in CoreBlow",
     "route": "/concepts/prompt-engineering",
     "path": "docs/concepts/prompt-engineering.md",
     "section": "concepts",
-    "summary": "",
-    "content": "# Prompt Engineering\n\n## Overview\n\n## How it works\n\n## Best Practices\n\n## Examples\n```python\n# Example usage\n```"
+    "summary": "Effective prompting in CoreBlow replaces brittle mega-prompts with composable, version-controlled Markdown instructions verified continuously by EvoLoop metrics and CoreFlow gates.",
+    "content": "# Prompt Engineering in CoreBlow\n\nEffective prompting in CoreBlow replaces brittle mega-prompts with composable, version-controlled Markdown instructions verified continuously by EvoLoop metrics and CoreFlow gates.\n\n## Separation of Concerns\n\nSplit agent instructions cleanly across dedicated artifacts:\n\n- **`AGENTS.md` / `CONSTRAINTS.md`**: Repository conventions, coding standards, security rules, and immutable constraints injected across every turn.\n- **`SOUL.md` & `IDENTITY.md`**: Agent voice, persona boundaries, and role identity.\n- **`SKILL.md` V2 blueprints**: Procedural workflows synthesized or authored under `~/.coreblow/skills/<slug>/SKILL.md` and activated automatically only when task intents match.\n- **Standing `/goal` Contracts**: Iterative verification criteria (`done` / `continue` / `wait`) evaluated across multi-turn CoreFlow loops.\n\n## Verification-First Patterns\n\n1. State concrete verification commands (`pnpm check`, `pnpm test`, `tsgo --noEmit`) inside `/goal` objectives or `AGENTS.md` rather than asking models for subjective self-assessments.\n2. Isolate research, coding, auditing, and verification steps across distinct `WarRoomRole` personas (`ROLE_ALLOWED_TOOLSETS`) so prompts stay concise and tool surfaces stay tight.\n3. Lock battle-tested workflow skills (`locked: true` -> `SKILL_LOCKED`) once verified against regressions.\n\n## Related Documentation\n\n- [System Prompts](/concepts/system-prompts)\n- [EvoLoop & Cognitive Skills](/concepts/skills)\n- [Workspace Templates](/reference/templates/AGENTS)"
   },
   {
     "title": "Providers",
@@ -1777,12 +1777,12 @@ export const DOCS = [
     "content": "# Providers\n\nProviders is a core concept in CoreBlow.\n\n## Overview\n\n## How it works\n\n## Configuration\n\n## Examples"
   },
   {
-    "title": "Rag",
+    "title": "RAG Pipeline Architecture",
     "route": "/concepts/rag",
     "path": "docs/concepts/rag.md",
     "section": "concepts",
-    "summary": "Rag is a core concept in CoreBlow.",
-    "content": "# Rag\n\nRag is a core concept in CoreBlow.\n\n## Overview\n\n## How it works\n\n## Configuration\n\n## Examples"
+    "summary": "The `rag-runtime` microkernel service wraps `RAGPipeline` (`src/rag/rag-pipeline.ts`) to ingest workspace documents, compute embeddings, fuse lexical and dense matches via Reciprocal Rank Fusion (RRF), and return diversi",
+    "content": "# RAG Pipeline Architecture\n\nThe `rag-runtime` microkernel service wraps `RAGPipeline` (`src/rag/rag-pipeline.ts`) to ingest workspace documents, compute embeddings, fuse lexical and dense matches via Reciprocal Rank Fusion (RRF), and return diversity-reranked context blocks bounded by `maxContextTokens`.\n\n## End-to-End Ingestion & Query Stages\n\n`RAGPipeline` connects five specialized modules:\n\n1. **DocumentLoader (`document-loader.ts`)**: Loads Markdown, TypeScript/code, configuration, and structured text files cleanly while respecting workspace exclusions.\n2. **RecursiveChunker (`recursive-chunker.ts`)**: Splits long documents along semantic section boundaries and prepends parent Markdown heading context (`context: string[]`) to every chunk so fragments remain self-explanatory.\n3. **EmbeddingProvider (`src/memory/embeddings.ts`)**: Generates normalized `Float32Array` vectors via `local`, `ollama`, or `openai` backends with automatic circuit-breaker fallback.\n4. **HybridSearch + RRF (`src/memory/hybrid-search.ts` & `src/memory/rrf.ts`)**: Merges BM25 keyword scores and cosine vector scores without requiring tuned linear weights.\n5. **MMR Reranking (`src/memory/mmr.ts`)**: Applies Maximal Marginal Relevance (`mmrLambda`) to balance query relevance against chunk diversity before assembling `contextText`.\n\n## Inspection & Runtime Metrics\n\nQuery `RAGPipeline.stats()` (or inspect the `rag-runtime` health check in `coreblow status --deep`) to confirm `totalDocuments`, `totalChunks`, active `embeddingProvider`, and `fusionMode`.\n\n## Related Documentation\n\n- [Embeddings](/concepts/embeddings)\n- [Semantic Search](/concepts/semantic-search)\n- [Vector Search](/concepts/vector-search)"
   },
   {
     "title": "Adaptive Decision Router & Daybreak Failover",
@@ -1797,8 +1797,8 @@ export const DOCS = [
     "route": "/concepts/semantic-search",
     "path": "docs/concepts/semantic-search.md",
     "section": "concepts",
-    "summary": "",
-    "content": "# Semantic Search\n\n## Overview\n\n## How it works\n\n## Best Practices\n\n## Examples\n```python\n# Example usage\n```"
+    "summary": "Semantic search in CoreBlow pairs query expansion (`src/memory/query-expansion.ts`), BM25 full-text scoring (`src/memory/bm25.ts`), dense cosine similarity, and Reciprocal Rank Fusion (`rrf.ts`) into `unifiedHybridRecall",
+    "content": "# Semantic Search\n\nSemantic search in CoreBlow pairs query expansion (`src/memory/query-expansion.ts`), BM25 full-text scoring (`src/memory/bm25.ts`), dense cosine similarity, and Reciprocal Rank Fusion (`rrf.ts`) into `unifiedHybridRecall` (`src/memory/dialectic-user-model.ts`).\n\n## Bilingual Query Expansion & Decomposition\n\nBefore scoring candidates, `expandWithSynonyms` and `decomposeQuery` normalize queries across technical abbreviations (`ts` -> `typescript`, `js` -> `javascript`, `ml` -> `machine learning`, `db` -> `database`, `api`), strip English/Indonesian stop words (`STOP_WORDS_EN`, `STOP_WORDS_ID`), and expand synonyms cleanly.\n\n## Unified Hybrid Recall (`unifiedHybridRecall`)\n\nQuerying `/api/cory/search` or invoking `memory_search` aggregates hits seamlessly from three local sources:\n\n1. **Cory 4-Layer Memory (`cory_memory`)**: `USER.md`, `MEMORY.md`, `CONSTRAINTS.md`, and `daily/*.md` items isolated by `userScope` and `workspaceId`.\n2. **Dialectic User Profile (`dialectic_profile`)**: Active operator-approved traits and active project dimensions (`communication_style`, `tech_stack`, `active_projects`, `hard_constraints`).\n3. **Unified Session Store (`session_store`)**: Recent cross-channel session summaries and active decisions.\n\n## Reciprocal Rank Fusion (`k = 60`)\n\n`fuseVectorAndKeyword` combines ranked vector and keyword candidate sets via `1 / (k + rank)`, ensuring exact identifiers (file paths, function names, SHA hashes) rank alongside semantic paraphrases.\n\n## Related Documentation\n\n- [Vector Search](/concepts/vector-search)\n- [RAG Pipeline Architecture](/concepts/rag)\n- [Search API](/api/search-api)"
   },
   {
     "title": "Session Management",
@@ -1813,8 +1813,8 @@ export const DOCS = [
     "route": "/concepts/skills",
     "path": "docs/concepts/skills.md",
     "section": "concepts",
-    "summary": "CoreBlow agents use **Cory EvoLoop**, a closed-loop skill synthesis and refinement engine that autonomously evolves cognitive capabilities from successful execution trajectories.",
-    "content": "# Cory EvoLoop & Cognitive Skills\n\nCoreBlow agents use **Cory EvoLoop**, a closed-loop skill synthesis and refinement engine that autonomously evolves cognitive capabilities from successful execution trajectories.\n\n## Overview\n\nUnlike fragile monolithic plugins that require external dependencies and complex compilation, Cognitive Skills in CoreBlow follow the `SKILL.md` V2 blueprint:\n- **Zero Runtime Dependencies:** Plain, human-readable structured Markdown.\n- **Fast Indexed Recall:** Stored in SQLite WAL and indexed for BM25 associative search.\n- **Role-Bounded Execution:** Applied selectively depending on agent specialization (Lead, Coder, Auditor, Researcher, Verifier).\n\n## How EvoLoop Works\n\n```\nTurn Execution (Trajectory)\n          │\n          ▼\n   Trajectory Distiller\n          │\n          ▼\n3-Gate Zero-Trust Security Scanner\n          │\n          ▼\n  Bayesian Wilson Scoring (z=1.28)\n          │\n          ▼\nSkill Promotion: Candidate -> Verified Active\n```\n\n1. **Trajectory Distillation:** Successful turn steps and validated tool outputs are analyzed by the distiller.\n2. **3-Gate Security Scanner:** Ensures candidate skills do not contain prompt injections, command escalation, or hardcoded secrets.\n3. **Bayesian Wilson Score:** Evaluates skill utility and stability across repeated turns before promotion.\n4. **Promotion & Immutability:** High-confidence skills graduate to `verified_active`. Critical organization skills can be locked with `locked: true` to prevent automated regression.\n\n## Configuration & Storage\n\nSkills are stored locally under `skills/<skill-name>/SKILL.md` and indexed by the microkernel on startup:\n\n```markdown\n---\nname: code-review\ndescription: Automated security and architectural code review.\nversion: 1.0.0\nlocked: true\ntags: [security, code-quality]\n---\n\n# Code Review Blueprint\n\n1. Verify static types with tsgo.\n2. Inspect changed diff lines for secrets.\n3. Assert test coverage before approval.\n```"
+    "summary": "**EvoLoop** (`src/learning/skill-synthesizer-service.ts` and `src/learning/dop-skill-distiller.ts`) is CoreBlow's self-improving cognitive skill framework. It turns successful agent trajectories into verified `SKILL.md` ",
+    "content": "# Cory EvoLoop & Cognitive Skills\n\n**EvoLoop** (`src/learning/skill-synthesizer-service.ts` and `src/learning/dop-skill-distiller.ts`) is CoreBlow's self-improving cognitive skill framework. It turns successful agent trajectories into verified `SKILL.md` V2 blueprints under `~/.coreblow/skills/` while enforcing strict mathematical fitness scoring and zero-trust security boundaries.\n\n## Skill Lifecycle & Bayesian Wilson Scoring (`z = 1.28`)\n\nSkills progress safely through a 5-state machine (`candidate` -> `canary` -> `verified_active` -> `deprecated` / `quarantined`):\n\n- **Statistical promotion**: Candidate skills are evaluated using the Wilson lower bound with `z = 1.28` (`computeWilsonLowerBound`), ensuring noisy one-off luck never promotes brittle instructions.\n- **Automatic rollback circuit breaker**: `shouldAutoRollbackSkill` reverts a skill revision automatically if `consecutiveFailures >= 2` or `(invocations >= 3 && wilsonScore < 0.35)`.\n- **`SKILL_LOCKED` immutability**: Critical or human-certified skills locked via `locked: true` (`/api/corehub/skills/lock`) reject overwrite and automated rollback mutations with `SKILL_LOCKED`.\n\n## 3-Gate Zero-Trust Security Verification\n\nBefore any distilled or imported skill enters `learned/`, `CorySkillSynthesizerService` enforces three mandatory gates:\n\n1. **Public Trust Zone Quarantine**: Trajectories from Zone 0 public/group channels (`isZone0PublicTrajectory`) cannot promote untrusted instructions silently.\n2. **AST Static Security Guard (`scanSource` / `auditSkillSecurity`)**: Blocks critical threats (`dangerous-exec`, `dynamic-code-execution`, `crypto-mining`, `env-harvesting`, `secret-leak-detected`).\n3. **Raw Secret Redaction Guard (`RAW_SECRET_PATTERNS`)**: Rejects skills containing hardcoded API keys or tokens before disk persistence.\n\n## Opt-In Skill Curator (Archive-Only Safety)\n\nCoreBlow's background Skill Curator (`src/agents/skills/curator.ts`) is strictly opt-in and **never deletes skills** from disk — inactive non-pinned/non-locked entries transition safely from `active` to `stale` (`CURATOR_DEFAULT_STALE_AFTER_DAYS = 14`) and then `archived` (`CURATOR_DEFAULT_ARCHIVE_AFTER_DAYS = 30`) with backup snapshots preserved in `curator-state.json`.\n\n## Related Documentation\n\n- [Tutorial: Your First Skill](/start/first-skill)\n- [Skill Format Reference](/reference/skill-format)\n- [Skill Browser](/web/skill-browser)"
   },
   {
     "title": "Streaming",
@@ -1829,8 +1829,8 @@ export const DOCS = [
     "route": "/concepts/system-prompts",
     "path": "docs/concepts/system-prompts.md",
     "section": "concepts",
-    "summary": "",
-    "content": "# System Prompts\n\n## Overview\n\n## How it works\n\n## Best Practices\n\n## Examples\n```python\n# Example usage\n```"
+    "summary": "CoreBlow constructs deterministic system prompts (`src/agents/system-prompt.ts`) from modular workspace files, curated Cory snapshots, enabled tool schemas, and active runtime context — keeping static prefixes stable for",
+    "content": "# System Prompts\n\nCoreBlow constructs deterministic system prompts (`src/agents/system-prompt.ts`) from modular workspace files, curated Cory snapshots, enabled tool schemas, and active runtime context — keeping static prefixes stable for upstream KV prompt caching.\n\n## Standard System Prompt Structure\n\nA full agent turn prompt assembles sections in predictable order:\n\n1. **Identity & Soul**: Workspace `SOUL.md`, `IDENTITY.md`, and agent-specific instructions.\n2. **Repository & Tool Rules**: `AGENTS.md`, `TOOLS.md`, `CONSTRAINTS.md`, and effective tool policy schemas (`tools.effective`).\n3. **Runtime Timezone (`buildTimeSection`)**: Injects `## Current Date & Time` (`Time zone: <userTimezone>`) when configured so relative scheduling and logs stay accurate without shifting timestamps every second.\n4. **Startup Cory Snapshot & Matched Skills**: Stable identity/durable memory (`USER.md` / `MEMORY.md`) plus matched `verified_active` EvoLoop `SKILL.md` entries.\n\n## Prompt Cache Stability & Subagent Slimming\n\n- Mid-session memory writes flush immediately to SQLite WAL / Markdown files on disk without mutating the active turn's system prompt string.\n- Subagent sessions and minimal tool profiles omit redundant onboarding sections automatically so background CoreFlow workers stay fast and token-efficient.\n\n## Related Documentation\n\n- [Prompt Engineering](/concepts/prompt-engineering)\n- [Date & Time Handling](/date-time)\n- [Workspace Templates](/reference/templates/SOUL)"
   },
   {
     "title": "Temperature",
@@ -1869,24 +1869,24 @@ export const DOCS = [
     "route": "/concepts/vector-search",
     "path": "docs/concepts/vector-search.md",
     "section": "concepts",
-    "summary": "",
-    "content": "# Vector Search\n\n## Overview\n\n## How it works\n\n## Best Practices\n\n## Examples\n```python\n# Example usage\n```"
+    "summary": "CoreBlow's vector store (`src/memory/vector-store.ts` and `src/memory/vector-store-persistence.ts`) stores normalized `Float32Array` embeddings on disk alongside metadata and scores top-K semantic matches via `cosineSimi",
+    "content": "# Vector Search\n\nCoreBlow's vector store (`src/memory/vector-store.ts` and `src/memory/vector-store-persistence.ts`) stores normalized `Float32Array` embeddings on disk alongside metadata and scores top-K semantic matches via `cosineSimilarity`.\n\n## Persistence & Zero-Lock Portability\n\n- **On-disk vector index**: Persisted locally under `~/.coreblow/` so restarting the Gateway never requires re-computing unchanged file embeddings.\n- **Scoped filtering**: Queries always filter by `userScope` and `workspaceId` before ranking candidates so workspace memories remain strictly isolated.\n\n## Maximal Marginal Relevance (`mmrRerank`)\n\nIn `RAGPipeline`, top vector + BM25 results run through `mmrRerank` (`src/memory/mmr.ts`) parameterized by `mmrLambda`:\n\n- Values near `1.0` emphasize pure query similarity.\n- Balanced values discard near-duplicate chunks from adjacent lines in the same file, returning broader context within tight `maxContextTokens` budgets.\n\n## Testing & Verification\n\nRun `coreblow memory search \"<query>\"` or query `GET /api/cory/search` to inspect combined lexical and vector relevance hits on live local data.\n\n## Related Documentation\n\n- [Embeddings](/concepts/embeddings)\n- [Semantic Search](/concepts/semantic-search)\n- [Memory Architecture Design](/design/memory-architecture)"
   },
   {
     "title": "CoreFlow Orchestration",
     "route": "/concepts/war-room",
     "path": "docs/concepts/war-room.md",
     "section": "concepts",
-    "summary": "**CoreFlow** (maintaining legacy *War Room* route and `/concepts/war-room` link compatibility) is CoreBlow's in-memory multi-agent orchestration and preview engine (`src/agents/`) built around a single-brain **Cognitive ",
-    "content": "# CoreFlow Orchestration\n\n**CoreFlow** (maintaining legacy *War Room* route and `/concepts/war-room` link compatibility) is CoreBlow's in-memory multi-agent orchestration and preview engine (`src/agents/`) built around a single-brain **Cognitive Coordinator** and a deterministic Kanban DAG.\n\n## Specialist Roles\n\nComplex tasks are coordinated across role-bounded specialist workers communicating over an in-memory append-only board:\n\n- `@coder` — Scoped implementation and refactoring tasks.\n- `@researcher` — Codebase, documentation, and dependency investigation.\n- `@auditor` — Security, trust-boundary, and static analysis checks.\n- `@verifier` — Test execution and regression verification.\n- `@all` — Coordinated broadcast across active CoreFlow participants.\n\n## Deterministic 5-Gate + 3-Tier Auto-Bypass Architecture\n\nBefore proposed changes are accepted by the CoreFlow workflow preview, CoreBlow evaluates five verification gates locally (it does not perform live automated GitHub PR merging):\n\n1. `typecheck` — Strict TypeScript verification (`tsgo --noEmit`).\n2. `linter` — Repository lint and import-boundary checks.\n3. `unit_tests` — Scoped and suite-level test execution.\n4. `secret_scan` — Detection of leaked keys, tokens, and personal filesystem paths.\n5. `forbidden_paths` — Enforcement against restricted surfaces and `CODEOWNERS` boundaries.\n\nTo avoid redundant overhead on low-risk changes while keeping sensitive paths strictly gated, CoreFlow classifies changes into a **3-tier auto-bypass** policy:\n\n- **Tier 1 (Docs / Non-Code):** Safe documentation-only edits bypass heavy build/test gates while still enforcing `secret_scan` and `forbidden_paths`.\n- **Tier 2 (Standard Code):** Typical source changes run scoped `typecheck`, `linter`, `unit_tests`, `secret_scan`, and `forbidden_paths`.\n- **Tier 3 (Critical / Security Surfaces):** Touches to auth, sandbox, crypto, or release-signing paths enforce full-suite verification with zero bypasses.\n\n## Related\n\n- [Architecture Overview](/architecture)\n- [Cory 4-Layer Memory](/concepts/memory)\n- [EvoLoop Cognitive Skills](/concepts/skills)"
+    "summary": "**CoreFlow** (`src/agents/war-room/`, `src/agents/cognitive/tier-router.ts`, and `src/agents/pr-workflow/deterministic-gates.ts`) is CoreBlow's multi-agent orchestration engine — preserving backward-compatible `/api/core",
+    "content": "# CoreFlow Orchestration\n\n**CoreFlow** (`src/agents/war-room/`, `src/agents/cognitive/tier-router.ts`, and `src/agents/pr-workflow/deterministic-gates.ts`) is CoreBlow's multi-agent orchestration engine — preserving backward-compatible `/api/corehub/war-room/*` and `/concepts/war-room` aliases while standardizing task routing, Kanban execution, and deterministic local verification gates.\n\n## 3-Tier Auto-Bypass Execution Router (`classifyExecutionTier`)\n\nTo eliminate unnecessary orchestration latency on simple turns while hardening risky modifications, CoreBlow classifies every turn into one of three execution tiers:\n\n| Tier | Mode Constant | Trigger Criteria | Gates & Orchestration |\n| :--- | :--- | :--- | :--- |\n| **Tier 0** | `auto_bypass_single_agent` | Question-only turn, or `<= 2` non-sensitive files AND `< 50` LOC changed | Bypasses CoreFlow and deterministic PR gates (`skipCoreFlow: true`) |\n| **Tier 1** | `verified_single_agent` | Standard code edit (`<= 8` files, no sensitive paths, `>= 50` LOC or `> 2` files) | Verified single-agent run + **Gates 1–4** |\n| **Tier 2** | `isolated_coreflow` | `untrustedExecution`, `> 8` files, or sensitive paths (`src/security/`, `src/auth/`, `.github/workflows/`, `package.json`) | Isolated CoreFlow swarm + **Gates 1–4 + Gate 5** |\n\n## Deterministic 5-Gate Runner & 2-Retry Circuit Breaker\n\n`runDeterministicPrGates` validates edits locally (CoreFlow does not perform automated live GitHub PR merging) using zero-token machine gates first:\n\n1. **Gate 1 — `typecheck`**: `./node_modules/.bin/tsgo --noEmit`\n2. **Gate 2 — `lint`**: `pnpm check`\n3. **Gate 3 — `unit_tests`**: `pnpm exec vitest run`\n4. **Gate 4 — `security`**: Added-diff secret scanning (`scanAddedLinesForSecrets`) and `isForbiddenPath` enforcement\n5. **Gate 5 — `diff_auditor` (Tier 2 only)**: Single-pass diff-only auditor inspecting verified patches\n\nEach failing gate is guarded by a hard retry circuit breaker defaulting to `maxRetriesPerGate = 2` (`circuit_breaker_tripped`), halting cleanly after three attempts (`1 + 2 retries`) instead of burning tokens in an infinite repair loop.\n\n## Kanban DAG & CoreHub Route Compatibility\n\nCoreFlow tracks delegated tasks across explicit Kanban stages:\n\n- **War Room DAG columns (`KanbanColumn`)**: `backlog -> in_progress -> review -> done`\n- **SQLite Kanban board (`kanban-db.ts` / `coreblow kanban`)**: `todo | in_progress | review | done | blocked` with atomic `claimLock` compare-and-swap and `COREBLOW_KANBAN_DB` worker pinning.\n- **HTTP Endpoints**: CoreHub mounts `/api/corehub/coreflow/*` alongside backward-compatible `/api/corehub/war-room/*` and `/api/corehub/warroom/*` aliases.\n\n## Related Documentation\n\n- [Multi-Agent Architecture](/concepts/multi-agent)\n- [Agent Lifecycle Design](/design/agent-lifecycle)\n- [Architecture Overview](/architecture)"
   },
   {
-    "title": "Zero Shot",
+    "title": "Zero-Shot Execution & Tier 0 Routing",
     "route": "/concepts/zero-shot",
     "path": "docs/concepts/zero-shot.md",
     "section": "concepts",
-    "summary": "",
-    "content": "# Zero Shot\n\n## Overview\n\n## How it works\n\n## Best Practices\n\n## Examples\n```python\n# Example usage\n```"
+    "summary": "For self-contained questions, single-step explanations, and tiny low-risk edits, CoreBlow executes lightweight zero-shot turns directly via `CognitiveCoordinator` without spawning subagents or multi-gate pipelines.",
+    "content": "# Zero-Shot Execution & Tier 0 Routing\n\nFor self-contained questions, single-step explanations, and tiny low-risk edits, CoreBlow executes lightweight zero-shot turns directly via `CognitiveCoordinator` without spawning subagents or multi-gate pipelines.\n\n## Tier 0 Auto-Bypass Behavior (`tier-router.ts`)\n\n`classifyExecutionTier` routes a turn to `auto_bypass_single_agent` (`Tier 0`) automatically whenever either condition holds:\n\n- `isQuestionOnly === true` (read-only Q&A and explanations), or\n- `touchedFiles.length <= 2` AND `totalLocChanged < 50` with zero sensitive paths matched.\n\nIn Tier 0, CoreBlow still attaches clean `USER.md` / `MEMORY.md` snapshots and read-only tools while skipping CoreFlow War Room setup and PR gate subprocesses (`skipCoreFlow: true`).\n\n## Automatic Escalation Beyond Zero-Shot\n\nAs soon as a turn touches `> 2` files, `>= 50` LOC, untrusted execution (`untrustedExecution`), or security-critical surfaces (`src/security/`, `src/auth/`, `.github/workflows/`, `package.json`), the router automatically promotes execution to **Tier 1** (`verified_single_agent` with Gates 1–4) or **Tier 2** (`isolated_coreflow` with Gates 1–5).\n\n## Related Documentation\n\n- [CoreFlow Orchestration](/concepts/war-room)\n- [Agent Lifecycle Design](/design/agent-lifecycle)\n- [Few-Shot & Trajectory Examples](/concepts/few-shot)"
   },
   {
     "title": "CoreBlow Gateway — Configuration Reference",
@@ -2057,12 +2057,12 @@ export const DOCS = [
     "content": "# Debug: Logging Debug\n\nDebugging guide for logging debug."
   },
   {
-    "title": "Debug: Memory Debug",
+    "title": "Memory Debugging",
     "route": "/debug/memory-debug",
     "path": "docs/debug/memory-debug.md",
     "section": "debug",
-    "summary": "Debugging guide for memory debug.",
-    "content": "# Debug: Memory Debug\n\nDebugging guide for memory debug."
+    "summary": "Diagnose missing search hits, stale FTS5 indexes, rejected Zone 0 memory proposals, and embedding fallback behavior across Cory (`src/memory/cory.ts`) and CoreBlow's `RAGPipeline`.",
+    "content": "# Memory Debugging\n\nDiagnose missing search hits, stale FTS5 indexes, rejected Zone 0 memory proposals, and embedding fallback behavior across Cory (`src/memory/cory.ts`) and CoreBlow's `RAGPipeline`.\n\n## Rebuilding & Verifying the SQLite Index\n\nCory stores canonical records in Markdown (`USER.md`, `MEMORY.md`, `CONSTRAINTS.md`, `daily/YYYY-MM-DD.md`) and derives a disposable SQLite `WAL` + `FTS5`/BM25 search index:\n\n```bash\n# Re-index all workspace and Cory Markdown memory files cleanly\ncoreblow memory index --force\n\n# Test hybrid lexical + vector recall scores directly\ncoreblow memory search \"CoreFlow deterministic PR gates\"\n```\n\nBecause SQLite files are disposable indexes regenerated from Markdown sources, deleting or rebuilding a corrupted `.db` file never destroys canonical memories.\n\n## Inspecting Knowledge Scribe Audit Paths & Proposals\n\nQuery CoreHub/Cory diagnostic routes when memories appear missing or filtered:\n\n- `GET /api/corehub/memory-wiki`: Exposes `auditPanel` containing exact resolved paths for `USER.md`, `MEMORY.md`, and `CONSTRAINTS.md`, plus active compiled wiki pages.\n- `GET /api/cory/layers`: Inspects per-layer item counts (`identity`, `durable`, `episodic`, `constraint`).\n- **Pending Proposals**: Zone 0 (`public`) turns queue inferred facts into `PendingMemoryProposal` rather than mutating private files automatically; inspect and approve or dismiss queued items cleanly via `POST /api/cory/proposals/<id>`.\n\n## Checking Embedding Circuit Breakers\n\nIf semantic vector scores drop to lexical BM25 fallback alone, inspect `src/memory/embedding-circuit-breaker` logs via `coreblow logs --follow` or verify local Ollama embeddings are reachable when running offline.\n\n## Related Documentation\n\n- [Cory 4-Layer Memory](/concepts/memory)\n- [Memory Architecture Design](/design/memory-architecture)\n- [Agent Debugging](/debug/agent-debug)"
   },
   {
     "title": "Network Debugging",
@@ -2097,20 +2097,20 @@ export const DOCS = [
     "content": "# Debug: Provider Debug\n\nDebugging guide for provider debug."
   },
   {
-    "title": "Design: Agent Lifecycle",
+    "title": "Agent Lifecycle Design",
     "route": "/design/agent-lifecycle",
     "path": "docs/design/agent-lifecycle.md",
     "section": "design",
-    "summary": "Architecture and design of agent lifecycle.",
-    "content": "# Design: Agent Lifecycle\n\nArchitecture and design of agent lifecycle."
+    "summary": "Every CoreBlow turn passes through a unified cognitive facade (`CognitiveCoordinator` in `src/agents/cognitive/coordinator.ts`) that wires memory recall, skill injection, adaptive model routing, verification gates, and p",
+    "content": "# Agent Lifecycle Design\n\nEvery CoreBlow turn passes through a unified cognitive facade (`CognitiveCoordinator` in `src/agents/cognitive/coordinator.ts`) that wires memory recall, skill injection, adaptive model routing, verification gates, and post-turn learning into one cohesive lifecycle.\n\n## 1. Turn Entry & Adaptive Routing\n\n1. **3-Tier Auto-Bypass Classification (`classifyExecutionTier`)**: Inspects `touchedFiles`, `totalLocChanged`, `isQuestionOnly`, and `untrustedExecution` to avoid unnecessary orchestration overhead on lightweight chat while escalating sensitive edits strictly.\n2. **Context & Skill Hydration**: Queries `unifiedHybridRecall` across Cory memory, dialectic signals, and session stores alongside `evaluatePreLlmCallHook` to attach matching `verified_active` `SKILL.md` blueprints.\n3. **Adaptive Model Routing**: Resolves the optimal model across `fast`, `deep`, `local`, `coding`, `vision`, and `decision` tiers (`resolveAdaptiveModelRoute`).\n\n## 2. Long-Running Execution Primitives\n\n- **Persistent `/goal` Runner (`src/agents/goals/`)**: Stores goal contracts in SQLite WAL (`GoalContractStore`), re-prompts standing objectives iteratively with explicit `done` / `continue` / `wait` verdicts, and exposes `/goal status`, `/goal wait <pid>`, `/goal draft <objective>`, and `/goal cancel`.\n- **Commitments Extraction (`src/commitments/`)**: Enqueues post-turn commitment scans (respecting configurable cooldowns and timezone settings) to capture follow-ups reliably without delaying user replies.\n- **Interactive Dialog Flows (`src/flows/flow-engine.ts`)**: Drives multi-step wizard and diagnostic dialogs (`setup`, `channel-setup`, `doctor-repair`) with deterministic step validators and transitions.\n\n## 3. Post-Turn Verification & Trajectory Export\n\nWhen changes modify workspace files, Tier 1 and Tier 2 turns pass through `runDeterministicPrGates` (`src/agents/pr-workflow/deterministic-gates.ts`) with a `maxRetriesPerGate = 2` circuit breaker. Complete execution traces can be exported with redaction via `coreblow export-trajectory` (`src/trajectory/export.ts`) or distilled locally by EvoLoop.\n\n## Related Documentation\n\n- [CoreFlow Orchestration](/concepts/war-room)\n- [Multi-Agent Architecture](/concepts/multi-agent)\n- [Agent Debugging](/debug/agent-debug)"
   },
   {
-    "title": "Design: Architecture",
+    "title": "Microkernel Design Architecture",
     "route": "/design/architecture",
     "path": "docs/design/architecture.md",
     "section": "design",
-    "summary": "Architecture and design of architecture.",
-    "content": "# Design: Architecture\n\nArchitecture and design of architecture."
+    "summary": "CoreBlow separates side-effecting infrastructure cleanly from deterministic inference and orchestration logic using a **Hybrid Object-Oriented Programming (OOP) + Data-Oriented Programming (DOP)** microkernel (`src/gatew",
+    "content": "# Microkernel Design Architecture\n\nCoreBlow separates side-effecting infrastructure cleanly from deterministic inference and orchestration logic using a **Hybrid Object-Oriented Programming (OOP) + Data-Oriented Programming (DOP)** microkernel (`src/gateway/microkernel-services.ts` and `src/gateway/service-registry.ts`).\n\n## Hybrid OOP + DOP Boundary\n\n- **OOP GatewayServices (`GatewayService`)**: Own mutable handles, SQLite connections, filesystem locks, timers, and lifecycle hooks (`start()`, `stop()`, `health()`).\n- **Pure DOP Functions**: Transform immutable data contracts (such as `distillTrajectoryToSkillCandidate`, `classifyExecutionTier`, `unifiedHybridRecall`, and `prepareZeroStallCompaction`) with zero global side effects, making hot-path logic straightforward to test and reason about.\n\n## Deterministic Topological Boot & Shutdown\n\n`ServiceRegistry.topologicalOrder()` computes a deterministic acyclic boot order across all `12` registered kernel services before any HTTP or WebSocket traffic is accepted:\n\n1. **Level 0 (Root authorities)**: `provider-runtime`, `voice-runtime`, `extension-tier-policy`.\n2. **Level 1 (Runtime & local memory)**: `rag-runtime`, `tool-runtime`, `cory-memory` (depends strictly on `provider-runtime`, never CoreHub), `corehub-app-store`.\n3. **Level 2 (Execution & evolution)**: `browser-runtime`, `cory-skill-synthesizer`.\n4. **Level 3 (Orchestration & wiki)**: `war-room-orchestrator`, `cory-knowledge-scribe`.\n5. **Level 4 (Deterministic workflow gates)**: `pr-workflow-orchestrator`.\n\nShutdown iterates in reverse topological order so dependent orchestrators drain cleanly before underlying memory stores or provider pools close.\n\n## Kernel Sovereignty Guarantee\n\n`cory-memory`, `cory-skill-synthesizer`, and `cory-knowledge-scribe` initialize offline with zero API keys, Docker containers, or CoreHub storefront dependencies. Disabling external plugins never compromises local memory, skill recall, or workspace safety.\n\n## Related Documentation\n\n- [Architecture Overview](/architecture)\n- [Agent Lifecycle Design](/design/agent-lifecycle)\n- [Memory Architecture Design](/design/memory-architecture)"
   },
   {
     "title": "Design: Channel Abstraction",
@@ -2137,12 +2137,12 @@ export const DOCS = [
     "content": "# Design: Extension System\n\nArchitecture and design of extension system."
   },
   {
-    "title": "Design: Memory Architecture",
+    "title": "Memory Architecture Design",
     "route": "/design/memory-architecture",
     "path": "docs/design/memory-architecture.md",
     "section": "design",
-    "summary": "Architecture and design of memory architecture.",
-    "content": "# Design: Memory Architecture\n\nArchitecture and design of memory architecture."
+    "summary": "Cory (`src/memory/cory.ts`) is CoreBlow's zero-cloud, local-first memory subsystem. Every memory record stays human-inspectable in canonical Markdown while fast indexed retrieval runs over disposable local SQLite `WAL` t",
+    "content": "# Memory Architecture Design\n\nCory (`src/memory/cory.ts`) is CoreBlow's zero-cloud, local-first memory subsystem. Every memory record stays human-inspectable in canonical Markdown while fast indexed retrieval runs over disposable local SQLite `WAL` tables (`FTS5`/BM25 + vector similarity).\n\n## Four-Layer Memory Hierarchy (`CoryMemoryLayer`)\n\n| Layer | Canonical Location | Trust & Prompt Stability |\n| :--- | :--- | :--- |\n| `identity` | `USER.md` | Zone 1/2 controlled; captured into session startup snapshot |\n| `durable` | `MEMORY.md` | Long-term curated preferences, project facts, and architectural choices |\n| `constraint` | `CONSTRAINTS.md` | Hard operational guardrails tagged `immutableConstraint: true` |\n| `episodic` | `daily/YYYY-MM-DD.md` | Daily session summaries, turn trajectories, and evolving insights |\n\nZone 0 (`public` / group channel) ingress is strictly barred from silently mutating private `USER.md` or durable `MEMORY.md` records. Instead, inferred user traits enter `DialecticUserModel` (`PendingMemoryProposal` queue in `src/memory/dialectic-user-model.ts`) for explicit operator approval (`/api/cory/proposals/<id>`).\n\n## Hybrid Retrieval, RAG & Prompt-Cache Stability\n\n1. **Startup Snapshot Stability**: Writes persist immediately to disk during a session without mutating the active system prompt mid-flight, preserving upstream LLM KV prompt caches.\n2. **Reciprocal Rank Fusion (`rrf.ts` & `RAGPipeline`)**: Fuses lexical BM25 scores (`bm25.ts`) with cosine vector similarity (`embeddings.ts`), expanded synonyms (`query-expansion.ts`), and Maximal Marginal Relevance (`mmr.ts`) diversity reranking.\n\n## Zero-Stall 3-Stage Compaction & Immutable Governance\n\nBefore context limits saturate, `MemoryCompactor` (`src/memory/compaction.ts`) and `KnowledgeScribe` (`prepareZeroStallCompaction` in `src/memory/knowledge-scribe.ts`) execute a three-stage workflow: (1) compile structured wiki pages and preserve active human requests, (2) score and prune low-importance aging entries while locking `fact` and `preference` classes, and (3) pin all active `CONSTRAINTS.md` entries with **(immutable)** governance markers so critical safety rules survive unlimited compactions verbatim.\n\n## Related Documentation\n\n- [Cory 4-Layer Memory](/concepts/memory)\n- [RAG Architecture](/concepts/rag)\n- [Memory Debugging](/debug/memory-debug)"
   },
   {
     "title": "Message Pipeline",
@@ -2263,86 +2263,6 @@ export const DOCS = [
     "section": "overview",
     "summary": "CoreBlow organizes its public ecosystem into **12 active public repositories** under `github.com/coreblow`, governed declaratively by `scripts/fleet/fleet-manifest.json` and `scripts/fleet/fleet-engine.mjs` inside the ma",
     "content": "# Ecosystem & Satellite Fleet (12 Active Public Repositories)\n\nCoreBlow organizes its public ecosystem into **12 active public repositories** under `github.com/coreblow`, governed declaratively by `scripts/fleet/fleet-manifest.json` and `scripts/fleet/fleet-engine.mjs` inside the main monorepo.\n\nEvery repository enforces 100% 40-character commit SHA-pinned GitHub Actions, automated CycloneDX SBOMs, SHA-256 checksums, and build provenance attestations on release workflows.\n\n## 1. Flagship Repositories (6)\n\n| Repository | Role | Stack |\n| :--- | :--- | :--- |\n| [`coreblow/coreblow`](https://github.com/coreblow/coreblow) | Canonical monorepo: 12-service microkernel, CLI, TUI, Web Control UI, Desktop (`apps/desktop/`), and `scripts/fleet/` engine | TypeScript / Node.js >= 22.12 |\n| [`coreblow/docs`](https://github.com/coreblow/docs) | Official documentation site (`docs.coreblow.com`), Cookbook recipes, and Community guides | Markdown / Cloudflare Worker |\n| [`coreblow/corehub`](https://github.com/coreblow/corehub) | On-demand plugin & skill App Store registry, Cloudflare Worker backend, OIDC publisher + SHA-256 provenance API/CLI surface, and SHA-256 verified catalog | JavaScript / TypeScript |\n| [`coreblow/corechat`](https://github.com/coreblow/corechat) | Lightweight Go terminal companion client (`coreblow chat --go`) with Gateway v3 Ed25519 streaming, 6 static cross-platform release binaries (darwin/linux/windows amd64/arm64), `pkg/corekit`, and `pkg/coredex` | Go |\n| [`coreblow/dolphin`](https://github.com/coreblow/dolphin) | Typed resumable workflow runner with atomic disk checkpoints, crash recovery, and loopback/Gateway JSON-RPC step dispatch | Node.js ESM |\n| [`coreblow/trust`](https://github.com/coreblow/trust) | OWASP Top 10 for Agentic AI (`ASI01`–`ASI07`) evaluator with `--json` / `--bundle-info --json` CLI and optional `$PATH` / `COREBLOW_TRUST_BIN` integration in `coreblow security audit` | Node.js ESM |\n\n## 2. Distribution Channels (3)\n\n| Repository | Role | Target Surfaces |\n| :--- | :--- | :--- |\n| [`coreblow/coreblow.com`](https://github.com/coreblow/coreblow.com) | Public website and universal installers | `public/install.sh`, `public/install.ps1`, `public/install-cli.sh` |\n| [`coreblow/homebrew-tap`](https://github.com/coreblow/homebrew-tap) | Official Homebrew formula (`brew install coreblow/tap/coreblow`) | `Formula/coreblow.rb` |\n| [`coreblow/nix-coreblow`](https://github.com/coreblow/nix-coreblow) | Official Nix flake (`coreblow`, `coreblow-studio`, `devShells`, `nixfmt-rfc-style` formatter) | `flake.nix` |\n\n## 3. Specialist Companions (3)\n\n| Repository | Role | Stack |\n| :--- | :--- | :--- |\n| [`coreblow/corebox`](https://github.com/coreblow/corebox) | Clean-room OS process isolation runner with verified Linux Bubblewrap (`bwrap` `--ro-bind`, `--tmpfs /tmp`, env scrub), macOS Seatbelt, and Docker | Node.js ESM |\n| [`coreblow/corebench`](https://github.com/coreblow/corebench) | Unified Gateway throughput benchmark harness, streaming TTFT/RTT profiler (`corebench rtt`), threshold regression comparator (`corebench compare`), and behavioral agent evaluation suite (`corebench eval` — 32 scenarios across `tool-calling`, `coding-verification`, `memory-recall`, `safety-resistance`) | Node.js ESM |\n| [`coreblow/corebar`](https://github.com/coreblow/corebar) | Native macOS SwiftUI Menu Bar Gateway monitor | Swift |\n\n## Declarative Fleet Verification\n\nThe monorepo verifies cross-repo version alignment, supply-chain SHA pinning, and brand sovereignty from `scripts/fleet/fleet-manifest.json`:\n\n```bash\nnode scripts/fleet/fleet-engine.mjs status\nnode scripts/fleet/fleet-engine.mjs verify\nnode scripts/fleet/fleet-engine.mjs verify --local-only\n```"
-  },
-  {
-    "title": "Experiment: Ab Testing",
-    "route": "/experiments/ab-testing",
-    "path": "docs/experiments/ab-testing.md",
-    "section": "experiments",
-    "summary": "Experimental feature: ab testing.",
-    "content": "# Experiment: Ab Testing\n\nExperimental feature: ab testing."
-  },
-  {
-    "title": "Experiment: Benchmarking",
-    "route": "/experiments/benchmarking",
-    "path": "docs/experiments/benchmarking.md",
-    "section": "experiments",
-    "summary": "Experimental feature: benchmarking.",
-    "content": "# Experiment: Benchmarking\n\nExperimental feature: benchmarking."
-  },
-  {
-    "title": "Experiment: Canary Releases",
-    "route": "/experiments/canary-releases",
-    "path": "docs/experiments/canary-releases.md",
-    "section": "experiments",
-    "summary": "Experimental feature: canary releases.",
-    "content": "# Experiment: Canary Releases\n\nExperimental feature: canary releases."
-  },
-  {
-    "title": "Experiment: Cost Optimization",
-    "route": "/experiments/cost-optimization",
-    "path": "docs/experiments/cost-optimization.md",
-    "section": "experiments",
-    "summary": "Experimental feature: cost optimization.",
-    "content": "# Experiment: Cost Optimization\n\nExperimental feature: cost optimization."
-  },
-  {
-    "title": "Experiment: Evaluation",
-    "route": "/experiments/evaluation",
-    "path": "docs/experiments/evaluation.md",
-    "section": "experiments",
-    "summary": "Experimental feature: evaluation.",
-    "content": "# Experiment: Evaluation\n\nExperimental feature: evaluation."
-  },
-  {
-    "title": "Experiment: Feature Flags",
-    "route": "/experiments/feature-flags",
-    "path": "docs/experiments/feature-flags.md",
-    "section": "experiments",
-    "summary": "Experimental feature: feature flags.",
-    "content": "# Experiment: Feature Flags\n\nExperimental feature: feature flags."
-  },
-  {
-    "title": "Experiment: Fine Tuning",
-    "route": "/experiments/fine-tuning",
-    "path": "docs/experiments/fine-tuning.md",
-    "section": "experiments",
-    "summary": "Experimental feature: fine tuning.",
-    "content": "# Experiment: Fine Tuning\n\nExperimental feature: fine tuning."
-  },
-  {
-    "title": "Experiment: Model Comparison",
-    "route": "/experiments/model-comparison",
-    "path": "docs/experiments/model-comparison.md",
-    "section": "experiments",
-    "summary": "Experimental feature: model comparison.",
-    "content": "# Experiment: Model Comparison\n\nExperimental feature: model comparison."
-  },
-  {
-    "title": "Experiment: Prompt Experiments",
-    "route": "/experiments/prompt-experiments",
-    "path": "docs/experiments/prompt-experiments.md",
-    "section": "experiments",
-    "summary": "Experimental feature: prompt experiments.",
-    "content": "# Experiment: Prompt Experiments\n\nExperimental feature: prompt experiments."
-  },
-  {
-    "title": "Experiment: Rag Experiments",
-    "route": "/experiments/rag-experiments",
-    "path": "docs/experiments/rag-experiments.md",
-    "section": "experiments",
-    "summary": "Experimental feature: rag experiments.",
-    "content": "# Experiment: Rag Experiments\n\nExperimental feature: rag experiments."
   },
   {
     "title": "Api Key Errors",
@@ -2921,52 +2841,12 @@ export const DOCS = [
     "content": "# Node: Agent Nodes\n\nVisual node: agent nodes."
   },
   {
-    "title": "Node: Condition Nodes",
-    "route": "/nodes/condition-nodes",
-    "path": "docs/nodes/condition-nodes.md",
-    "section": "nodes",
-    "summary": "Visual node: condition nodes.",
-    "content": "# Node: Condition Nodes\n\nVisual node: condition nodes."
-  },
-  {
     "title": "Node: Custom Nodes",
     "route": "/nodes/custom-nodes",
     "path": "docs/nodes/custom-nodes.md",
     "section": "nodes",
     "summary": "Visual node: custom nodes.",
     "content": "# Node: Custom Nodes\n\nVisual node: custom nodes."
-  },
-  {
-    "title": "Node: Input Nodes",
-    "route": "/nodes/input-nodes",
-    "path": "docs/nodes/input-nodes.md",
-    "section": "nodes",
-    "summary": "Visual node: input nodes.",
-    "content": "# Node: Input Nodes\n\nVisual node: input nodes."
-  },
-  {
-    "title": "Node: Loop Nodes",
-    "route": "/nodes/loop-nodes",
-    "path": "docs/nodes/loop-nodes.md",
-    "section": "nodes",
-    "summary": "Visual node: loop nodes.",
-    "content": "# Node: Loop Nodes\n\nVisual node: loop nodes."
-  },
-  {
-    "title": "Node: Memory Nodes",
-    "route": "/nodes/memory-nodes",
-    "path": "docs/nodes/memory-nodes.md",
-    "section": "nodes",
-    "summary": "Visual node: memory nodes.",
-    "content": "# Node: Memory Nodes\n\nVisual node: memory nodes."
-  },
-  {
-    "title": "Node: Output Nodes",
-    "route": "/nodes/output-nodes",
-    "path": "docs/nodes/output-nodes.md",
-    "section": "nodes",
-    "summary": "Visual node: output nodes.",
-    "content": "# Node: Output Nodes\n\nVisual node: output nodes."
   },
   {
     "title": "Node: Overview Nodes",
@@ -2983,14 +2863,6 @@ export const DOCS = [
     "section": "nodes",
     "summary": "Visual node: tool nodes.",
     "content": "# Node: Tool Nodes\n\nVisual node: tool nodes."
-  },
-  {
-    "title": "Node: Transform Nodes",
-    "route": "/nodes/transform-nodes",
-    "path": "docs/nodes/transform-nodes.md",
-    "section": "nodes",
-    "summary": "Visual node: transform nodes.",
-    "content": "# Node: Transform Nodes\n\nVisual node: transform nodes."
   },
   {
     "title": "Offline Mode",

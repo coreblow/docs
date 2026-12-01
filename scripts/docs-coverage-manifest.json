@@ -94,7 +94,6 @@
         "docs/design/memory-architecture.md",
         "docs/debug/agent-debug.md",
         "docs/debug/memory-debug.md",
-        "docs/experiments/**",
         "docs/start/first-agent.md",
         "docs/start/first-skill.md",
         "docs/reference/agent-format.md",
