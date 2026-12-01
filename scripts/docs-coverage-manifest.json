@@ -195,7 +195,7 @@
     {
       "id": "channels-automation",
       "name": "Channels, Pairing & Automation",
-      "status": "in_progress",
+      "status": "enforced",
       "sourceOfTruth": [],
       "globs": [
         "docs/channels/**",

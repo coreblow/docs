@@ -233,52 +233,52 @@ export const DOCS = [
     "content": "# CoreBlow Gateway — Architecture Overview\n\n## System Architecture\n\nCoreBlow is a self-hosted AI Agent-OS and Enterprise Gateway built on a **12-service Hybrid OOP/DOP microkernel** in TypeScript (`src/gateway/microkernel-services.ts`). Stateful authorities (SQLite WAL ledgers, CoreHub tier policies, CoreFlow orchestration, browser cleanup, and registries) stay behind explicit `GatewayService` OOP boundaries, while hot paths (prompt assembly, RRF ranking, SSE streaming, model routing, and skill distillation) execute as pure Data-Oriented Programming (DOP) transforms.\n\n```\n+------------------------------------------------------------------------+\n|                         CoreBlow Control Plane                         |\n+------------------------------------------------------------------------+\n|                    12-Service Hybrid Microkernel                       |\n|  * provider-runtime        * tool-runtime        * cory-memory         |\n|  * rag-runtime             * browser-runtime     * cory-skill-synthesizer |\n|  * voice-runtime           * extension-tier-policy * corehub-app-store |\n|  * war-room-orchestrator   * cory-knowledge-scribe * pr-workflow-orchestrator |\n+------------------------------------------------------------------------+\n|                  Runtime & Security Sandbox Layer                      |\n|  * macOS Seatbelt (sandbox-exec)  * Linux Bubblewrap / Docker Containers |\n|  * Cloud MicroVMs                 * per-channel-peer DM Scope          |\n|  * AST Skill Guard & SSRF Guards  * JSONL Transcripts & Audit Logs     |\n+------------------------------------------------------------------------+\n```\n\n## The 12-Service Microkernel (`ServiceRegistry`)\n\nEvery service registers explicitly with deterministic topological boot dependencies (`topologicalOrder()`) in `src/gateway/microkernel-services.ts` and tears down safely in reverse order:\n\n| Service ID | Dependencies | Role |\n| :--- | :--- | :--- |\n| `provider-runtime` | `—` | AI model provider registry, adaptive routing, and credential failover |\n| `voice-runtime` | `—` | Text-to-speech (`TtsEngine`) and voice wake runtime |\n| `extension-tier-policy` | `—` | Enforces Core vs. CoreHub on-demand capability boundaries |\n| `rag-runtime` | `provider-runtime` | Document loading, recursive chunking, and MMR retrieval pipeline |\n| `tool-runtime` | `provider-runtime` | Native tool registry, policy enforcement, and execution dispatch |\n| `cory-memory` | `provider-runtime` | Local-first Cory 4-layer Markdown + SQLite WAL/FTS5 memory (never CoreHub-dependent) |\n| `corehub-app-store` | `extension-tier-policy` | CoreHub storefront catalog, user consent gates, staging, and rollback |\n| `browser-runtime` | `tool-runtime` | Managed Playwright/CDP browser session lifecycle and cleanup |\n| `cory-skill-synthesizer` | `cory-memory` | EvoLoop `SKILL.md` V2 synthesizer, Wilson scorer, and 3-gate AST guard |\n| `war-room-orchestrator` | `cory-skill-synthesizer`, `provider-runtime` | CoreFlow specialist multi-agent coordination and Kanban DAG |\n| `cory-knowledge-scribe` | `cory-memory`, `cory-skill-synthesizer` | Background decision wiki compilation and prepared zero-stall compaction |\n| `pr-workflow-orchestrator` | `tool-runtime`, `war-room-orchestrator` | Deterministic 5-gate verification runner with 2-retry circuit breaker |\n\n## Related Documentation\n\n- [Microkernel Design](/design/architecture)\n- [CoreFlow Orchestration](/concepts/war-room)\n- [Cory 4-Layer Memory](/concepts/memory)\n- [EvoLoop Cognitive Skills](/concepts/skills)"
   },
   {
-    "title": "Automation: Api Automation",
+    "title": "API Automation",
     "route": "/automation/api-automation",
     "path": "docs/automation/api-automation.md",
     "section": "automation",
-    "summary": "Automation: api automation.",
-    "content": "# Automation: Api Automation\n\nAutomation: api automation."
+    "summary": "Beyond CLI scripts and messaging bots, external services and scripts can automate CoreBlow directly through the Gateway's authenticated **HTTP endpoints** and **WebSocket JSON-RPC** control plane.",
+    "content": "# API Automation\n\nBeyond CLI scripts and messaging bots, external services and scripts can automate CoreBlow directly through the Gateway's authenticated **HTTP endpoints** and **WebSocket JSON-RPC** control plane.\n\n## 1. Direct Tool Invocation (`POST /tools/invoke`)\n\nInvoke registered agent tools synchronously over HTTP with bearer token authentication:\n\n```bash\ncurl -sS http://127.0.0.1:18789/tools/invoke \\\n  -H \"Authorization: Bearer $COREBLOW_GATEWAY_TOKEN\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"tool\": \"sessions_list\",\n    \"action\": \"json\",\n    \"args\": {},\n    \"sessionKey\": \"agent:main:main\"\n  }'\n```\n\nRespects tool policy, profile restrictions, and sandbox constraints identically to interactive sessions.\n\n## 2. OpenAI-Compatible Chat Completions (`/v1/chat/completions`)\n\nExisting SDKs and scripts can target CoreBlow models, memory, and agent personas using standard OpenAI client libraries pointed at `http://127.0.0.1:18789/v1` (with `COREBLOW_GATEWAY_TOKEN` as the API key). See [OpenAI Compatibility](/gateway/openai-compat).\n\n## 3. WebSocket JSON-RPC & Cron RPC\n\nLong-running controllers, Node Hosts, and admin tools connect to the Gateway WebSocket endpoint (`ws://127.0.0.1:18789`) to call typed RPC methods such as `cron.list`, `cron.add`, `cron.run`, `sessions.list`, and `agent`.\n\n## Related Pages\n\n- [Gateway HTTP & OpenAI APIs](/gateway/api) — Complete HTTP endpoint documentation\n- [OpenAI Compatibility](/gateway/openai-compat) — Streaming SSE & model routing\n- [CLI: gateway](/cli/gateway) — Token management and Gateway runtime flags"
   },
   {
-    "title": "Automation: Ci Cd",
+    "title": "CI/CD Automation",
     "route": "/automation/ci-cd",
     "path": "docs/automation/ci-cd.md",
     "section": "automation",
-    "summary": "Automation: ci cd.",
-    "content": "# Automation: Ci Cd\n\nAutomation: ci cd."
+    "summary": "CoreBlow supports deterministic, non-interactive execution inside GitHub Actions, GitLab CI, Buildkite, and self-hosted runners using machine-readable `--json` outputs and headless environment authentication.",
+    "content": "# CI/CD Automation\n\nCoreBlow supports deterministic, non-interactive execution inside GitHub Actions, GitLab CI, Buildkite, and self-hosted runners using machine-readable `--json` outputs and headless environment authentication.\n\n## Non-Interactive Environment Variables\n\nSet these variables in CI environments to avoid interactive TTY prompts or credential popups:\n\n| Variable | Effect |\n| --- | --- |\n| `CI=true` | Suppresses interactive spinners and color escapes where appropriate |\n| `COREBLOW_GATEWAY_TOKEN` | Authenticates CLI subcommands against an external/service Gateway without prompting |\n| Provider keys (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, etc.) | Supplies stateless model credentials cleanly via CI secrets |\n\n## Running Headless Agent Steps (`--json`)\n\nUse `--local` (standalone embedded execution) or point at a running Gateway container, and request structured JSON output for downstream parsing:\n\n```bash\ncoreblow agent \\\n  --local \\\n  --message \"Summarize breaking API changes in git diff origin/main...HEAD\" \\\n  --json > agent-report.json\n```\n\n## Non-Interactive Verification Commands\n\nInclude built-in CoreBlow health and security audit commands in deployment pipelines:\n\n```bash\ncoreblow config validate --json\ncoreblow security audit --json\ncoreblow channels status --json\n```\n\n> **Security Tip:** In automated CI workflows running over untrusted pull requests, run agent steps with read-only tool profiles (`tools.profile: \"minimal\"`) and sandboxed workspace isolation so untrusted repository content cannot execute arbitrary commands or leak CI secrets.\n\n## Related Pages\n\n- [CLI: agent](/cli/agent) — Standalone and Gateway-routed `--json` options\n- [CLI: security](/cli/security) — Automated `coreblow security audit` checks\n- [Security & Sandboxing](/security) — Read-only profiles and untrusted-input isolation"
   },
   {
-    "title": "Automation: Event Driven",
+    "title": "Event-Driven Automation & Heartbeats",
     "route": "/automation/event-driven",
     "path": "docs/automation/event-driven.md",
     "section": "automation",
-    "summary": "Automation: event driven.",
-    "content": "# Automation: Event Driven\n\nAutomation: event driven."
+    "summary": "CoreBlow's **Heartbeat Runner** (`src/infra/heartbeat-runner.ts`) evaluates proactive tasks, system events, and pending agent commitments on periodic ticks or explicit wake requests while yielding automatically whenever ",
+    "content": "# Event-Driven Automation & Heartbeats\n\nCoreBlow's **Heartbeat Runner** (`src/infra/heartbeat-runner.ts`) evaluates proactive tasks, system events, and pending agent commitments on periodic ticks or explicit wake requests while yielding automatically whenever user or cron lanes are busy.\n\n## Heartbeat Suppression & Busy-Lane Safety\n\nBefore spawning a heartbeat turn, the runner inspects active Gateway queues (`HEARTBEAT_ALWAYS_BUSY_LANES = [CommandLane.Cron, CommandLane.CronNested]`) and returns typed skip reasons without interrupting foreground traffic:\n\n| Skip Constant | Condition | Behavior |\n| --- | --- | --- |\n| `HEARTBEAT_SKIP_CRON_IN_PROGRESS` | A cron job is actively executing | Defers the heartbeat check cleanly |\n| `HEARTBEAT_SKIP_LANES_BUSY` | Queued or active work exists on monitored lanes | Retries after lane congestion clears |\n| `HEARTBEAT_SKIP_REQUESTS_IN_FLIGHT` | A reply turn is already active on the session | Prevents concurrent heartbeat overlap |\n\n## Quiet Acknowledgements (`HEARTBEAT_OK`)\n\nWhen nothing requires operator attention, heartbeat instructions tell the agent to respond with `HEARTBEAT_OK` (`HEARTBEAT_TOKEN`). `src/infra/heartbeat-events-filter.ts` and the runner suppress internal `HEARTBEAT_OK` acknowledgements (within `DEFAULT_HEARTBEAT_ACK_MAX_CHARS`) and prune noisy no-op turns from transcripts instead of pinging channels unnecessarily.\n\n## Waking Heartbeats From Cron & Events\n\nExternal automations and [Cron](/automation/scheduled-tasks) jobs can coordinate with the heartbeat loop in two wake modes:\n\n- **`\"now\"`** — requests an immediate heartbeat wake via `requestHeartbeatNow`.\n- **`\"next-heartbeat\"`** — queues a system event to be processed during the next scheduled `HEARTBEAT.md` (`DEFAULT_HEARTBEAT_FILENAME`) tick.\n\nHeartbeat intervals, prompt task parsing (`parseHeartbeatTasks`, `resolveDueHeartbeatTasks`), and due commitment selection (`listDueCommitmentsForSession`, `selectCommitmentDeliveryBatch`) let operators run proactive periodic checks without hardcoding brittle pollers.\n\n## Related Pages\n\n- [Scheduled Tasks (Cron)](/automation/scheduled-tasks) — Exact schedules, intervals, and delivery targets\n- [Webhooks Automation](/automation/webhooks-auto) — External push triggers into TaskFlows and Gmail Pub/Sub\n- [Cron CLI](/cli/cron) — Inspecting and managing scheduled jobs"
   },
   {
-    "title": "Automation: Scheduled Tasks",
+    "title": "Scheduled Tasks (Cron 24/7)",
     "route": "/automation/scheduled-tasks",
     "path": "docs/automation/scheduled-tasks.md",
     "section": "automation",
-    "summary": "Automation: scheduled tasks.",
-    "content": "# Automation: Scheduled Tasks\n\nAutomation: scheduled tasks."
+    "summary": "CoreBlow's built-in **Cron Scheduler** (`CronService` in `src/cron/service.ts`) persists scheduled automation jobs on the Gateway and executes them continuously with deterministic staggering, isolated agent runs, failure",
+    "content": "# Scheduled Tasks (Cron 24/7)\n\nCoreBlow's built-in **Cron Scheduler** (`CronService` in `src/cron/service.ts`) persists scheduled automation jobs on the Gateway and executes them continuously with deterministic staggering, isolated agent runs, failure alerts, and automatic channel delivery.\n\n## Schedule Types (`src/cron/types.ts`)\n\nEvery cron job defines one of three schedule kinds:\n\n| Kind | CLI Flag | Structure | Use Case |\n| --- | --- | --- | --- |\n| `\"at\"` | `--at <when>` | `{ kind: \"at\", at: ISO \\| \"+duration\" }` | One-shot reminders (`--delete-after-run` or `--keep-after-run`) |\n| `\"every\"` | `--every <duration>` | `{ kind: \"every\", everyMs, anchorMs? }` | Fixed interval jobs (`10m`, `1h`, etc.) |\n| `\"cron\"` | `--cron <expr>` | `{ kind: \"cron\", expr, tz?, staggerMs? }` | 5-field or 6-field (seconds) cron expressions with optional IANA timezone (`--tz`) |\n\n### Top-of-Hour Staggering (`src/cron/stagger.ts`)\n\nTo avoid simultaneous API spikes on `:00` schedules, recurring top-of-hour cron expressions automatically apply `DEFAULT_TOP_OF_HOUR_STAGGER_MS` (`5 * 60 * 1000` ms = `5` minutes). Override or disable this per job with `--stagger <duration>` or `--exact` (`staggerMs: 0`).\n\n## Session Targets & Payloads\n\n- **Main session (`--session main`)**: injects a `systemEvent` payload (`--system-event \"<text>\"`) into the agent's main conversation and wakes it (`--wake now` or `--wake next-heartbeat`).\n- **Isolated run (`--session isolated`)**: launches a clean agent turn (`--message \"<text>\"`) with optional `--model`, `--thinking`, `--timeout-seconds`, and `--light-context`.\n- **Custom session key (`--session-key <key>`)**: targets a specific session route directly.\n\n## Delivery & Failure Alerts\n\nIsolated jobs announce summaries cleanly back to any channel (`--announce --channel <channel> --to <dest>`) or suppress chat delivery (`--no-deliver`). `CronDelivery` supports `\"none\"`, `\"announce\"`, and `\"webhook\"` modes, `--best-effort-deliver`, and separate `failureDestination` / `CronFailureAlert` escalation after `after` consecutive failures.\n\n```bash\ncoreblow cron add \\\n  --name \"nightly-audit\" \\\n  --cron \"0 2 * * *\" \\\n  --tz \"UTC\" \\\n  --session isolated \\\n  --message \"Audit dependency vulnerabilities and summarize actionable updates.\" \\\n  --announce \\\n  --channel slack \\\n  --to \"channel:C01234567\"\n\ncoreblow cron list\ncoreblow cron status\n```\n\n## Related Pages\n\n- [CLI: cron](/cli/cron) — Complete `coreblow cron` subcommand reference\n- [Event-Driven Automation](/automation/event-driven) — Idle heartbeat wakeups & autonomous commitments\n- [Workflows & TaskFlows](/automation/workflows) — Multi-step durable background orchestration"
   },
   {
-    "title": "Automation: Webhooks Auto",
+    "title": "Webhooks Automation",
     "route": "/automation/webhooks-auto",
     "path": "docs/automation/webhooks-auto.md",
     "section": "automation",
-    "summary": "Automation: webhooks auto.",
-    "content": "# Automation: Webhooks Auto\n\nAutomation: webhooks auto."
+    "summary": "CoreBlow turns external HTTP events (CI webhooks, issue trackers, IoT relays, and Gmail Pub/Sub push notifications) into authenticated Gateway runs and durable [TaskFlows](/automation/workflows).",
+    "content": "# Webhooks Automation\n\nCoreBlow turns external HTTP events (CI webhooks, issue trackers, IoT relays, and Gmail Pub/Sub push notifications) into authenticated Gateway runs and durable [TaskFlows](/automation/workflows).\n\n## 1. Managed TaskFlow Webhooks (`extensions/webhooks`)\n\nThe bundled `webhooks` plugin (`extensions/webhooks/index.ts`) binds exact HTTP paths (`auth: \"plugin\"`) directly to persistent `sessionKey` TaskFlows using `SecretRef`-backed shared secrets:\n\n```json5\n{\n  plugins: {\n    entries: {\n      webhooks: {\n        enabled: true,\n        routes: {\n          \"deploy-hook\": {\n            path: \"/webhooks/deploy\",\n            sessionKey: \"agent:ops:main\",\n            secret: { source: \"env\", provider: \"default\", id: \"DEPLOY_WEBHOOK_SECRET\" },\n            controllerId: \"release-verifier\",\n          },\n        },\n      },\n    },\n  },\n}\n```\n\nEach incoming request passes signature verification against `routes.<routeId>.secret` before dispatching to `managedFlows.bindSession({ sessionKey })` with `controllerId`.\n\n## 2. Gmail Push Webhooks (`coreblow webhooks gmail`)\n\nUse `coreblow webhooks gmail` (`src/cli/webhooks-cli.ts`) to bridge Google Cloud Pub/Sub notifications into Gateway hooks:\n\n```bash\ncoreblow webhooks gmail setup \\\n  --account alerts@example.com \\\n  --project my-gcp-project \\\n  --topic coreblow-gmail-watch \\\n  --subscription coreblow-gmail-watch-push \\\n  --hook-url \"http://127.0.0.1:18789/hooks/agent\" \\\n  --hook-token \"$COREBLOW_HOOK_TOKEN\"\n\ncoreblow webhooks gmail run\n```\n\n## 3. Custom Adapter Ingestion (`WebhookAdapter`)\n\nFor non-standard JSON payloads, `WebhookAdapter` (`src/channels/webhook-adapter.ts`) verifies HMAC headers (`signatureHeader`), runs custom `inboundTransform(payload)` functions, normalizes messages into `WebhookInboundMessage`, and tracks outbound responses in `deliveryLog`.\n\n## Related Pages\n\n- [Webhook Patterns](/channels/webhook-patterns) — Channel webhook endpoints & transport comparison\n- [Gateway Webhooks](/gateway/webhooks-gw) — Gateway `/hooks` ingress configuration\n- [CLI: webhooks](/cli/webhooks) — Full `coreblow webhooks` command reference"
   },
   {
-    "title": "Automation: Workflows",
+    "title": "Multi-Step Workflows & TaskFlows",
     "route": "/automation/workflows",
     "path": "docs/automation/workflows.md",
     "section": "automation",
-    "summary": "Automation: workflows.",
-    "content": "# Automation: Workflows\n\nAutomation: workflows."
+    "summary": "CoreBlow coordinates durable multi-step automations through **TaskFlows** (`src/tasks/task-flow-registry.types.ts`) and **CoreFlow** background orchestration, tracking execution revisions, blocked states, wait conditions",
+    "content": "# Multi-Step Workflows & TaskFlows\n\nCoreBlow coordinates durable multi-step automations through **TaskFlows** (`src/tasks/task-flow-registry.types.ts`) and **CoreFlow** background orchestration, tracking execution revisions, blocked states, wait conditions, and delivery destinations cleanly across restarts.\n\n## TaskFlow Lifecycle (`TaskFlowRecord`)\n\nEvery managed workflow (`syncMode: \"managed\" | \"task_mirrored\"`) maintains an explicit state machine:\n\n| Field | Role |\n| --- | --- |\n| `flowId` / `controllerId` | Unique workflow identifier and owning controller plugin/agent |\n| `ownerKey` | Originating session or owner key for authorization (`task-flow-owner-access.ts`) |\n| `status` | `\"queued\"` → `\"running\"` → `\"waiting\"` / `\"blocked\"` → `\"succeeded\"` / `\"failed\"` / `\"cancelled\"` / `\"lost\"` |\n| `currentStep` & `revision` | Monotonic step tracking and optimistic concurrency revision counter |\n| `stateJson` & `waitJson` | Structured workflow checkpoint and pending wait payload |\n| `requesterOrigin` | `DeliveryContext` so terminal notifications return to the triggering channel and thread |\n\n## Inspecting Workflows From CLI\n\nOperators monitor background runs and flows directly via `coreblow flows`:\n\n```bash\ncoreblow flows list\ncoreblow flows list --status running\ncoreblow flows show <flowId>\ncoreblow flows cancel <flowId>\n```\n\n## Combining Webhooks, Cron, and Subagents\n\nA production CoreBlow workflow typically chains three primitives together:\n\n1. **Trigger**: A [Scheduled Cron job](/automation/scheduled-tasks), [Webhook route](/automation/webhooks-auto), or operator message kicks off a managed flow or isolated agent turn.\n2. **Parallel Fan-Out**: The coordinator invokes ACP coding harnesses or `subagent` workers inside bound [Channel Threads](/channels/channel-threading) while parent state remains in `waiting`.\n3. **Resumption & Delivery**: When child runs finish or an external webhook resumes the waiting step, the flow transitions to `\"succeeded\"` and delivers a summary back via `requesterOrigin`.\n\n## Related Pages\n\n- [Multi-Agent Orchestration](/concepts/multi-agent) — CoreFlow coordination & subagent architecture\n- [CLI: flows](/cli/flows) — Managing background TaskFlows and child tasks\n- [API Automation](/automation/api-automation) — Triggering workflows over HTTP and WebSocket RPC"
   },
   {
     "title": "Branching Strategy",
@@ -3017,12 +3017,12 @@ export const DOCS = [
     "content": "# Agent Format Reference\n\nCoreBlow agents are configured cleanly in `coreblow.json` under `agents.defaults` and `agents.list[]`, backed by dedicated workspace directories and curated Markdown instruction files.\n\n## Configuration Object Schema (`agents.list[]`)\n\n```json5\n{\n  agents: {\n    defaults: {\n      model: {\n        primary: \"anthropic/claude-sonnet-4-6\",\n        fallbacks: [\"openai/gpt-5.4\", \"ollama/qwen3:32b\"]\n      },\n      userTimezone: \"America/New_York\"\n    },\n    list: [\n      {\n        id: \"reviewer\",\n        name: \"Code Reviewer\",\n        default: false,\n        workspace: \"~/workspaces/reviewer\",\n        tools: {\n          profile: \"coding\"\n        },\n        sandbox: {\n          mode: \"non-main\"\n        }\n      }\n    ]\n  }\n}\n```\n\n## Core Fields\n\n| Field | Type | Description |\n| :--- | :--- | :--- |\n| `id` | `string` | Canonical kebab-case agent identifier used in session keys (`agent:<id>:<scope>`) |\n| `name` | `string` | Human-readable label shown in CLI and Web Control UI (`aiAgents` tab) |\n| `workspace` | `string` | Isolated working directory holding `AGENTS.md`, `SOUL.md`, `IDENTITY.md`, and `CONSTRAINTS.md` |\n| `model` | `string \\| object` | Optional per-agent primary model and `fallbacks` overriding `agents.defaults.model` |\n| `tools` | `object` | Allowed tool profile (`minimal`, `coding`, `messaging`, `full`) and explicit allow/deny filters |\n| `sandbox` | `object` | Isolation posture (`off`, `non-main`, `all`) and container/microVM bounds |\n\n## Related Documentation\n\n- [Agents Concept](/concepts/agents)\n- [Tutorial: Your First Agent](/start/first-agent)\n- [Workspace Templates](/reference/templates/AGENTS)"
   },
   {
-    "title": "Attachment Format",
+    "title": "Attachment Format Reference",
     "route": "/reference/attachment-format",
     "path": "docs/reference/attachment-format.md",
     "section": "reference",
-    "summary": "",
-    "content": "# Attachment Format\n\n## Schema\n```json\n{}\n```\n\n## Fields\n| Field | Type | Required |\n|-------|------|----------|"
+    "summary": "CoreBlow normalizes inbound and outbound attachments from all messaging channels through `src/media/attachments.ts` and `src/media/constants.ts` before storing local artifacts or injecting descriptions into agent prompts",
+    "content": "# Attachment Format Reference\n\nCoreBlow normalizes inbound and outbound attachments from all messaging channels through `src/media/attachments.ts` and `src/media/constants.ts` before storing local artifacts or injecting descriptions into agent prompts.\n\n## `RawAttachment` (`src/media/attachments.ts`)\n\n| Field | Type | Required | Description |\n| --- | --- | --- | --- |\n| `url` | `string` | Optional | Remote download URL (subject to SSRF & fetch size guards) |\n| `buffer` | `Buffer` | Optional | In-memory binary payload |\n| `base64` | `string` | Optional | Base64-encoded binary payload (`sniff-mime-from-base64.ts`) |\n| `filename` | `string` | Required | Original attachment filename |\n| `mimeType` | `string` | Required | Declared or sniffed MIME content type |\n| `size` | `number` | Required | Byte size |\n| `channel` | `string` | Required | Originating channel plugin ID |\n\n## `ProcessedAttachment`\n\n| Field | Type | Description |\n| --- | --- | --- |\n| `id` | `string` | Unique processed media ID |\n| `type` | `\"image\" \\| \"audio\" \\| \"video\" \\| \"document\" \\| \"unknown\"` | Normalized `MediaKind` category |\n| `filename` | `string` | Sanitized filename (`src/media/file-name.ts`) |\n| `mimeType` | `string` | Validated MIME type after header sniffing |\n| `size` | `number` | Stored byte count |\n| `localPath` | `string` | Validated local Gateway media store path |\n| `description` | `string?` | Optional vision model image summary (`autoDescribeImages`) |\n| `transcription` | `string?` | Optional speech-to-text transcript (`autoTranscribeAudio`) |\n| `text` | `string?` | Extracted plain text (for example via `pdf-extract.ts`) |\n| `duration` | `number?` | Media duration in seconds (audio/video) |\n| `cached` | `boolean` | Whether result was served from cache (`cacheTTLMs`) |\n| `processedAt` | `number` | Epoch timestamp in milliseconds |\n\n## Default Media Limits (`src/media/constants.ts`)\n\n| Constant | Value | Applies To |\n| --- | --- | --- |\n| `MAX_IMAGE_BYTES` | `6 MiB` (`6291456`) | `image/*` |\n| `MAX_AUDIO_BYTES` | `16 MiB` (`16777216`) | `audio/*` |\n| `MAX_VIDEO_BYTES` | `16 MiB` (`16777216`) | `video/*` |\n| `MAX_DOCUMENT_BYTES` | `100 MiB` (`104857600`) | `application/pdf`, `text/*`, `application/*` |\n| `AttachmentPipelineConfig.maxFileSize` | `50 MiB` (`52428800`) | Default attachment pipeline cache ceiling |\n\n## Related Pages\n\n- [Channel Media Handling](/channels/channel-media-handling) — Validation, SSRF guards, and outbound roots\n- [Message Format Reference](/reference/message-format) — `MediaPath`, `MediaPaths`, `MediaType`, and `MediaUrl` fields on `MsgContext`"
   },
   {
     "title": "Auth Format Reference",
@@ -3033,20 +3033,20 @@ export const DOCS = [
     "content": "# Auth Format Reference\n\nWire formats and header conventions accepted across CoreBlow HTTP APIs, inbound webhooks, and WebSocket JSON-RPC handshakes.\n\n## HTTP Bearer & Webhook Authentication Headers\n\n- **REST & OpenAI APIs (`/v1/*`, `/tools/invoke`, `/api/corehub/*`, `/a2a`)**:\n  Send `Authorization: Bearer <COREBLOW_GATEWAY_TOKEN>`.\n- **Hooks Ingress (`/hooks/wake`, `/hooks/agent`, `/hooks/<mapping>`)**:\n  Send `Authorization: Bearer <COREBLOW_HOOKS_TOKEN>` or `X-CoreBlow-Token: <token>`. Query-string tokens (`?token=`) are explicitly rejected with `400 Bad Request`.\n\n## WebSocket Signed `connect` Handshake (`v3`)\n\nAfter opening the WebSocket, CoreBlow sends `connect.challenge` (`{ \"nonce\": \"...\" }`). The client replies with a `connect` frame carrying its Ed25519 device signature, role (`\"operator\"` or `\"node\"`), requested `scopes`, and shared auth secret:\n\n```json\n{\n  \"type\": \"req\",\n  \"id\": \"conn-1\",\n  \"method\": \"connect\",\n  \"params\": {\n    \"role\": \"operator\",\n    \"scopes\": [\"operator.read\", \"operator.write\"],\n    \"auth\": { \"token\": \"<gateway-token>\" },\n    \"device\": { \"id\": \"<deviceId>\", \"publicKey\": \"<ed25519-pub>\", \"signature\": \"<sig>\", \"nonce\": \"<nonce>\" }\n  }\n}\n```\n\n## Related Documentation\n\n- [Authentication Architecture](/security/authentication)\n- [WebSocket API](/api/websocket-api)\n- [Gateway Authentication](/gateway/authentication-gw)"
   },
   {
-    "title": "Batch Format",
+    "title": "Batch & Debounce Envelope Format",
     "route": "/reference/batch-format",
     "path": "docs/reference/batch-format.md",
     "section": "reference",
-    "summary": "",
-    "content": "# Batch Format\n\n## Schema\n```json\n{}\n```\n\n## Fields\n| Field | Type | Required |\n|-------|------|----------|"
+    "summary": "When multiple rapid messages arrive from the same sender and conversation within the configured quiet window, CoreBlow's inbound debouncer merges them into a single batched turn before invoking the agent runtime.",
+    "content": "# Batch & Debounce Envelope Format\n\nWhen multiple rapid messages arrive from the same sender and conversation within the configured quiet window, CoreBlow's inbound debouncer merges them into a single batched turn before invoking the agent runtime.\n\n## Inbound Debouncer Contract (`src/auto-reply/inbound-debounce.ts`)\n\n`createInboundDebouncer<T>` buffers items keyed by `buildKey(item)` until `debounceMs` elapses without a new message:\n\n| Parameter | Type | Default / Behavior |\n| --- | --- | --- |\n| `debounceMs` | `number` | Precedence: `overrideMs` → `messages.inbound.byChannel[channel]` → `messages.inbound.debounceMs` → `0` |\n| `maxTrackedKeys` | `number` | Caps buffered keys in memory (`DEFAULT_MAX_TRACKED_KEYS = 2048`) |\n| `buildKey` | `(item: T) => string \\| null \\| undefined` | Groups rapid messages per conversation/sender key |\n| `shouldDebounce` | `(item: T) => boolean` | Returns `false` when `hasMedia`, blank text, or `hasControlCommand` applies (`shouldDebounceTextInbound`) |\n| `onFlush` | `(items: T[]) => Promise<void>` | Receives the ordered array `T[]` of debounced messages to combine into one turn |\n\n## Batched Fields on `MsgContext` (`src/auto-reply/templating.ts`)\n\nWhen multiple inbound platform messages are coalesced into one turn, `MsgContext` preserves both the combined text and individual platform message IDs:\n\n| Field | Type | Description |\n| --- | --- | --- |\n| `MessageSids` | `string[]?` | All coalesced platform message IDs included in the debounced batch |\n| `MessageSidFirst` | `string?` | First platform message ID in the batch |\n| `MessageSidLast` | `string?` | Final platform message ID in the batch |\n| `InboundHistory` | `Array<{ sender: string; body: string; timestamp?: number }>` | Chronological context entries appended ahead of the prompt |\n\n## OpenAI / HTTP JSON Batch & Response Envelope\n\nProgrammatic workflows querying Gateway HTTP APIs (`/v1/chat/completions`, `/tools/invoke`) and `coreblow agent --json` receive standard structured JSON envelopes (`ok`, `result`, `error`, `usage`) or SSE streaming chunks (`[DONE]`).\n\n## Related Pages\n\n- [Channel Rate Limiting & Debouncing](/channels/channel-rate-limiting) — Debounce bypass rules & stream throttling\n- [Message Format Reference](/reference/message-format) — Full `MsgContext` schema"
   },
   {
-    "title": "Channel Format",
+    "title": "Channel Configuration & Meta Format",
     "route": "/reference/channel-format",
     "path": "docs/reference/channel-format.md",
     "section": "reference",
-    "summary": "",
-    "content": "# Channel Format\n\n## Schema\n```json\n{}\n```\n\n## Fields\n| Field | Type | Required |\n|-------|------|----------|"
+    "summary": "Every messaging channel in CoreBlow exposes standardized metadata (`ChannelMeta` in `src/channels/chat-meta.ts` and `src/channels/plugins/types.ts`) alongside a unified configuration layout under `channels.<provider>`.",
+    "content": "# Channel Configuration & Meta Format\n\nEvery messaging channel in CoreBlow exposes standardized metadata (`ChannelMeta` in `src/channels/chat-meta.ts` and `src/channels/plugins/types.ts`) alongside a unified configuration layout under `channels.<provider>`.\n\n## Common `channels.<provider>` Configuration Fields\n\nWhile individual extensions add transport fields (such as `botToken`, `appToken`, `signalNumber`, or `homeserver`), all channels share standard policy and account keys:\n\n| Key | Type | Description |\n| --- | --- | --- |\n| `enabled` | `boolean` | Enables or disables the channel without removing credentials |\n| `dmPolicy` | `\"pairing\" \\| \"allowlist\" \\| \"open\" \\| \"disabled\"` | Direct message admission policy (default `\"pairing\"`) |\n| `groupPolicy` | `\"allowlist\" \\| \"open\" \\| \"disabled\"` | Group/channel room admission policy |\n| `allowFrom` | `Array<string \\| number>` | Explicit static sender allowlist merged with approved pairing IDs |\n| `requireMention` | `boolean` | Requires explicit mention or allowed implicit mention in groups |\n| `ackReactionScope` | `\"all\" \\| \"direct\" \\| \"group-all\" \\| \"group-mentions\" \\| \"off\" \\| \"none\"` | Controls automatic message ack reactions |\n| `threadBindings` | `{ enabled?, idleHours?, maxAgeHours?, spawnSubagentSessions?, spawnAcpSessions? }` | Per-channel thread-binding overrides |\n| `defaultAccount` | `string` | Default named account ID when multiple accounts are defined |\n| `accounts` | `Record<string, AccountConfig>` | Per-account credentials and policy overrides keyed by `accountId` |\n\n## Canonical Channel Metadata (`ChannelMeta`)\n\n`CHAT_CHANNEL_META` (`src/channels/chat-meta.ts`) standardizes how onboarding wizards, Web UI pickers, and CLI help describe each channel:\n\n```ts\nexport type ChannelMeta = {\n  id: string;\n  label: string;\n  selectionLabel?: string;\n  detailLabel?: string;\n  docsPath: string;\n  docsLabel?: string;\n  blurb?: string;\n  systemImage?: string;\n};\n```\n\n## Channel Routing Target Format (`bindings[].match`)\n\n`ResolveAgentRouteInput` (`src/routing/resolve-route.ts`) matches inbound events using:\n\n```json5\n{\n  agentId: \"work\",\n  match: {\n    channel: \"discord\",\n    accountId: \"default\",\n    guildId: \"123456789012345678\",\n    memberRoleIds: [\"987654321098765432\"],\n    peer: { kind: \"channel\", id: \"112233445566778899\" },\n  },\n}\n```\n\n## Related Pages\n\n- [Channel Abstraction](/design/channel-abstraction) — Multi-adapter contract and envelope flow\n- [Multi-Channel Routing](/channels/multi-channel-routing) — Strict binding match precedence (`matchedBy`)\n- [Channels Overview](/channels) — Directory of all bundled channel plugins"
   },
   {
     "title": "CoreBlow CLI Reference",
@@ -3153,12 +3153,12 @@ export const DOCS = [
     "content": "# Log Format Reference\n\nThe CoreBlow Gateway emits structured JSON-lines (`JSONL`) records to `~/.coreblow/logs/gateway.log` and streams them over the WebSocket `logs.tail` RPC method.\n\n## Record Schema\n\nEach line represents one self-contained JSON object:\n\n```json\n{\n  \"ts\": \"2026-12-01T12:34:56.789Z\",\n  \"level\": \"info\",\n  \"subsystem\": \"gateway/http\",\n  \"runId\": \"run_01J...\",\n  \"message\": \"request completed\",\n  \"meta\": {\n    \"method\": \"POST\",\n    \"path\": \"/v1/chat/completions\",\n    \"status\": 200,\n    \"durationMs\": 412\n  }\n}\n```\n\n## Field Definitions\n\n- `ts`: ISO-8601 UTC timestamp string.\n- `level`: Severity (`debug`, `info`, `warn`, `error`, `fatal`).\n- `subsystem`: Emitting module namespace (e.g., `gateway/ws`, `gateway/http`, `channels/slack`, `a2a`).\n- `runId` / `sessionKey` (optional): Correlation identifiers for tracing multi-turn agent workflows.\n- `message`: Concise human-readable summary string.\n- `meta`: Structured contextual metadata with tokens, Authorization headers, and API keys masked automatically by redaction utilities.\n\n## Cursor Tailing (`logs.tail`)\n\nCall `logs.tail` (`operator.read` scope) with `{ cursor, limit, maxBytes }` to page backward or follow live appends smoothly in both CLI (`coreblow logs --follow`) and the Web Control UI `Logs` tab.\n\n## Related Documentation\n\n- [Gateway Logging](/gateway/logging-gw)\n- [Gateway Debugging](/debug/gateway-debug)\n- [Metrics Format Reference](/reference/metrics-format)"
   },
   {
-    "title": "Message Format",
+    "title": "Message Format Reference (`MsgContext`)",
     "route": "/reference/message-format",
     "path": "docs/reference/message-format.md",
     "section": "reference",
-    "summary": "",
-    "content": "# Message Format\n\n## Schema\n```json\n{}\n```\n\n## Fields\n| Field | Type | Required |\n|-------|------|----------|"
+    "summary": "Every channel plugin, webhook adapter, and internal session ingress normalizes messages into **`MsgContext`** (`src/auto-reply/templating.ts`) before passing them through mention gating, command detection, memory recall,",
+    "content": "# Message Format Reference (`MsgContext`)\n\nEvery channel plugin, webhook adapter, and internal session ingress normalizes messages into **`MsgContext`** (`src/auto-reply/templating.ts`) before passing them through mention gating, command detection, memory recall, and model execution.\n\n## Core Body & Command Fields\n\n| Field | Type | Description |\n| --- | --- | --- |\n| `Body` | `string?` | Normalized message text |\n| `BodyForAgent` | `string?` | Prompt body enriched with structural/history context (`\\n` newlines) |\n| `CommandBody` | `string?` | Clean body used for slash/text command parsing |\n| `BodyForCommands` | `string?` | Highest-priority clean command text without history or sender labels |\n| `InboundEventKind` | `InboundEventKind?` | Typed inbound event classification |\n| `InboundHistory` | `Array<{ sender, body, timestamp? }>?` | Recent structured chat history entries |\n| `MaxChars` | `number?` | Optional outbound chunk limit hint |\n\n## Identity, Routing & Reply Target Fields\n\n| Field | Type | Description |\n| --- | --- | --- |\n| `Surface` | `string?` | Canonical transport surface label (e.g. `discord`, `slack`, `telegram`) — preferred over `Provider` |\n| `Provider` | `string?` | Legacy/provider label |\n| `AccountId` | `string?` | Multi-account identifier (default `\"default\"`) |\n| `SessionKey` / `ParentSessionKey` | `string?` | Target Gateway session key and parent thread session key |\n| `OriginatingChannel` | `OriginatingChannelType?` | Authoritative channel to receive replies |\n| `OriginatingTo` | `string?` | Authoritative chat/channel/user target for outbound replies |\n| `MessageThreadId` | `string \\| number?` | Native thread/topic identifier (`thread_ts`, Telegram `message_thread_id`, Matrix root event) |\n| `NativeChannelId` | `string?` | Platform-native room/DM ID |\n| `RootMessageId` | `string?` | First message ID in a thread for root reconstruction |\n\n## Sender, Mention & Authorization Metadata\n\n| Field | Type | Description |\n| --- | --- | --- |\n| `SenderId`, `SenderName`, `SenderUsername`, `SenderTag`, `SenderE164` | `string?` | Normalized sender identifiers from the transport |\n| `WasMentioned`, `ExplicitlyMentionedBot` | `boolean?` | Whether the bot was directly mentioned |\n| `ImplicitMentionKinds` | `readonly string[]?` | `\"reply_to_bot\"`, `\"quoted_bot\"`, `\"bot_thread_participant\"`, or `\"native\"` |\n| `CommandAuthorized` | `boolean?` | Outcome of `resolveControlCommandGate` |\n| `UntrustedContext` | `string[]?` | Untrusted external metadata isolated from system instructions |\n| `InputProvenance` | `InputProvenance?` | System-attached origin/provenance metadata |\n\n## Attachment & Media Understanding Fields\n\n`MediaPath` / `MediaPaths`, `MediaUrl` / `MediaUrls`, `MediaType` / `MediaTypes`, `Transcript`, `MediaUnderstanding`, `MediaUnderstandingDecisions`, `Sticker`, and `StickerMediaIncluded` carry normalized attachments from the [Attachment Pipeline](/reference/attachment-format).\n\n## Related Pages\n\n- [Channel Abstraction](/design/channel-abstraction) — How adapters normalize platform events into `MsgContext`\n- [Attachment Format Reference](/reference/attachment-format) — `RawAttachment` & `ProcessedAttachment` schemas\n- [Batch & Debounce Envelope Format](/reference/batch-format) — Coalesced `MessageSids` & debouncing"
   },
   {
     "title": "Metrics Format Reference",
@@ -4534,31 +4534,189 @@ export const DOCS_CONFIG = {
             "tab": "Channels",
             "groups": [
               {
-                "group": "Channels",
+                "group": "Channel Platform Guides",
                 "pages": [
                   {
                     "label": "Overview",
                     "page": "channels/index"
                   },
                   {
+                    "label": "BlueBubbles",
+                    "page": "channels/bluebubbles"
+                  },
+                  {
                     "label": "Discord",
                     "page": "channels/discord"
+                  },
+                  {
+                    "label": "Feishu / Lark",
+                    "page": "channels/feishu"
+                  },
+                  {
+                    "label": "Google Chat",
+                    "page": "channels/googlechat"
+                  },
+                  {
+                    "label": "iMessage (Local)",
+                    "page": "channels/imessage"
+                  },
+                  {
+                    "label": "IRC",
+                    "page": "channels/irc"
+                  },
+                  {
+                    "label": "LINE",
+                    "page": "channels/line"
+                  },
+                  {
+                    "label": "Matrix",
+                    "page": "channels/matrix"
+                  },
+                  {
+                    "label": "Mattermost",
+                    "page": "channels/mattermost"
+                  },
+                  {
+                    "label": "Microsoft Teams",
+                    "page": "channels/msteams"
+                  },
+                  {
+                    "label": "MQTT",
+                    "page": "channels/mqtt"
+                  },
+                  {
+                    "label": "Nextcloud Talk",
+                    "page": "channels/nextcloud-talk"
+                  },
+                  {
+                    "label": "Nostr",
+                    "page": "channels/nostr"
+                  },
+                  {
+                    "label": "Signal",
+                    "page": "channels/signal"
                   },
                   {
                     "label": "Slack",
                     "page": "channels/slack"
                   },
                   {
+                    "label": "Synology Chat",
+                    "page": "channels/synology-chat"
+                  },
+                  {
                     "label": "Telegram",
                     "page": "channels/telegram"
+                  },
+                  {
+                    "label": "Tlon (Urbit)",
+                    "page": "channels/tlon"
+                  },
+                  {
+                    "label": "Twitch",
+                    "page": "channels/twitch"
+                  },
+                  {
+                    "label": "Voice Call",
+                    "page": "channels/voice"
                   },
                   {
                     "label": "WhatsApp",
                     "page": "channels/whatsapp"
                   },
                   {
-                    "label": "Signal",
-                    "page": "channels/signal"
+                    "label": "Zalo & Zalo User",
+                    "page": "channels/zalo"
+                  }
+                ]
+              },
+              {
+                "group": "Routing, Security & Architecture",
+                "pages": [
+                  {
+                    "label": "Channels Concept",
+                    "page": "concepts/channels"
+                  },
+                  {
+                    "label": "First Channel Setup",
+                    "page": "start/first-channel"
+                  },
+                  {
+                    "label": "Multi-Channel Workflows",
+                    "page": "start/multi-channel"
+                  },
+                  {
+                    "label": "Multi-Channel Routing",
+                    "page": "channels/multi-channel-routing"
+                  },
+                  {
+                    "label": "Channel Bridges & Bindings",
+                    "page": "channels/channel-bridges"
+                  },
+                  {
+                    "label": "Channel Security & Pairing",
+                    "page": "channels/channel-security"
+                  },
+                  {
+                    "label": "Channel Threading",
+                    "page": "channels/channel-threading"
+                  },
+                  {
+                    "label": "Bot Framework",
+                    "page": "channels/bot-framework"
+                  },
+                  {
+                    "label": "Channel Media Handling",
+                    "page": "channels/channel-media-handling"
+                  },
+                  {
+                    "label": "Channel Rate Limiting",
+                    "page": "channels/channel-rate-limiting"
+                  },
+                  {
+                    "label": "Channel Reactions",
+                    "page": "channels/channel-reactions"
+                  },
+                  {
+                    "label": "Webhook Patterns",
+                    "page": "channels/webhook-patterns"
+                  },
+                  {
+                    "label": "Channel Abstraction",
+                    "page": "design/channel-abstraction"
+                  },
+                  {
+                    "label": "Channel Debugging",
+                    "page": "debug/channel-debug"
+                  }
+                ]
+              },
+              {
+                "group": "Automation, Cron & Heartbeats",
+                "pages": [
+                  {
+                    "label": "Scheduled Tasks (Cron)",
+                    "page": "automation/scheduled-tasks"
+                  },
+                  {
+                    "label": "Event-Driven Heartbeats",
+                    "page": "automation/event-driven"
+                  },
+                  {
+                    "label": "Webhooks Automation",
+                    "page": "automation/webhooks-auto"
+                  },
+                  {
+                    "label": "Workflows & TaskFlows",
+                    "page": "automation/workflows"
+                  },
+                  {
+                    "label": "API Automation",
+                    "page": "automation/api-automation"
+                  },
+                  {
+                    "label": "CI/CD Automation",
+                    "page": "automation/ci-cd"
                   }
                 ]
               }
@@ -5499,6 +5657,27 @@ export const DOCS_CONFIG = {
                     "page": "reference/types-reference"
                   }
                 ]
+              },
+              {
+                "group": "Messaging & Wire Formats",
+                "pages": [
+                  {
+                    "label": "Attachment Format",
+                    "page": "reference/attachment-format"
+                  },
+                  {
+                    "label": "Batch Format",
+                    "page": "reference/batch-format"
+                  },
+                  {
+                    "label": "Channel Format",
+                    "page": "reference/channel-format"
+                  },
+                  {
+                    "label": "Message Format",
+                    "page": "reference/message-format"
+                  }
+                ]
               }
             ]
           },
@@ -5683,10 +5862,52 @@ export const DOCS_CONFIG = {
     "docs/reference/routing-reference.md",
     "docs/start/custom-provider.md",
     "docs/channels/index.md",
+    "docs/channels/bluebubbles.md",
+    "docs/channels/bot-framework.md",
+    "docs/channels/channel-bridges.md",
+    "docs/channels/channel-media-handling.md",
+    "docs/channels/channel-rate-limiting.md",
+    "docs/channels/channel-reactions.md",
+    "docs/channels/channel-security.md",
+    "docs/channels/channel-threading.md",
     "docs/channels/discord.md",
+    "docs/channels/feishu.md",
+    "docs/channels/googlechat.md",
+    "docs/channels/imessage.md",
+    "docs/channels/irc.md",
+    "docs/channels/line.md",
+    "docs/channels/matrix.md",
+    "docs/channels/mattermost.md",
+    "docs/channels/mqtt.md",
+    "docs/channels/msteams.md",
+    "docs/channels/multi-channel-routing.md",
+    "docs/channels/nextcloud-talk.md",
+    "docs/channels/nostr.md",
+    "docs/channels/signal.md",
     "docs/channels/slack.md",
+    "docs/channels/synology-chat.md",
     "docs/channels/telegram.md",
+    "docs/channels/tlon.md",
+    "docs/channels/twitch.md",
+    "docs/channels/voice.md",
+    "docs/channels/webhook-patterns.md",
     "docs/channels/whatsapp.md",
+    "docs/channels/zalo.md",
+    "docs/concepts/channels.md",
+    "docs/design/channel-abstraction.md",
+    "docs/debug/channel-debug.md",
+    "docs/start/first-channel.md",
+    "docs/start/multi-channel.md",
+    "docs/automation/api-automation.md",
+    "docs/automation/ci-cd.md",
+    "docs/automation/event-driven.md",
+    "docs/automation/scheduled-tasks.md",
+    "docs/automation/webhooks-auto.md",
+    "docs/automation/workflows.md",
+    "docs/reference/attachment-format.md",
+    "docs/reference/batch-format.md",
+    "docs/reference/channel-format.md",
+    "docs/reference/message-format.md",
     "docs/security/index.md",
     "docs/security-model.md",
     "docs/design/security-model.md",

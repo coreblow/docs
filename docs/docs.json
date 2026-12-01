@@ -393,31 +393,189 @@
             "tab": "Channels",
             "groups": [
               {
-                "group": "Channels",
+                "group": "Channel Platform Guides",
                 "pages": [
                   {
                     "label": "Overview",
                     "page": "channels/index"
                   },
                   {
+                    "label": "BlueBubbles",
+                    "page": "channels/bluebubbles"
+                  },
+                  {
                     "label": "Discord",
                     "page": "channels/discord"
+                  },
+                  {
+                    "label": "Feishu / Lark",
+                    "page": "channels/feishu"
+                  },
+                  {
+                    "label": "Google Chat",
+                    "page": "channels/googlechat"
+                  },
+                  {
+                    "label": "iMessage (Local)",
+                    "page": "channels/imessage"
+                  },
+                  {
+                    "label": "IRC",
+                    "page": "channels/irc"
+                  },
+                  {
+                    "label": "LINE",
+                    "page": "channels/line"
+                  },
+                  {
+                    "label": "Matrix",
+                    "page": "channels/matrix"
+                  },
+                  {
+                    "label": "Mattermost",
+                    "page": "channels/mattermost"
+                  },
+                  {
+                    "label": "Microsoft Teams",
+                    "page": "channels/msteams"
+                  },
+                  {
+                    "label": "MQTT",
+                    "page": "channels/mqtt"
+                  },
+                  {
+                    "label": "Nextcloud Talk",
+                    "page": "channels/nextcloud-talk"
+                  },
+                  {
+                    "label": "Nostr",
+                    "page": "channels/nostr"
+                  },
+                  {
+                    "label": "Signal",
+                    "page": "channels/signal"
                   },
                   {
                     "label": "Slack",
                     "page": "channels/slack"
                   },
                   {
+                    "label": "Synology Chat",
+                    "page": "channels/synology-chat"
+                  },
+                  {
                     "label": "Telegram",
                     "page": "channels/telegram"
+                  },
+                  {
+                    "label": "Tlon (Urbit)",
+                    "page": "channels/tlon"
+                  },
+                  {
+                    "label": "Twitch",
+                    "page": "channels/twitch"
+                  },
+                  {
+                    "label": "Voice Call",
+                    "page": "channels/voice"
                   },
                   {
                     "label": "WhatsApp",
                     "page": "channels/whatsapp"
                   },
                   {
-                    "label": "Signal",
-                    "page": "channels/signal"
+                    "label": "Zalo & Zalo User",
+                    "page": "channels/zalo"
+                  }
+                ]
+              },
+              {
+                "group": "Routing, Security & Architecture",
+                "pages": [
+                  {
+                    "label": "Channels Concept",
+                    "page": "concepts/channels"
+                  },
+                  {
+                    "label": "First Channel Setup",
+                    "page": "start/first-channel"
+                  },
+                  {
+                    "label": "Multi-Channel Workflows",
+                    "page": "start/multi-channel"
+                  },
+                  {
+                    "label": "Multi-Channel Routing",
+                    "page": "channels/multi-channel-routing"
+                  },
+                  {
+                    "label": "Channel Bridges & Bindings",
+                    "page": "channels/channel-bridges"
+                  },
+                  {
+                    "label": "Channel Security & Pairing",
+                    "page": "channels/channel-security"
+                  },
+                  {
+                    "label": "Channel Threading",
+                    "page": "channels/channel-threading"
+                  },
+                  {
+                    "label": "Bot Framework",
+                    "page": "channels/bot-framework"
+                  },
+                  {
+                    "label": "Channel Media Handling",
+                    "page": "channels/channel-media-handling"
+                  },
+                  {
+                    "label": "Channel Rate Limiting",
+                    "page": "channels/channel-rate-limiting"
+                  },
+                  {
+                    "label": "Channel Reactions",
+                    "page": "channels/channel-reactions"
+                  },
+                  {
+                    "label": "Webhook Patterns",
+                    "page": "channels/webhook-patterns"
+                  },
+                  {
+                    "label": "Channel Abstraction",
+                    "page": "design/channel-abstraction"
+                  },
+                  {
+                    "label": "Channel Debugging",
+                    "page": "debug/channel-debug"
+                  }
+                ]
+              },
+              {
+                "group": "Automation, Cron & Heartbeats",
+                "pages": [
+                  {
+                    "label": "Scheduled Tasks (Cron)",
+                    "page": "automation/scheduled-tasks"
+                  },
+                  {
+                    "label": "Event-Driven Heartbeats",
+                    "page": "automation/event-driven"
+                  },
+                  {
+                    "label": "Webhooks Automation",
+                    "page": "automation/webhooks-auto"
+                  },
+                  {
+                    "label": "Workflows & TaskFlows",
+                    "page": "automation/workflows"
+                  },
+                  {
+                    "label": "API Automation",
+                    "page": "automation/api-automation"
+                  },
+                  {
+                    "label": "CI/CD Automation",
+                    "page": "automation/ci-cd"
                   }
                 ]
               }
@@ -1358,6 +1516,27 @@
                     "page": "reference/types-reference"
                   }
                 ]
+              },
+              {
+                "group": "Messaging & Wire Formats",
+                "pages": [
+                  {
+                    "label": "Attachment Format",
+                    "page": "reference/attachment-format"
+                  },
+                  {
+                    "label": "Batch Format",
+                    "page": "reference/batch-format"
+                  },
+                  {
+                    "label": "Channel Format",
+                    "page": "reference/channel-format"
+                  },
+                  {
+                    "label": "Message Format",
+                    "page": "reference/message-format"
+                  }
+                ]
               }
             ]
           },
@@ -1542,10 +1721,52 @@
     "docs/reference/routing-reference.md",
     "docs/start/custom-provider.md",
     "docs/channels/index.md",
+    "docs/channels/bluebubbles.md",
+    "docs/channels/bot-framework.md",
+    "docs/channels/channel-bridges.md",
+    "docs/channels/channel-media-handling.md",
+    "docs/channels/channel-rate-limiting.md",
+    "docs/channels/channel-reactions.md",
+    "docs/channels/channel-security.md",
+    "docs/channels/channel-threading.md",
     "docs/channels/discord.md",
+    "docs/channels/feishu.md",
+    "docs/channels/googlechat.md",
+    "docs/channels/imessage.md",
+    "docs/channels/irc.md",
+    "docs/channels/line.md",
+    "docs/channels/matrix.md",
+    "docs/channels/mattermost.md",
+    "docs/channels/mqtt.md",
+    "docs/channels/msteams.md",
+    "docs/channels/multi-channel-routing.md",
+    "docs/channels/nextcloud-talk.md",
+    "docs/channels/nostr.md",
+    "docs/channels/signal.md",
     "docs/channels/slack.md",
+    "docs/channels/synology-chat.md",
     "docs/channels/telegram.md",
+    "docs/channels/tlon.md",
+    "docs/channels/twitch.md",
+    "docs/channels/voice.md",
+    "docs/channels/webhook-patterns.md",
     "docs/channels/whatsapp.md",
+    "docs/channels/zalo.md",
+    "docs/concepts/channels.md",
+    "docs/design/channel-abstraction.md",
+    "docs/debug/channel-debug.md",
+    "docs/start/first-channel.md",
+    "docs/start/multi-channel.md",
+    "docs/automation/api-automation.md",
+    "docs/automation/ci-cd.md",
+    "docs/automation/event-driven.md",
+    "docs/automation/scheduled-tasks.md",
+    "docs/automation/webhooks-auto.md",
+    "docs/automation/workflows.md",
+    "docs/reference/attachment-format.md",
+    "docs/reference/batch-format.md",
+    "docs/reference/channel-format.md",
+    "docs/reference/message-format.md",
     "docs/security/index.md",
     "docs/security-model.md",
     "docs/design/security-model.md",
