@@ -1,6 +1,6 @@
 # Installation
 
-CoreBlow **v2.4.0 / v2.5.0** requires **Node.js 22.12+** for CLI/Gateway installations, or can be installed via automated one-line installers, desktop apps, or container images.
+CoreBlow **v2.6.0** requires **Node.js 22.12+** for CLI/Gateway installations, or can be installed via automated one-line installers, desktop apps, or container images.
 
 ## npm Install (Recommended CLI)
 

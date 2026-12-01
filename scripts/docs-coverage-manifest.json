@@ -225,7 +225,6 @@
         "docs/faq/**",
         "docs/diagnostics/**",
         "docs/migration/**",
-        "docs/refactor/**",
         "docs/debug/logging-debug.md",
         "docs/debug/overview-debug.md",
         "docs/debug/performance-debug.md",

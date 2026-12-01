@@ -1545,12 +1545,12 @@ export const DOCS = [
     "content": "# Gateway Debugging\n\nInspect Gateway startup behavior, WebSocket RPC handshakes, event streams, and HTTP route dispatch using CoreBlow's built-in debugging utilities and Web Control UI `Debug` tab.\n\n## CLI & Dev Instance Diagnostics\n\nIsolate debugging safely from your primary background daemon with `--dev` (`19001` default port, separate profile state):\n\n```bash\n# Run an isolated Gateway on port 19001 with verbose logging\ncoreblow --dev gateway --verbose\n\n# Tail structured JSONL gateway logs live\ncoreblow logs --follow --level debug\n\n# Query live RPC methods directly from CLI\ncoreblow gateway call health --params '{\"probe\":true}'\n```\n\n## Using the Control UI `Debug` Tab\n\nOpen the **Debug** tab in the Web Control UI (`http://127.0.0.1:18789`) to:\n\n1. Inspect live `hello-ok` snapshots (`protocol`, `server.connId`, `features.methods`, `policy`).\n2. Issue interactive JSON-RPC calls (such as `status`, `models.list`, `commands.list`, `goals.list`, `kanban.list`) with instant JSON formatting.\n3. Watch real-time `event` frames (`tick`, `chat`, `agent`, `presence`, `exec.approval.requested`) without attaching a packet sniffer.\n\n## Checking Execution & E-Stop State\n\nIf agent runs or tool calls stall immediately, verify that Emergency Stop is disengaged (`/api/corehub/status`) and inspect pending execution approvals (`exec.approvals.get` or the inline chat approval modal).\n\n## Related Documentation\n\n- [Gateway Troubleshooting](/gateway/troubleshooting)\n- [Network Debugging](/debug/network-debug)\n- [WebSocket API](/api/websocket-api)"
   },
   {
-    "title": "Debug: Logging Debug",
+    "title": "Logging Debugging",
     "route": "/debug/logging-debug",
     "path": "docs/debug/logging-debug.md",
     "section": "debug",
-    "summary": "Debugging guide for logging debug.",
-    "content": "# Debug: Logging Debug\n\nDebugging guide for logging debug."
+    "summary": "Diagnose missing logs, noisy subsystem chatter, or JSON output corruption using CoreBlow's subsystem logger (`src/logging/`) and scoped diagnostics flags.",
+    "content": "# Logging Debugging\n\nDiagnose missing logs, noisy subsystem chatter, or JSON output corruption using CoreBlow's subsystem logger (`src/logging/`) and scoped diagnostics flags.\n\n## Override Log Verbosity Without Restarting Config Edits\n\nSet `COREBLOW_LOG_LEVEL` (`silent | fatal | error | warn | info | debug | trace`) in your environment for one-shot commands or temporary restarts:\n\n```bash\nCOREBLOW_LOG_LEVEL=debug coreblow channels status --probe\nCOREBLOW_LOG_LEVEL=trace coreblow gateway\n```\n\n## Targeted Subsystem Diagnostics (`diagnostics.flags`)\n\nInstead of turning global logs to `trace` (which floods disk and stderr), enable narrow wildcard flags under `diagnostics.flags` in `coreblow.json`:\n\n```json5\n{\n  diagnostics: {\n    enabled: true,\n    flags: [\"telegram.http\", \"gateway.*\"],\n  },\n}\n```\n\n## Common Logging Pitfalls\n\n- **`--json` stdout separation:** In `--json` CLI mode, diagnostic console logs are routed away from `stdout` (`src/logging/console.ts`) so downstream `jq` pipelines always receive valid JSON.\n- **Sensitive token redaction:** CoreBlow automatically redacts bearer tokens, API keys, and secrets via `src/logging/redact.ts` and `redact-bounded.ts`; inspect redacted markers before sharing support logs.\n\n## Related Pages\n\n- [Logging Reference](/logging) — Log levels, file caps, and redaction config\n- [Overview Debugging](/debug/overview-debug) — First-response triage workflow"
   },
   {
     "title": "Memory Debugging",
@@ -1569,20 +1569,20 @@ export const DOCS = [
     "content": "# Network Debugging\n\nTroubleshoot socket reachability, reverse-proxy forwarding, origin rejections, and outbound SSRF protections across CoreBlow Gateways and paired companion nodes.\n\n## Network Diagnostic CLI (`coreblow doctor --net`)\n\nRun the dedicated network diagnostic mode to verify port binding, DNS resolution, proxy variables, and local provider endpoints:\n\n```bash\n# Run full connectivity and socket checks\ncoreblow doctor --net\n\n# Verify health and readiness HTTP endpoints locally\ncurl -i http://127.0.0.1:18789/healthz\ncurl -i -H \"Authorization: Bearer $COREBLOW_GATEWAY_TOKEN\" http://127.0.0.1:18789/readyz\n```\n\n## Common Network Failure Signatures\n\n- **Unauthenticated non-loopback bind blocked**: CoreBlow refuses `gateway.bind: \"lan\"` or `\"custom\"` unless `gateway.auth.mode` is set to `\"token\"`, `\"password\"`, or `\"trusted-proxy\"`.\n- **WebSocket `403` / Browser origin mismatch**: Non-loopback browsers must match `gateway.controlUi.allowedOrigins` (`checkBrowserOrigin`).\n- **Reverse-proxy client IP mismatch**: Forwarded headers (`X-Forwarded-For`) are ignored unless the proxy's source IP matches `gateway.trustedProxies`.\n- **Outbound A2A / tool SSRF guard (`assertSafeA2aUrl`)**: Outbound federation and web tools block plain HTTP on non-test hosts as well as loopback, `.local`, `.internal`, and private IPv4/IPv6 CIDR targets unless explicitly allowed.\n\n## Related Documentation\n\n- [Network & TLS](/network)\n- [Proxy Configuration](/proxy-config)\n- [Gateway Troubleshooting](/gateway/troubleshooting)"
   },
   {
-    "title": "Debug: Overview Debug",
+    "title": "Debugging Overview",
     "route": "/debug/overview-debug",
     "path": "docs/debug/overview-debug.md",
     "section": "debug",
-    "summary": "Debugging guide for overview debug.",
-    "content": "# Debug: Overview Debug\n\nDebugging guide for overview debug."
+    "summary": "When something misbehaves in CoreBlow—whether a channel fails to connect, a model request stalls, or Desktop cannot reach the Gateway—follow this four-step triage sequence.",
+    "content": "# Debugging Overview\n\nWhen something misbehaves in CoreBlow—whether a channel fails to connect, a model request stalls, or Desktop cannot reach the Gateway—follow this four-step triage sequence.\n\n## Step 1: Run `coreblow doctor`\n\n```bash\ncoreblow doctor\ncoreblow doctor --net\n```\n\n`coreblow doctor` validates config schema integrity, UI protocol freshness, startup channel maintenance, and state directory permissions; `--net` probes Gateway WebSocket/HTTP round-trip latency (`runDoctorNetProbe`).\n\n## Step 2: Check Gateway & Channel Status\n\n```bash\ncoreblow health --json\ncoreblow channels status --probe\ncoreblow logs --follow\n```\n\nLook specifically at `status` (`online | pairing | offline | error`), `loopProtection`, and whether any channel tokens failed SecretRef resolution.\n\n## Step 3: Run Security & Config Validation\n\n```bash\ncoreblow config validate --json\ncoreblow security audit --json\n```\n\n## Step 4: Inspect Specific Subsystems\n\n- **Provider / auth issues:** [Provider Debugging](/debug/provider-debug) & [API Key Errors FAQ](/faq/api-key-errors)\n- **Channel webhooks / pairing:** [Channel Debugging](/debug/channel-debug) & [Channel Issues FAQ](/faq/channel-issues)\n- **Slow turns / stuck queues:** [Performance Debugging](/debug/performance-debug)\n\n## Related Pages\n\n- [Common Errors](/help/common-errors) — Quick remediation table for frequent error codes\n- [Troubleshooting Hub](/help/troubleshooting) — Complete diagnostic decision tree"
   },
   {
-    "title": "Debug: Performance Debug",
+    "title": "Performance Debugging",
     "route": "/debug/performance-debug",
     "path": "docs/debug/performance-debug.md",
     "section": "debug",
-    "summary": "Debugging guide for performance debug.",
-    "content": "# Debug: Performance Debug\n\nDebugging guide for performance debug."
+    "summary": "Track down slow agent responses, queue backlogs, or unexpectedly high CPU/RAM usage inside the Gateway.",
+    "content": "# Performance Debugging\n\nTrack down slow agent responses, queue backlogs, or unexpectedly high CPU/RAM usage inside the Gateway.\n\n## 1. Detect Stuck Sessions & Busy Lanes\n\nCoreBlow monitors long-running processing turns via `diagnostics.stuckSessionWarnMs` (default `120000` ms / `2` minutes in `src/logging/diagnostic.ts`).\n\n- Enable `diagnostics.enabled: true` and tail `coreblow logs --follow` for `stuck session` warnings or `heartbeat` lane skip events (`HEARTBEAT_SKIP_LANES_BUSY`, `HEARTBEAT_SKIP_CRON_IN_PROGRESS`).\n- List active flows and background tasks to see if runaway subagents or cron jobs are saturating lanes:\n  ```bash\n  coreblow flows list --status running\n  coreblow cron list\n  ```\n\n## 2. Measure Provider vs. Gateway Overhead\n\n```bash\ncoreblow doctor --net\ncorebench rtt --gateway http://127.0.0.1:18789\n```\n\n- High `doctor --net` RTT points to local TLS/DNS/proxy bottlenecks.\n- Low `doctor --net` RTT paired with slow total response time points to upstream model inference or oversized tool outputs bloating context windows.\n\n## 3. Check File Caps & Media Limits\n\nVerify `logging.maxFileBytes` caps and inspect `~/.coreblow/media/` if temporary downloads accumulate from high-volume media channels.\n\n## Related Pages\n\n- [Performance Tuning](/start/performance-tuning) — Context trimming, debouncing, and cacheTrace\n- [Profiling](/diagnostics/profiling) — CoreBench throughput and percentile benchmarks"
   },
   {
     "title": "Provider Debugging",
@@ -1673,84 +1673,84 @@ export const DOCS = [
     "content": "# Security Design Model\n\nCoreBlow treats local gateway infrastructure, browser automation sessions, plugin hosts, and LLM tool runtimes as distinct security domains connected only through audited, fail-closed contracts.\n\n## Key Architectural Invariants\n\n1. **Fail-Closed Authorization**: Both `METHOD_SCOPE_GROUPS` (WebSocket) and `PersistentRbacStore` (`rbac.db`) default to deny on missing scopes, unknown roles, expired bindings, or SQLite database corruption.\n2. **Least-Privilege Filesystem & Mode Hygiene**: `rbac.db`, `vault.enc`, `vault.key`, and hash-chained audit trails enforce POSIX `0600` (`0o600`) file permissions (`src/security/audit.ts` & `audit-logger.ts`).\n3. **Browser Credential Separation**: `credential-vault.ts` never injects `vault://` secrets into model prompts, agent context windows, shell subprocess environments, or HTTP request logs.\n4. **Workspace Boundary Jails (`safe-path.ts` / `path-jail`)**: Canonical `realpath` validation blocks symlink escapes and `../` traversal across workspace reads and uploads.\n\n## Policy Evaluation Bridge (`coreblow-trust`)\n\n`src/security/trust-policy-bridge.ts` invokes optional `coreblow-trust` (`COREBLOW_TRUST_BIN`) during `coreblow security audit` to evaluate structured OWASP Agentic AI rules (`ASI01`–`ASI10`) with a `5s` execution timeout and `32 KB` payload bound, degrading cleanly if the optional binary is not installed.\n\n## Related Documentation\n\n- [CoreBlow Security Model](/security-model)\n- [Guardrails & OWASP ASI01–ASI10](/concepts/guardrails)\n- [Secrets & Credential Vault](/security/secrets)"
   },
   {
-    "title": "Diagnostics: Alerts",
+    "title": "Diagnostics Alerts",
     "route": "/diagnostics/alerts",
     "path": "docs/diagnostics/alerts.md",
     "section": "diagnostics",
-    "summary": "Diagnostics: alerts.",
-    "content": "# Diagnostics: Alerts\n\nDiagnostics: alerts."
+    "summary": "CoreBlow surfaces operational failure signals locally via Gateway logs, channel notifications, and **Cron failure alerts**, and can forward metrics and logs to external alerting pipelines over OpenTelemetry (`diagnostics",
+    "content": "# Diagnostics Alerts\n\nCoreBlow surfaces operational failure signals locally via Gateway logs, channel notifications, and **Cron failure alerts**, and can forward metrics and logs to external alerting pipelines over OpenTelemetry (`diagnostics.otel`).\n\n## Built-In Alerting Mechanisms\n\n| Signal Source | Mechanism | Configuration / Command |\n| --- | --- | --- |\n| **Stuck Session Detection** | Logs a warning when an active session turn exceeds `stuckSessionWarnMs` (`120000` ms default) | `diagnostics.stuckSessionWarnMs` |\n| **Cron Job Failures** | `CronFailureAlert` notifies a fallback channel (`announce`) or HTTP endpoint (`webhook`) after `after` consecutive errors with `cooldownMs` | `--best-effort-deliver`, `failureDestination` in cron config |\n| **Channel Disconnections** | Surfaces `offline` / `error` status and loop-protection state | `coreblow channels status --probe --json` |\n| **Security Posture Regressions** | Highlights unsafe permissions, plain secrets, or open DM policies | `coreblow security audit --json` |\n\n## Wiring External Alerting (Alertmanager / Grafana)\n\nEnable `diagnostics.otel` in `coreblow.json` (`traces`, `metrics`, `logs`) and create alert rules in Grafana / Prometheus on `stuckSessionWarn` logs, Gateway `/healthz` HTTP non-200 responses, or repeated provider HTTP 429/5xx counts.\n\n## Related Pages\n\n- [Scheduled Tasks (Cron)](/automation/scheduled-tasks) — Failure alert delivery targets\n- [Monitoring Setup](/start/monitoring-setup) — Configuring OTLP collectors\n- [Health Checks](/diagnostics/health-checks) — `/healthz` and `coreblow health`"
   },
   {
-    "title": "Diagnostics: Auditing",
+    "title": "Security & Ecosystem Auditing",
     "route": "/diagnostics/auditing",
     "path": "docs/diagnostics/auditing.md",
     "section": "diagnostics",
-    "summary": "Diagnostics: auditing.",
-    "content": "# Diagnostics: Auditing\n\nDiagnostics: auditing."
+    "summary": "CoreBlow ships built-in auditing workflows across runtime configuration, tool policies, supply-chain dependencies, and fleet repositories.",
+    "content": "# Security & Ecosystem Auditing\n\nCoreBlow ships built-in auditing workflows across runtime configuration, tool policies, supply-chain dependencies, and fleet repositories.\n\n## 1. Runtime Security Audit (`coreblow security audit`)\n\n```bash\ncoreblow security audit\ncoreblow security audit --json\n```\n\nInspects Gateway bind addresses, token strength, file permissions on `~/.coreblow`, SecretRef adoption, channel `dmPolicy` safety, sandbox boundaries, and optional integration with **`coreblow-trust`** (`coreblow/trust`, evaluating OWASP Top 10 for Agentic AI `ASI01`–`ASI07`).\n\n## 2. Config & Installation Integrity (`coreblow doctor`)\n\n```bash\ncoreblow config validate --json\ncoreblow doctor\n```\n\nChecks schema correctness, UI protocol freshness, stale legacy keys, and startup channel health.\n\n## 3. Ecosystem & Fleet Supply-Chain Audits\n\nWhen developing from the monorepo (`coreblow/coreblow`):\n\n```bash\nnode scripts/check-release-sync.mjs\nnode scripts/check-ecosystem-contracts.mjs --local-only\nnode scripts/check-fleet-supply-chain.mjs --local-only\n```\n\n## Related Pages\n\n- [Security Overview](/security) — Gateway threat model & sandboxing\n- [CLI: security](/cli/security) — Security command reference\n- [Ecosystem & Satellite Fleet](/ecosystem-fleet) — `coreblow/trust` and fleet governance"
   },
   {
-    "title": "Diagnostics: Dashboards",
+    "title": "Diagnostics Dashboards",
     "route": "/diagnostics/dashboards",
     "path": "docs/diagnostics/dashboards.md",
     "section": "diagnostics",
-    "summary": "Diagnostics: dashboards.",
-    "content": "# Diagnostics: Dashboards\n\nDiagnostics: dashboards."
+    "summary": "Inspect CoreBlow runtime telemetry interactively through the built-in **Web Control UI** (`127.0.0.1:18789`), the **Terminal TUI / `corebar`**, or external Grafana / Prometheus dashboards fed by `diagnostics.otel`.",
+    "content": "# Diagnostics Dashboards\n\nInspect CoreBlow runtime telemetry interactively through the built-in **Web Control UI** (`127.0.0.1:18789`), the **Terminal TUI / `corebar`**, or external Grafana / Prometheus dashboards fed by `diagnostics.otel`.\n\n## Built-In Web Control UI Views\n\nOpen the local dashboard (`coreblow dashboard` or `http://127.0.0.1:18789`):\n\n- **Overview:** Gateway version, uptime, bind address, connected clients, and health state.\n- **Instances & Nodes:** Online desktop/mobile companions (`apps/desktop/`, `apps/android/`) and paired Node Hosts.\n- **Sessions:** Active conversation keys, context fill percentage, and compaction state.\n- **Usage:** Per-model token consumption and estimated USD spend.\n- **Logs:** Filterable real-time Gateway & subsystem log stream.\n- **Cron Jobs & Agents:** Job schedule status, last run status (`ok` / `error`), and agent inventory.\n\n## External OTLP Dashboards\n\nExport traces, metrics, and logs cleanly to Grafana Tempo/Loki/Prometheus by configuring `diagnostics.otel.endpoint` (`http/protobuf` or `grpc`) in `coreblow.json`.\n\n## Related Pages\n\n- [Monitoring Setup](/start/monitoring-setup) — Configuring OTLP export and probes\n- [CLI: dashboard](/cli/dashboard) — Opening the Control UI safely\n- [Metrics & Usage](/diagnostics/metrics) — Tracked metrics and usage counters"
   },
   {
-    "title": "Diagnostics: Error Tracking",
+    "title": "Error Tracking & Support Bundles",
     "route": "/diagnostics/error-tracking",
     "path": "docs/diagnostics/error-tracking.md",
     "section": "diagnostics",
-    "summary": "Diagnostics: error tracking.",
-    "content": "# Diagnostics: Error Tracking\n\nDiagnostics: error tracking."
+    "summary": "CoreBlow tracks subsystem errors through structured JSONL logs, exit-code classifications, and redacted diagnostic support bundles (`src/logging/diagnostic-support-bundle.ts`).",
+    "content": "# Error Tracking & Support Bundles\n\nCoreBlow tracks subsystem errors through structured JSONL logs, exit-code classifications, and redacted diagnostic support bundles (`src/logging/diagnostic-support-bundle.ts`).\n\n## Generating Clean Diagnostic Output\n\nWhen investigating recurring crashes or channel adapter failures:\n\n1. Reproduce with scoped debug flags (`COREBLOW_LOG_LEVEL=debug` or `diagnostics.flags`) rather than leaking secrets in raw traces.\n2. Export JSON status snapshots cleanly (`--json` automatically separates diagnostics from stdout JSON payloads):\n   ```bash\n   coreblow doctor --json\n   coreblow channels status --probe --json\n   coreblow status --all --json\n   ```\n3. Review redaction markers (`src/logging/diagnostic-support-redaction.ts`, `src/logging/redact.ts`) before uploading any log snippet to GitHub Issues.\n\n## Support Bundle File Conventions\n\n`diagnostic-support-bundle.ts` structures machine-readable diagnostics cleanly as `.json`, `.jsonl` (`application/x-ndjson`), and `.txt` summaries (`jsonSupportBundleFile`, `jsonlSupportBundleFile`, `textSupportBundleFile`) with bounded redaction so large headers or binary payloads cannot bloat bug reports.\n\n## Related Pages\n\n- [Common Errors](/help/common-errors) — Quick lookup of frequent errors & fixes\n- [Logging Debugging](/debug/logging-debug) — Enabling targeted subsystem flags\n- [Issue Triage Guide](/issue-triage) — Submitting reproducible reports cleanly"
   },
   {
-    "title": "Diagnostics: Health Checks",
+    "title": "Health Checks",
     "route": "/diagnostics/health-checks",
     "path": "docs/diagnostics/health-checks.md",
     "section": "diagnostics",
-    "summary": "Diagnostics: health checks.",
-    "content": "# Diagnostics: Health Checks\n\nDiagnostics: health checks."
+    "summary": "CoreBlow provides multiple layers of health checking suitable for local operators, container orchestrators (Docker Compose, Kubernetes), and load balancers.",
+    "content": "# Health Checks\n\nCoreBlow provides multiple layers of health checking suitable for local operators, container orchestrators (Docker Compose, Kubernetes), and load balancers.\n\n## 1. HTTP Liveness & Readiness (`GET /healthz`)\n\nThe Gateway exposes `GET /healthz` returning HTTP `200` when the control plane is responsive. `docker-compose.yml` configures this check out of the box every `30s`:\n\n```bash\ncurl -sf http://127.0.0.1:18789/healthz\n```\n\n## 2. CLI Health & Status Commands\n\n```bash\n# Quick Gateway + channel reachability check\ncoreblow health --json\n\n# Deep probe testing live bot credentials against upstream APIs\ncoreblow channels status --probe\n\n# Comprehensive config, UI freshness, and network check\ncoreblow doctor\ncoreblow doctor --net\n```\n\n## 3. Desktop & Menu Bar Monitoring\n\n- **CoreBlow Studio Desktop (`apps/desktop/`):** Shows live Gateway Online/Offline status directly inside the macOS Menu Bar / System Tray.\n- **CoreBar (`coreblow/corebar`):** Lightweight native SwiftUI macOS menu bar monitor polling Gateway connectivity and latency.\n\n## Related Pages\n\n- [CLI: health](/cli/health) — Full `coreblow health` command options\n- [Docker Platform Guide](/platforms/docker) — Healthcheck configuration\n- [Kubernetes Deployment](/platforms/kubernetes) — Liveness and readiness probes"
   },
   {
-    "title": "Diagnostics: Metrics",
+    "title": "Metrics & Usage",
     "route": "/diagnostics/metrics",
     "path": "docs/diagnostics/metrics.md",
     "section": "diagnostics",
-    "summary": "Diagnostics: metrics.",
-    "content": "# Diagnostics: Metrics\n\nDiagnostics: metrics."
+    "summary": "Understand how CoreBlow meters token consumption, estimated spend, background cron usage, and OpenTelemetry (`diagnostics.otel`) metrics.",
+    "content": "# Metrics & Usage\n\nUnderstand how CoreBlow meters token consumption, estimated spend, background cron usage, and OpenTelemetry (`diagnostics.otel`) metrics.\n\n## Local Usage & Cost Metrics\n\n- **Interactive TUI & Headless Runner:** `estimateCostUsd` (`src/tui/ink/context-telemetry.ts`) tracks prompt, completion, and cache token usage per turn.\n- **Cron Telemetry (`CronUsageSummary` in `src/cron/types.ts`):** Every isolated cron execution records `input_tokens`, `output_tokens`, `total_tokens`, `cache_read_tokens`, `cache_write_tokens`, `model`, and `provider`.\n- **Web Control UI Usage Tab:** Visualizes session and provider breakdowns locally on the Gateway.\n\n## Exporting Metrics via OpenTelemetry (`diagnostics.otel`)\n\nSet `diagnostics.otel.metrics: true` with `flushIntervalMs` and `endpoint` in `coreblow.json` to push runtime counters and histograms to any OTLP collector (Prometheus OTEL receiver, Grafana Mimir, Datadog Agent, or Honeycomb).\n\n## Related Pages\n\n- [Telemetry & Observability](/telemetry) — Local-first telemetry controls\n- [Monitoring Setup](/start/monitoring-setup) — Configuring OTLP endpoints\n- [Usage Costs & Quotas](/cli/status) — Inspecting local status and spend summaries"
   },
   {
-    "title": "Diagnostics: Profiling",
+    "title": "Profiling & Benchmarking",
     "route": "/diagnostics/profiling",
     "path": "docs/diagnostics/profiling.md",
     "section": "diagnostics",
-    "summary": "Diagnostics: profiling.",
-    "content": "# Diagnostics: Profiling\n\nDiagnostics: profiling."
+    "summary": "CoreBlow pairs lightweight built-in latency probing (`coreblow doctor --net`) with the dedicated **`corebench`** satellite repository (`coreblow/corebench`) for full-stack throughput profiling and regression comparison.",
+    "content": "# Profiling & Benchmarking\n\nCoreBlow pairs lightweight built-in latency probing (`coreblow doctor --net`) with the dedicated **`corebench`** satellite repository (`coreblow/corebench`) for full-stack throughput profiling and regression comparison.\n\n## 1. Quick Gateway Network Probe (`coreblow doctor --net`)\n\n```bash\ncoreblow doctor --net\ncoreblow doctor --net --json\n```\n\nMeasures local or tunneled Gateway WebSocket/HTTP latency samples (`probeGatewayLatency` / `calculateLatencyStats`) without issuing paid LLM completions.\n\n## 2. Full-Stack Benchmarking & RTT Profiling (`corebench`)\n\nFrom `scripts/fleet/fleet-manifest.json`, the [`coreblow/corebench`](https://github.com/coreblow/corebench) companion provides:\n\n- **`corebench rtt`** (`rtt:probe`): Measures streaming Time-To-First-Token (TTFT), round-trip latency percentiles (`p50` / `p95` / `p99`), and throughput stability across Gateway versions.\n- **`corebench compare`**: Flags latency or error-rate regressions against baseline thresholds.\n- **`corebench eval`**: Runs 32 behavioral agent evaluations across `tool-calling`, `coding-verification`, `memory-recall`, and `safety-resistance`.\n\n## Related Pages\n\n- [Performance Tuning](/start/performance-tuning) — Optimizing context and debouncing\n- [Performance Debugging](/debug/performance-debug) — Finding bottlenecks in slow runs\n- [Ecosystem & Satellite Fleet](/ecosystem-fleet) — Overview of `corebench`"
   },
   {
-    "title": "Diagnostics: Reports",
+    "title": "Diagnostic & Cron Reports",
     "route": "/diagnostics/reports",
     "path": "docs/diagnostics/reports.md",
     "section": "diagnostics",
-    "summary": "Diagnostics: reports.",
-    "content": "# Diagnostics: Reports\n\nDiagnostics: reports."
+    "summary": "Every core inspection command in CoreBlow supports clean `--json` serialization so operators and automation pipelines can archive audit snapshots, inspect cron histories, and export session trajectories.",
+    "content": "# Diagnostic & Cron Reports\n\nEvery core inspection command in CoreBlow supports clean `--json` serialization so operators and automation pipelines can archive audit snapshots, inspect cron histories, and export session trajectories.\n\n## Key Report Commands\n\n| Report Type | Command | Output Contents |\n| --- | --- | --- |\n| **System Health & Channels** | `coreblow status --all --json` | Gateway state, OS/Node versions, channel summaries, and sessions |\n| **Security Posture** | `coreblow security audit --json` | Config safety findings, SecretRef coverage, and sandbox checks |\n| **Cron Execution History** | `coreblow cron runs --id <jobId> --json` | Run outcomes (`ok \\| error \\| skipped`), token usage, and delivery status |\n| **TaskFlow History** | `coreblow flows list --json` | Active and historical workflow statuses & child tasks |\n| **Agent Trajectories** | `coreblow export-trajectory` | Structured trajectory export for replay or `corebench` evaluation |\n\n## Related Pages\n\n- [Auditing](/diagnostics/auditing) — Security and fleet audit gates\n- [CLI: export-trajectory](/cli/export-trajectory) — Exporting agent session trajectories\n- [CI/CD Automation](/automation/ci-cd) — Consuming JSON reports in pipelines"
   },
   {
-    "title": "Diagnostics: Resource Usage",
+    "title": "Resource Usage & Storage Management",
     "route": "/diagnostics/resource-usage",
     "path": "docs/diagnostics/resource-usage.md",
     "section": "diagnostics",
-    "summary": "Diagnostics: resource usage.",
-    "content": "# Diagnostics: Resource Usage\n\nDiagnostics: resource usage."
+    "summary": "CoreBlow is designed to run comfortably on modest hosts (`1–2 vCPU`, `2 GB RAM` for Gateway-only setups), while enforcing strict caps on logs, media uploads, and sandboxed subprocesses.",
+    "content": "# Resource Usage & Storage Management\n\nCoreBlow is designed to run comfortably on modest hosts (`1–2 vCPU`, `2 GB RAM` for Gateway-only setups), while enforcing strict caps on logs, media uploads, and sandboxed subprocesses.\n\n## Default Storage & Resource Bounds\n\n| Subsystem | Location / Mechanism | Default Bounds |\n| --- | --- | --- |\n| **Cory 4-Layer Memory & State** | `~/.coreblow/` (`COREBLOW_STATE_DIR`) | Local SQLite WAL indexes & JSON session transcripts |\n| **Log Files** | `src/logging/logger.ts` | Automatic file size cap enforcement prevents unbounded disk fill |\n| **Inbound Media Bounds** | `src/media/constants.ts` | Images `6 MiB`, Audio `16 MiB`, Video `16 MiB`, Documents `100 MiB` |\n| **Debounce Buffer** | `src/auto-reply/inbound-debounce.ts` | Max `2048` tracked debounce keys in memory |\n| **Thread Bindings** | `src/channels/thread-bindings.ts` | Default `24h` idle timeout, max `100` bindings per channel |\n\n## Keeping Footprints Small Over Time\n\n- Enable session context compaction so infinite conversations do not grow linearly in prompt cost.\n- Prune temporary Chromium / Playwright downloads and old exported trajectories when running on compact VPS or Raspberry Pi SD cards.\n\n## Related Pages\n\n- [Channel Media Handling](/channels/channel-media-handling) — Media size validation & cleanup\n- [Scaling Guide](/start/scaling-guide) — Sizing Node Hosts and Gateway resources"
   },
   {
-    "title": "Diagnostics: Tracing",
+    "title": "Distributed Tracing & Cache Tracing",
     "route": "/diagnostics/tracing",
     "path": "docs/diagnostics/tracing.md",
     "section": "diagnostics",
-    "summary": "Diagnostics: tracing.",
-    "content": "# Diagnostics: Tracing\n\nDiagnostics: tracing."
+    "summary": "Trace end-to-end execution across Gateway routing, channel dispatch, tool invocations, and LLM provider calls using OpenTelemetry (`diagnostics.otel`) and CoreBlow's local prompt-cache tracer (`diagnostics.cacheTrace`).",
+    "content": "# Distributed Tracing & Cache Tracing\n\nTrace end-to-end execution across Gateway routing, channel dispatch, tool invocations, and LLM provider calls using OpenTelemetry (`diagnostics.otel`) and CoreBlow's local prompt-cache tracer (`diagnostics.cacheTrace`).\n\n## 1. OpenTelemetry Distributed Tracing (`diagnostics.otel`)\n\n```json5\n{\n  diagnostics: {\n    enabled: true,\n    otel: {\n      enabled: true,\n      endpoint: \"http://127.0.0.1:4318\",\n      protocol: \"http/protobuf\",\n      serviceName: \"coreblow-gateway\",\n      traces: true,\n      sampleRate: 0.25,\n    },\n  },\n}\n```\n\nSupports both `\"http/protobuf\"` and `\"grpc\"` OTLP protocols with custom headers (`diagnostics.otel.headers`) for authenticated tracing backends.\n\n## 2. Prompt Cache Trace (`diagnostics.cacheTrace`)\n\nFor diagnosing why prompt caching misses or why system prompts mutate between turns, temporarily enable `diagnostics.cacheTrace`:\n\n```json5\n{\n  diagnostics: {\n    cacheTrace: {\n      enabled: true,\n      filePath: \"~/.coreblow/logs/cache-trace.jsonl\",\n      includeMessages: false,\n      includePrompt: false,\n      includeSystem: true,\n    },\n  },\n}\n```\n\nDisable `cacheTrace` once investigation completes to minimize disk I/O and avoid storing verbose prompt snapshots.\n\n## Related Pages\n\n- [Monitoring Setup](/start/monitoring-setup) — Configuring OTLP exporters\n- [Performance Tuning](/start/performance-tuning) — Optimizing prompt caching and latency"
   },
   {
     "title": "Ecosystem & Satellite Fleet (12 Active Public Repositories)",
@@ -1977,36 +1977,12 @@ export const DOCS = [
     "content": "# Backup Restore\n\nHelp topic: backup restore.\n\n## Details"
   },
   {
-    "title": "Changelog Help",
-    "route": "/help/changelog-help",
-    "path": "docs/help/changelog-help.md",
-    "section": "help",
-    "summary": "Help topic: changelog help.",
-    "content": "# Changelog Help\n\nHelp topic: changelog help.\n\n## Details"
-  },
-  {
     "title": "Common Errors",
     "route": "/help/common-errors",
     "path": "docs/help/common-errors.md",
     "section": "help",
     "summary": "Help topic: common errors.",
     "content": "# Common Errors\n\nHelp topic: common errors.\n\n## Details"
-  },
-  {
-    "title": "Community",
-    "route": "/help/community",
-    "path": "docs/help/community.md",
-    "section": "help",
-    "summary": "Help topic: community.",
-    "content": "# Community\n\nHelp topic: community.\n\n## Details"
-  },
-  {
-    "title": "Contributing Help",
-    "route": "/help/contributing-help",
-    "path": "docs/help/contributing-help.md",
-    "section": "help",
-    "summary": "Help topic: contributing help.",
-    "content": "# Contributing Help\n\nHelp topic: contributing help.\n\n## Details"
   },
   {
     "title": "Debugging",
@@ -2031,30 +2007,6 @@ export const DOCS = [
     "section": "help",
     "summary": "Help topic: license.",
     "content": "# License\n\nHelp topic: license.\n\n## Details"
-  },
-  {
-    "title": "Logging Help",
-    "route": "/help/logging-help",
-    "path": "docs/help/logging-help.md",
-    "section": "help",
-    "summary": "Help topic: logging help.",
-    "content": "# Logging Help\n\nHelp topic: logging help.\n\n## Details"
-  },
-  {
-    "title": "Migration Guide",
-    "route": "/help/migration-guide",
-    "path": "docs/help/migration-guide.md",
-    "section": "help",
-    "summary": "Help topic: migration guide.",
-    "content": "# Migration Guide\n\nHelp topic: migration guide.\n\n## Details"
-  },
-  {
-    "title": "Monitoring Help",
-    "route": "/help/monitoring-help",
-    "path": "docs/help/monitoring-help.md",
-    "section": "help",
-    "summary": "Help topic: monitoring help.",
-    "content": "# Monitoring Help\n\nHelp topic: monitoring help.\n\n## Details"
   },
   {
     "title": "Performance",
@@ -2105,28 +2057,28 @@ export const DOCS = [
     "content": "# CoreBlow Documentation\n\nWelcome to **CoreBlow v2.6.0** — One sovereign brain. Every surface.\n\nCoreBlow is the self-hosted AI Agent-OS and Enterprise Gateway for terminal, desktop, web, and 24/7 messaging channels — built with security by default.\n\n## Quick Start\n\nRequires **Node.js 22+**.\n\n```bash\nnpm install -g coreblow\ncoreblow\n```\n\nRunning `coreblow` launches interactive onboarding when unconfigured, opens the live model picker when no model is configured, and starts the unified Ink TUI. To run the background Gateway directly:\n\n```bash\ncoreblow gateway run\n```\n\n## Core Sections\n\n- [Quick Start](/start/quickstart)\n- [Architecture Overview](/architecture)\n- [CoreBlow Studio Desktop](/platforms/desktop)\n- [Cory 4-Layer Memory](/concepts/memory)\n- [CoreFlow (War Room)](/concepts/war-room)\n- [Adaptive Decision Router](/concepts/routing)\n- [EvoLoop Cognitive Skills](/concepts/skills)\n- [Native MCP Bridge](/concepts/mcp)\n- [Ecosystem Fleet (12 Active Repos)](/ecosystem-fleet)\n- [Installation](/install)\n- [CLI Guide](/cli)\n- [Interactive TUI](/cli/tui)\n- [Slash Commands](/tools/slash-commands)\n- [CoreHub Registry](/corehub)\n- [Security Model](/security-model)"
   },
   {
-    "title": "Install on Alpine",
+    "title": "Alpine Linux Installation",
     "route": "/install/alpine",
     "path": "docs/install/alpine.md",
     "section": "install",
-    "summary": "",
-    "content": "# Install on Alpine\n\n## Requirements\n\n## Installation\n```bash\n# alpine specific instructions\n```"
+    "summary": "Alpine Linux uses `musl` libc and is best suited for running the **CoreBlow CLI and Gateway** via official Node.js packages or by running CoreBlow's Debian-slim OCI container (`ghcr.io/coreblow/coreblow`) via Docker/Podm",
+    "content": "# Alpine Linux Installation\n\nAlpine Linux uses `musl` libc and is best suited for running the **CoreBlow CLI and Gateway** via official Node.js packages or by running CoreBlow's Debian-slim OCI container (`ghcr.io/coreblow/coreblow`) via Docker/Podman.\n\n## Prerequisites\n\n- **Node.js >= 22.12** (`nodejs`, `npm`, `bash`, `curl`, `git`, `ca-certificates`)\n- Python 3 + `make` + `g++` only if an optional third-party plugin compiles native Node-API addons\n\n## Install via apk + npm\n\n```sh\napk add --no-cache nodejs npm git curl bash ca-certificates\nnode -v   # Must be >= v22.12.0\nnpm install -g coreblow\ncoreblow --version\ncoreblow onboard\n```\n\n## Notes for `musl` Environments\n\n- **Container Recommendation:** CoreBlow's official `Dockerfile` targets `node:22-bookworm` and `node:22-bookworm-slim` (`glibc`). If any bundled native dependency or headless Playwright Chromium browser requires `glibc`, run CoreBlow inside Docker on Alpine instead of installing natively on `musl`.\n- **Service Supervision:** Manage the Gateway under OpenRC (`rc-service`) with `coreblow gateway --bind loopback --port 18789`.\n\n## Related Pages\n\n- [Docker Installation](/install/docker) — Official `node:22-bookworm` & slim container builds\n- [Linux Installation](/install/linux) — Standard GNU/Linux distributions"
   },
   {
-    "title": "Install on Arch",
+    "title": "Arch Linux Installation",
     "route": "/install/arch",
     "path": "docs/install/arch.md",
     "section": "install",
-    "summary": "",
-    "content": "# Install on Arch\n\n## Requirements\n\n## Installation\n```bash\n# arch specific instructions\n```"
+    "summary": "Install CoreBlow on Arch Linux using official Node.js 22+ packages, `pnpm`, Homebrew on Linux, or Nix.",
+    "content": "# Arch Linux Installation\n\nInstall CoreBlow on Arch Linux using official Node.js 22+ packages, `pnpm`, Homebrew on Linux, or Nix.\n\n## Requirements\n\n- **Node.js >= 22.12** (`nodejs-lts-jod` or current `nodejs` package >= 22.12)\n- `git`, `curl`, and optional `bubblewrap` for clean OS process sandboxing (`corebox` / Linux `bwrap`)\n\n## Global npm Install (Recommended)\n\n```bash\nsudo pacman -Syu --needed nodejs npm git curl bubblewrap\nnode -v   # Confirm >= v22.12.0\nnpm install -g coreblow\ncoreblow onboard --install-daemon\n```\n\nBecause `--install-daemon` integrates with `systemd --user`, enable lingering if your Gateway runs after logout:\n\n```bash\nloginctl enable-linger \"$USER\"\n```\n\n## Verify Installation\n\n```bash\ncoreblow doctor\ncoreblow status\n```\n\n## Related Pages\n\n- [Linux Platform Guide](/platforms/linux) — Systemd user services and Bubblewrap isolation\n- [Installation Overview](/install) — All supported installation channels"
   },
   {
-    "title": "Install on Centos",
+    "title": "CentOS / RHEL / Rocky Linux Installation",
     "route": "/install/centos",
     "path": "docs/install/centos.md",
     "section": "install",
-    "summary": "",
-    "content": "# Install on Centos\n\n## Requirements\n\n## Installation\n```bash\n# centos specific instructions\n```"
+    "summary": "For enterprise RHEL-family servers (CentOS Stream, Rocky Linux, AlmaLinux), install **Node.js 22 LTS** via NodeSource / `dnf` module streams or run CoreBlow inside Podman/Docker containers using SELinux volume labels (`:",
+    "content": "# CentOS / RHEL / Rocky Linux Installation\n\nFor enterprise RHEL-family servers (CentOS Stream, Rocky Linux, AlmaLinux), install **Node.js 22 LTS** via NodeSource / `dnf` module streams or run CoreBlow inside Podman/Docker containers using SELinux volume labels (`:Z`).\n\n## Native Install (Node.js 22 LTS)\n\n```bash\nsudo dnf install -y curl git tar xz\n# Install Node.js 22 LTS from AppStream / NodeSource\nsudo dnf module enable -y nodejs:22 || true\nsudo dnf install -y nodejs\nnode -v   # Confirm >= v22.12.0\n\nnpm install -g coreblow\ncoreblow onboard --install-daemon\n```\n\n## Podman / Container Mode\n\nCoreBlow's `Dockerfile` supports both Docker and Podman. On SELinux-enforcing hosts, append `:Z` to state volume mounts:\n\n```bash\npodman run -d --name coreblow-gateway \\\n  -p 127.0.0.1:3000:3000 \\\n  -e COREBLOW_GATEWAY_TOKEN=\"$COREBLOW_GATEWAY_TOKEN\" \\\n  -v ~/.coreblow:/home/node/.coreblow:Z \\\n  ghcr.io/coreblow/coreblow:latest\n```\n\n## Related Pages\n\n- [Docker Installation](/install/docker) — Production Dockerfile & Compose setup\n- [VPS Deployment](/vps) — Firewalls, TLS reverse proxy, and hardening"
   },
   {
     "title": "Docker Installation",
@@ -2137,28 +2089,28 @@ export const DOCS = [
     "content": "# Docker Installation\n\nOfficial multi-arch container images (`linux/amd64`, `linux/arm64`) are published to GitHub Container Registry (GHCR) per CoreBlow release.\n\n## Gateway Container (`v2.3.1`)\n\n```bash\ndocker pull ghcr.io/coreblow/coreblow:2.3.1\ndocker run -d \\\n  -p 18789:18789 \\\n  -e COREBLOW_GATEWAY_TOKEN=change-me \\\n  ghcr.io/coreblow/coreblow:2.3.1\n```\n\n## Docker Compose\n\n```bash\ngit clone https://github.com/coreblow/coreblow.git\ncd coreblow\ndocker compose up -d\n```\n\n## Sandbox Container Images\n\nCoreBlow publishes dedicated sandbox images built from a shared multi-stage runtime base:\n\n- `ghcr.io/coreblow/coreblow-sandbox-common:latest` — Shared sandbox base image.\n- `ghcr.io/coreblow/coreblow-sandbox:latest` — Isolated command execution container.\n- `ghcr.io/coreblow/coreblow-sandbox-browser:latest` — Headless browser sandbox container."
   },
   {
-    "title": "Install on Fedora",
+    "title": "Fedora Installation",
     "route": "/install/fedora",
     "path": "docs/install/fedora.md",
     "section": "install",
-    "summary": "",
-    "content": "# Install on Fedora\n\n## Requirements\n\n## Installation\n```bash\n# fedora specific instructions\n```"
+    "summary": "Fedora provides up-to-date Node.js 22+ streams, systemd user units, Bubblewrap (`bubblewrap`), and Podman out of the box.",
+    "content": "# Fedora Installation\n\nFedora provides up-to-date Node.js 22+ streams, systemd user units, Bubblewrap (`bubblewrap`), and Podman out of the box.\n\n## CLI & Gateway via dnf + npm\n\n```bash\nsudo dnf install -y nodejs npm git curl bubblewrap\nnode -v   # Confirm >= v22.12.0\nnpm install -g coreblow\ncoreblow onboard --install-daemon\n```\n\n## CoreBlow Studio Desktop\n\nDownload the latest Linux `.AppImage` from [GitHub Releases](https://github.com/coreblow/coreblow/releases) (or use the `.deb` release inside a Debian container/distrobox), verify against `SHA256SUMS.txt`, and make the `.AppImage` executable:\n\n```bash\nchmod +x CoreBlow-*.AppImage\n./CoreBlow-*.AppImage\n```\n\n## Related Pages\n\n- [CoreBlow Studio Desktop](/platforms/desktop) — Tray integration, auto-updates, and Electron sandbox\n- [Linux Platform Guide](/platforms/linux) — Daemon lifecycle and sandboxing"
   },
   {
-    "title": "Install on Freebsd",
+    "title": "FreeBSD Installation",
     "route": "/install/freebsd",
     "path": "docs/install/freebsd.md",
     "section": "install",
-    "summary": "",
-    "content": "# Install on Freebsd\n\n## Requirements\n\n## Installation\n```bash\n# freebsd specific instructions\n```"
+    "summary": "You can run the CoreBlow CLI and Gateway on FreeBSD using `pkg` to install **Node.js 22+ (`node22`)**, `npm-node22`, and `git`.",
+    "content": "# FreeBSD Installation\n\nYou can run the CoreBlow CLI and Gateway on FreeBSD using `pkg` to install **Node.js 22+ (`node22`)**, `npm-node22`, and `git`.\n\n## Install Packages\n\n```sh\nsudo pkg update\nsudo pkg install -y node22 npm-node22 git curl bash ca_root_nss\nnode -v   # Must be >= v22.12.0\n```\n\n## Install CoreBlow CLI\n\n```sh\nnpm install -g coreblow\ncoreblow --version\ncoreblow onboard\n```\n\nIf native optional dependencies require compilation, install `gmake` and `python3` first. Note that **CoreBlow Studio Desktop** pre-built binaries target macOS, Linux, and Windows; on FreeBSD, use the TUI (`coreblow tui`), `corechat`, or Web Control UI (`http://127.0.0.1:18789`).\n\n## Related Pages\n\n- [Installation Overview](/install) — Supported Node.js >= 22.12 hosts\n- [OpenBSD Installation](/install/openbsd) — BSD runtime guidance"
   },
   {
     "title": "Installation",
     "route": "/install",
     "path": "docs/install/index.md",
     "section": "install",
-    "summary": "CoreBlow **v2.4.0 / v2.5.0** requires **Node.js 22.12+** for CLI/Gateway installations, or can be installed via automated one-line installers, desktop apps, or container images.",
-    "content": "# Installation\n\nCoreBlow **v2.4.0 / v2.5.0** requires **Node.js 22.12+** for CLI/Gateway installations, or can be installed via automated one-line installers, desktop apps, or container images.\n\n## npm Install (Recommended CLI)\n\n```bash\nnpm install -g coreblow\ncoreblow\n```\n\nRunning `coreblow` for the first time launches the interactive terminal setup wizard.\n\n## Universal Install Scripts\n\n**macOS & Linux** (automatic Node 22 bootstrap + `coreblow onboard --install-daemon`):\n```bash\ncurl -fsSL https://coreblow.com/install.sh | sh\n```\n\n**Windows PowerShell** (automatic Node 22 LTS setup):\n```powershell\nirm https://coreblow.com/install.ps1 | iex\n```\n\n## Homebrew (macOS & Linux)\n\n```bash\nbrew install coreblow/tap/coreblow\n```\n\n## Nix Flake\n\n```bash\nnix run github:coreblow/nix-coreblow\n```\n\n## CoreBlow Studio Desktop\n\nPre-built installers for macOS (`CoreBlow-<version>-darwin-arm64.dmg`, `.zip`), Linux (`.AppImage`, `.deb`), and Windows (`.exe`) with SHA-256 checksums, CycloneDX SBOMs, and v2.4.0+ OIDC build provenance attestations are published on [GitHub Releases](https://github.com/coreblow/coreblow/releases). See [CoreBlow Desktop](/platforms/desktop).\n\n## Docker (GHCR)\n\nSee [Docker Installation](/install/docker) for `ghcr.io/coreblow/coreblow` and sandbox container tags.\n\n## From Source\n\n```bash\ngit clone https://github.com/coreblow/coreblow.git\ncd coreblow\npnpm install\npnpm build\npnpm coreblow --help\n```"
+    "summary": "CoreBlow **v2.6.0** requires **Node.js 22.12+** for CLI/Gateway installations, or can be installed via automated one-line installers, desktop apps, or container images.",
+    "content": "# Installation\n\nCoreBlow **v2.6.0** requires **Node.js 22.12+** for CLI/Gateway installations, or can be installed via automated one-line installers, desktop apps, or container images.\n\n## npm Install (Recommended CLI)\n\n```bash\nnpm install -g coreblow\ncoreblow\n```\n\nRunning `coreblow` for the first time launches the interactive terminal setup wizard.\n\n## Universal Install Scripts\n\n**macOS & Linux** (automatic Node 22 bootstrap + `coreblow onboard --install-daemon`):\n```bash\ncurl -fsSL https://coreblow.com/install.sh | sh\n```\n\n**Windows PowerShell** (automatic Node 22 LTS setup):\n```powershell\nirm https://coreblow.com/install.ps1 | iex\n```\n\n## Homebrew (macOS & Linux)\n\n```bash\nbrew install coreblow/tap/coreblow\n```\n\n## Nix Flake\n\n```bash\nnix run github:coreblow/nix-coreblow\n```\n\n## CoreBlow Studio Desktop\n\nPre-built installers for macOS (`CoreBlow-<version>-darwin-arm64.dmg`, `.zip`), Linux (`.AppImage`, `.deb`), and Windows (`.exe`) with SHA-256 checksums, CycloneDX SBOMs, and v2.4.0+ OIDC build provenance attestations are published on [GitHub Releases](https://github.com/coreblow/coreblow/releases). See [CoreBlow Desktop](/platforms/desktop).\n\n## Docker (GHCR)\n\nSee [Docker Installation](/install/docker) for `ghcr.io/coreblow/coreblow` and sandbox container tags.\n\n## From Source\n\n```bash\ngit clone https://github.com/coreblow/coreblow.git\ncd coreblow\npnpm install\npnpm build\npnpm coreblow --help\n```"
   },
   {
     "title": "Linux Installation",
@@ -2177,44 +2129,44 @@ export const DOCS = [
     "content": "# macOS Installation\n\n## Universal Install Script (Recommended)\n\nAutomatically bootstraps Node.js 22 and runs `coreblow onboard --install-daemon`:\n\n```bash\ncurl -fsSL https://coreblow.com/install.sh | sh\n```\n\n## Homebrew (CLI & Gateway)\n\n```bash\nbrew install coreblow/tap/coreblow\ncoreblow\n```\n\n## npm (Node.js >= 22.12)\n\n```bash\nnpm install -g coreblow\ncoreblow\n```\n\n## Nix Flake\n\n```bash\nnix run github:coreblow/nix-coreblow\n```\n\n## CoreBlow Studio Desktop\n\nDownload the Apple Silicon installer (`CoreBlow-<version>-darwin-arm64.dmg`) or `.zip` release archive from [GitHub Releases](https://github.com/coreblow/coreblow/releases). All v2.4.0+ releases ship with SHA-256 checksums and OIDC build provenance attestations. Built-in Menu Bar controls and automatic update notifications are included; see [CoreBlow Desktop](/platforms/desktop)."
   },
   {
-    "title": "Install on Nixos",
+    "title": "NixOS Installation",
     "route": "/install/nixos",
     "path": "docs/install/nixos.md",
     "section": "install",
-    "summary": "",
-    "content": "# Install on Nixos\n\n## Requirements\n\n## Installation\n```bash\n# nixos specific instructions\n```"
+    "summary": "CoreBlow maintains an official Nix Flake repository at [`coreblow/nix-coreblow`](https://github.com/coreblow/nix-coreblow) (`flake.nix`), targeting `x86_64-linux`, `aarch64-linux`, `x86_64-darwin`, and `aarch64-darwin` o",
+    "content": "# NixOS Installation\n\nCoreBlow maintains an official Nix Flake repository at [`coreblow/nix-coreblow`](https://github.com/coreblow/nix-coreblow) (`flake.nix`), targeting `x86_64-linux`, `aarch64-linux`, `x86_64-darwin`, and `aarch64-darwin` on `Node.js 22`.\n\n## Quick Run (Without Global Install)\n\n```bash\nnix run github:coreblow/nix-coreblow -- --version\nnix run github:coreblow/nix-coreblow -- onboard\n```\n\n## Declarative NixOS / Home Manager Flake Input\n\nAdd `nix-coreblow` to your `flake.nix` inputs and include `inputs.nix-coreblow.packages.${pkgs.system}.default`:\n\n```nix\n{\n  inputs = {\n    nixpkgs.url = \"github:NixOS/nixpkgs/nixos-unstable\";\n    nix-coreblow.url = \"github:coreblow/nix-coreblow\";\n  };\n\n  outputs = { self, nixpkgs, nix-coreblow, ... }: {\n    # Add nix-coreblow.packages.${system}.default to environment.systemPackages\n    # or home.packages\n  };\n}\n```\n\nEnter a pinned development shell directly with:\n\n```bash\nnix develop github:coreblow/nix-coreblow\n```\n\n## Related Pages\n\n- [Ecosystem & Satellite Fleet](/ecosystem-fleet) — Canonical distribution satellites (`nix-coreblow`, `homebrew-tap`)\n- [Linux Installation](/install/linux) — Standard Linux setup options"
   },
   {
-    "title": "Install on Openbsd",
+    "title": "OpenBSD Installation",
     "route": "/install/openbsd",
     "path": "docs/install/openbsd.md",
     "section": "install",
-    "summary": "",
-    "content": "# Install on Openbsd\n\n## Requirements\n\n## Installation\n```bash\n# openbsd specific instructions\n```"
+    "summary": "The CoreBlow CLI and Gateway run on OpenBSD systems equipped with **Node.js >= 22.12** (`node`), `git`, and GNU/BSD userland utilities.",
+    "content": "# OpenBSD Installation\n\nThe CoreBlow CLI and Gateway run on OpenBSD systems equipped with **Node.js >= 22.12** (`node`), `git`, and GNU/BSD userland utilities.\n\n## Requirements\n\n- OpenBSD `-current` or release providing **Node.js >= 22.12** via `pkg_add node`\n- Dedicated unprivileged user account for running the Gateway daemon\n\n## Installation\n\n```sh\ndoas pkg_add node git curl\nnode -v   # Confirm >= v22.12.0\nnpm install -g coreblow\ncoreblow --version\ncoreblow onboard\n```\n\n## Runtime Notes\n\n- **Bind Loopback Only by Default:** Start the Gateway bound to loopback (`coreblow gateway --bind loopback --port 18789`) and terminate TLS via `relayd` or an SSH/WireGuard tunnel when accessing Control UI remotely.\n- **No Native Electron Binary:** Pre-built CoreBlow Studio Desktop installers target macOS, Linux, and Windows; pair OpenBSD hosts with [CoreChat](/ecosystem-fleet) or Web Control UI over SSH port forwarding.\n\n## Related Pages\n\n- [FreeBSD Installation](/install/freebsd) — BSD setup guide\n- [VPS Deployment](/vps) — TLS reverse proxy and firewall hardening"
   },
   {
-    "title": "Install on Synology",
+    "title": "Synology NAS Installation",
     "route": "/install/synology",
     "path": "docs/install/synology.md",
     "section": "install",
-    "summary": "",
-    "content": "# Install on Synology\n\n## Requirements\n\n## Installation\n```bash\n# synology specific instructions\n```"
+    "summary": "The cleanest, lowest-maintenance way to run CoreBlow 24/7 on a **Synology DiskStation Manager (DSM)** NAS is via **Synology Container Manager** (Docker Compose) mounting persistent directories on `/volume1/docker/coreblo",
+    "content": "# Synology NAS Installation\n\nThe cleanest, lowest-maintenance way to run CoreBlow 24/7 on a **Synology DiskStation Manager (DSM)** NAS is via **Synology Container Manager** (Docker Compose) mounting persistent directories on `/volume1/docker/coreblow`.\n\n## Prerequisites\n\n- Synology DSM 7.2+ with **Container Manager** installed (`x86_64` or `arm64` model)\n- Shared folder path such as `/volume1/docker/coreblow/config` and `/volume1/docker/coreblow/workspace`\n\n## Container Manager Compose Configuration\n\nCreate a Project in Container Manager with:\n\n```yaml\nservices:\n  coreblow-gateway:\n    image: ghcr.io/coreblow/coreblow:latest\n    container_name: coreblow-gateway\n    restart: unless-stopped\n    environment:\n      HOME: /home/node\n      COREBLOW_GATEWAY_TOKEN: \"${COREBLOW_GATEWAY_TOKEN}\"\n      TZ: UTC\n    volumes:\n      - /volume1/docker/coreblow/config:/home/node/.coreblow\n      - /volume1/docker/coreblow/workspace:/home/node/.coreblow/workspace\n    ports:\n      - \"3000:3000\"\n    command: [\"node\", \"coreblow.mjs\", \"gateway\", \"--bind\", \"lan\", \"--port\", \"3000\"]\n```\n\nPair this host with [Synology Chat](/channels/synology-chat) for native DSM notifications and chat bot workflows.\n\n## Related Pages\n\n- [Docker Installation](/install/docker) — Production Dockerfile and `docker-compose.yml` flags\n- [Synology Chat Channel](/channels/synology-chat) — Connect CoreBlow directly to DSM Synology Chat"
   },
   {
-    "title": "Install on Truenas",
+    "title": "TrueNAS SCALE Installation",
     "route": "/install/truenas",
     "path": "docs/install/truenas.md",
     "section": "install",
-    "summary": "",
-    "content": "# Install on Truenas\n\n## Requirements\n\n## Installation\n```bash\n# truenas specific instructions\n```"
+    "summary": "Run CoreBlow continuously on **TrueNAS SCALE** (Electric Eel / Fangtooth Docker backend) using ZFS datasets mapped to `/home/node/.coreblow` for configuration, credentials, Cory SQLite indexes, and agent workspaces.",
+    "content": "# TrueNAS SCALE Installation\n\nRun CoreBlow continuously on **TrueNAS SCALE** (Electric Eel / Fangtooth Docker backend) using ZFS datasets mapped to `/home/node/.coreblow` for configuration, credentials, Cory SQLite indexes, and agent workspaces.\n\n## Dataset Layout\n\nCreate two datasets on your SSD pool (avoid HDD pools for SQLite WAL metadata if possible):\n\n- `tank/apps/coreblow/config` -> `/home/node/.coreblow`\n- `tank/apps/coreblow/workspace` -> `/home/node/.coreblow/workspace`\n\nSet ownership on both datasets to UID/GID `1000` (`node` user inside the official image) or run with matching `user:` mapping.\n\n## Custom App YAML\n\n```yaml\nservices:\n  coreblow-gateway:\n    image: ghcr.io/coreblow/coreblow:latest\n    restart: unless-stopped\n    environment:\n      HOME: /home/node\n      COREBLOW_GATEWAY_TOKEN: \"replace-with-strong-token\"\n      TZ: UTC\n    volumes:\n      - /mnt/tank/apps/coreblow/config:/home/node/.coreblow\n      - /mnt/tank/apps/coreblow/workspace:/home/node/.coreblow/workspace\n    ports:\n      - \"3000:3000\"\n    command: [\"node\", \"coreblow.mjs\", \"gateway\", \"--bind\", \"lan\", \"--port\", \"3000\"]\n```\n\n## Related Pages\n\n- [Docker Platform Guide](/platforms/docker) — Image variants (`default` vs `slim`), healthchecks, and sandboxing\n- [Backup Setup](/start/backup-setup) — Backing up ZFS state datasets safely"
   },
   {
-    "title": "Install on Unraid",
+    "title": "Unraid Installation",
     "route": "/install/unraid",
     "path": "docs/install/unraid.md",
     "section": "install",
-    "summary": "",
-    "content": "# Install on Unraid\n\n## Requirements\n\n## Installation\n```bash\n# unraid specific instructions\n```"
+    "summary": "On **Unraid**, deploy the official `ghcr.io/coreblow/coreblow` Docker image via Unraid's Docker tab or Compose Manager plugin with persistent `appdata` storage.",
+    "content": "# Unraid Installation\n\nOn **Unraid**, deploy the official `ghcr.io/coreblow/coreblow` Docker image via Unraid's Docker tab or Compose Manager plugin with persistent `appdata` storage.\n\n## Recommended Paths\n\n- `/mnt/user/appdata/coreblow/config` -> Container path `/home/node/.coreblow`\n- `/mnt/user/appdata/coreblow/workspace` -> Container path `/home/node/.coreblow/workspace`\n\nConfigure the container user to UID `1000` (matching the container's `node` user) or ensure `/mnt/user/appdata/coreblow` permissions allow writes by UID `1000`.\n\n## Container Parameters\n\n| Field | Value |\n| --- | --- |\n| **Repository** | `ghcr.io/coreblow/coreblow:latest` |\n| **Port Mapping** | `3000:3000` (`COREBLOW_GATEWAY_PORT`) |\n| **Env: `COREBLOW_GATEWAY_TOKEN`** | Long random bearer token |\n| **Post Arguments** | `node coreblow.mjs gateway --bind lan --port 3000` |\n\n## Related Pages\n\n- [Docker Installation](/install/docker) — Compose options & sandbox variants\n- [Monitoring Setup](/start/monitoring-setup) — Healthcheck URLs & container restart policies"
   },
   {
     "title": "Windows Installation",
@@ -2233,92 +2185,92 @@ export const DOCS = [
     "content": "# Issue Triage\n\n## Overview"
   },
   {
-    "title": "Logging",
+    "title": "Logging Configuration & Redaction",
     "route": "/logging",
     "path": "docs/logging.md",
     "section": "overview",
-    "summary": "Configure logging levels and outputs.",
-    "content": "# Logging\n\nConfigure logging levels and outputs."
+    "summary": "CoreBlow's structured logger (`src/logging/`) emits machine-parseable JSONL file logs alongside clean terminal output while automatically redacting API keys and tokens.",
+    "content": "# Logging Configuration & Redaction\n\nCoreBlow's structured logger (`src/logging/`) emits machine-parseable JSONL file logs alongside clean terminal output while automatically redacting API keys and tokens.\n\n## Configuration (`coreblow.json` → `logging`)\n\n```json5\n{\n  logging: {\n    level: \"info\", // \"silent\" | \"fatal\" | \"error\" | \"warn\" | \"info\" | \"debug\" | \"trace\"\n    consoleLevel: \"info\",\n    redactSensitive: \"tools\",\n  },\n}\n```\n\n### Key Behaviors (`src/logging/`)\n\n- **Environment Override:** `COREBLOW_LOG_LEVEL` temporarily overrides configured file/console log level without modifying `coreblow.json`.\n- **Automatic File Size Cap:** `src/logging/logger.ts` enforces file size bounds so long-running Gateway daemons do not exhaust disk space.\n- **Secret Redaction:** `src/logging/redact.ts` and `redact-bounded.ts` scrub credentials, authorization headers, and sensitive tool fields before writing logs or generating diagnostic support bundles (`diagnostic-support-redaction.ts`).\n- **Tail Live Logs:** Inspect Gateway and channel logs anytime via:\n  ```bash\n  coreblow logs --follow --lines 100\n  ```\n\n## Related Pages\n\n- [Logging Debugging](/debug/logging-debug) — Enabling targeted `diagnostics.flags`\n- [Monitoring Setup](/start/monitoring-setup) — Forwarding logs to OpenTelemetry (`diagnostics.otel`)"
   },
   {
-    "title": "Migration: Channel Migration",
+    "title": "Channel Migration",
     "route": "/migration/channel-migration",
     "path": "docs/migration/channel-migration.md",
     "section": "migration",
-    "summary": "",
-    "content": "# Migration: Channel Migration\n\n## Breaking Changes\n\n## Step-by-Step\n\n## Rollback"
+    "summary": "Move existing channel tokens, WhatsApp multi-device sessions, and approved DM pairing stores safely across CoreBlow upgrades or hosts without re-pairing every user.",
+    "content": "# Channel Migration\n\nMove existing channel tokens, WhatsApp multi-device sessions, and approved DM pairing stores safely across CoreBlow upgrades or hosts without re-pairing every user.\n\n## Moving State Across Hosts\n\n1. Create a verified backup archive on the source host (`coreblow backup create --verify`).\n2. Restore `~/.coreblow/credentials/` (including WhatsApp `authDir/creds.json` and channel `allowFrom` stores) and `coreblow.json` onto the destination Gateway with `0600` file permissions.\n3. Run `coreblow channels status --probe` on the new host while keeping only **one** active polling/Socket Mode instance running per bot token to avoid duplicate event consumption.\n\n## Migrating Legacy Single-Account Configs to Multi-Account\n\nIf adding a second identity on Telegram, Discord, or Slack, move base credentials cleanly into `channels.<provider>.accounts.<accountId>` and map explicit agent routes under `bindings[]` ([Multi-Channel Routing](/channels/multi-channel-routing)).\n\n## Related Pages\n\n- [Channel Security & Pairing](/channels/channel-security) — Pairing Store & `allowFrom` persistence\n- [Backup Setup](/start/backup-setup) — Archiving credentials and channel state"
   },
   {
-    "title": "Migration: Cloud Migration",
+    "title": "Cloud & Host Migration",
     "route": "/migration/cloud-migration",
     "path": "docs/migration/cloud-migration.md",
     "section": "migration",
-    "summary": "",
-    "content": "# Migration: Cloud Migration\n\n## Breaking Changes\n\n## Step-by-Step\n\n## Rollback"
+    "summary": "Because all CoreBlow runtime state lives cleanly inside `~/.coreblow` (`COREBLOW_STATE_DIR`) and your configured agent workspace directories, moving between laptops, VPS hosts, and cloud containers is deterministic.",
+    "content": "# Cloud & Host Migration\n\nBecause all CoreBlow runtime state lives cleanly inside `~/.coreblow` (`COREBLOW_STATE_DIR`) and your configured agent workspace directories, moving between laptops, VPS hosts, and cloud containers is deterministic.\n\n## Migration Checklist\n\n1. **Snapshot Source State:** Stop active cron/channel writes briefly and run `coreblow backup create --verify`.\n2. **Transfer State Volume:** Unpack `~/.coreblow` onto the destination server or cloud volume (`/home/node/.coreblow` in containers).\n3. **Transfer Environment Secrets:** Migrate `COREBLOW_GATEWAY_TOKEN` and provider API keys into host secrets (systemd `EnvironmentFile`, Fly Secrets, Render/Railway env vars, or Kubernetes `Secret`).\n4. **Update Webhook URLs (If Applicable):** Point Telegram, Slack Webhook, Microsoft Teams, LINE, or Google Chat webhook endpoints to the new public HTTPS ingress domain.\n5. **Decommission Old Instance Before Starting New One:** Prevent two Gateways from polling the same bot tokens simultaneously.\n6. **Verify Health:** Run `coreblow doctor --net` and `coreblow channels status --probe`.\n\n## Related Pages\n\n- [VPS Deployment](/vps) — Setting up a new Linux VPS target\n- [Kubernetes Deployment](/platforms/kubernetes) — StatefulSet & PVC layout"
   },
   {
-    "title": "Migration: Config Migration",
+    "title": "Configuration Migration",
     "route": "/migration/config-migration",
     "path": "docs/migration/config-migration.md",
     "section": "migration",
-    "summary": "",
-    "content": "# Migration: Config Migration\n\n## Breaking Changes\n\n## Step-by-Step\n\n## Rollback"
+    "summary": "CoreBlow evolves `coreblow.json` strictly with backward-compatible detection and automated schema migration tooling inside `coreblow doctor` (`src/commands/doctor-config-flow.ts`).",
+    "content": "# Configuration Migration\n\nCoreBlow evolves `coreblow.json` strictly with backward-compatible detection and automated schema migration tooling inside `coreblow doctor` (`src/commands/doctor-config-flow.ts`).\n\n## 1. Automated Schema Migration (`coreblow doctor`)\n\nWhenever you upgrade CoreBlow across versions, run:\n\n```bash\ncoreblow config validate\ncoreblow doctor\n```\n\n`coreblow doctor` detects deprecated configuration shapes (such as legacy cron notify fallbacks, stale channel keys, or old provider entries), previews exact changes, and updates `coreblow.json` safely (`--yes` / `--non-interactive` in automation).\n\n## 2. Migrating Plaintext Keys to `SecretRef` (`coreblow secrets configure`)\n\nMigrate hardcoded plaintext credentials inside `coreblow.json` into environment-backed, file-backed, or keychain `SecretRef` objects cleanly via CLI (`coreblow secrets configure`). Note that plaintext-to-SecretRef migration in-place is one-way for rewritten config entries—create a backup first (`coreblow backup create --only-config`).\n\n## Related Pages\n\n- [CLI: doctor](/cli/doctor) — Config repair and maintenance checks\n- [CLI: secrets](/cli/secrets) — Managing `SecretRef` credentials"
   },
   {
-    "title": "Migration: Database Migration",
+    "title": "Database & Memory Migration",
     "route": "/migration/database-migration",
     "path": "docs/migration/database-migration.md",
     "section": "migration",
-    "summary": "",
-    "content": "# Migration: Database Migration\n\n## Breaking Changes\n\n## Step-by-Step\n\n## Rollback"
+    "summary": "CoreBlow stores persistent **Cory 4-layer memory** indexes, vector embeddings, and session transcripts inside local filesystem and SQLite WAL databases under `~/.coreblow/`.",
+    "content": "# Database & Memory Migration\n\nCoreBlow stores persistent **Cory 4-layer memory** indexes, vector embeddings, and session transcripts inside local filesystem and SQLite WAL databases under `~/.coreblow/`.\n\n## Safe SQLite WAL Relocation Steps\n\n1. **Quiesce Writers:** Stop the running Gateway (`coreblow gateway stop` or stop container) so SQLite writes commit and WAL (`-wal` / `-shm`) files checkpoint cleanly back into the main `.db` file.\n2. **Preserve Sidecar Files If Copying Live:** If you must copy without stopping (not recommended), copy `.db`, `.db-wal`, and `.db-shm` together cleanly or run `coreblow backup create --verify`.\n3. **Verify Integrity on Target:**\n   ```bash\n   coreblow doctor\n   coreblow memory status\n   ```\n\n> **Multi-Host Warning:** Never mount `~/.coreblow` over NFS/SMB shared by two simultaneously running Gateways—SQLite locking and WAL consistency require a single local-disk writer.\n\n## Related Pages\n\n- [Memory Architecture](/design/memory-architecture) — How Cory 4-layer storage works\n- [CLI: memory](/cli/memory) — Inspecting and reindexing Cory memory stores"
   },
   {
-    "title": "Migration: Docker Migration",
+    "title": "Docker Migration",
     "route": "/migration/docker-migration",
     "path": "docs/migration/docker-migration.md",
     "section": "migration",
-    "summary": "",
-    "content": "# Migration: Docker Migration\n\n## Breaking Changes\n\n## Step-by-Step\n\n## Rollback"
+    "summary": "Transition cleanly between bare-metal Node.js installations and containerized `ghcr.io/coreblow/coreblow` deployments without losing configuration, paired devices, or agent memory.",
+    "content": "# Docker Migration\n\nTransition cleanly between bare-metal Node.js installations and containerized `ghcr.io/coreblow/coreblow` deployments without losing configuration, paired devices, or agent memory.\n\n## Moving Host `~/.coreblow` into Compose Volumes\n\nBecause `docker-compose.yml` mounts `~/.coreblow` into `/home/node/.coreblow` (`UID 1000`):\n\n1. Stop the bare-metal Gateway service (`coreblow gateway stop`).\n2. Ensure permissions on `~/.coreblow` and `~/.coreblow/workspace` are readable/writable by container UID `1000` (`node`).\n3. Start Compose:\n   ```bash\n   docker compose pull\n   docker compose up -d\n   docker compose exec coreblow-cli node coreblow.mjs doctor\n   ```\n\n## Switching Between `default` and `slim` Variants\n\nBoth `node:22-bookworm` (`default`) and `node:22-bookworm-slim` (`slim`) share identical config schemas and volume layouts under `/home/node/.coreblow`, so swapping tags only requires updating the image reference and recreating the container (`docker compose up -d --force-recreate`).\n\n## Related Pages\n\n- [Docker Installation](/install/docker) — Compose setup & GHCR tags\n- [Docker Platform Guide](/platforms/docker) — Capabilities & healthchecks"
   },
   {
-    "title": "Migration: Extension Migration",
+    "title": "Extension Migration",
     "route": "/migration/extension-migration",
     "path": "docs/migration/extension-migration.md",
     "section": "migration",
-    "summary": "",
-    "content": "# Migration: Extension Migration\n\n## Breaking Changes\n\n## Step-by-Step\n\n## Rollback"
+    "summary": "Extensions under `extensions/*` and external packages on CoreHub follow strict manifest and import-boundary contracts enforced by CoreBlow CI.",
+    "content": "# Extension Migration\n\nExtensions under `extensions/*` and external packages on CoreHub follow strict manifest and import-boundary contracts enforced by CoreBlow CI.\n\n## Key Requirements for Migrated Extensions\n\n1. **Manifest (`coreblow.plugin.json`):** Keep the canonical `id`, package name (`@coreblow/<id>`), and `coreblow.install.npmSpec` aligned with declarative JSON Schema `configSchema`.\n2. **Dependency Hygiene:** Declare extension-only runtime dependencies inside the extension's own `package.json` `dependencies` (never `workspace:*` in `dependencies`; list `coreblow` in `devDependencies` or `peerDependencies`).\n3. **Subpath Imports Only:** Replace internal relative core imports (`../../src/...`) with public subpaths from `coreblow/plugin-sdk/<subpath>` plus local `./api.ts` or `./runtime-api.ts` barrels.\n\nRun monorepo extension checks with:\n\n```bash\nnode scripts/check-ecosystem-contracts.mjs --local-only\n```\n\n## Related Pages\n\n- [SDK Migration](/migration/sdk-migration) — Adopting `439` modular `coreblow/plugin-sdk/*` subpaths\n- [Extension Architecture](/design/extension-system) — Bundled vs. CoreHub extension contracts"
   },
   {
-    "title": "Migration: Plugin Migration",
+    "title": "Plugin Migration",
     "route": "/migration/plugin-migration",
     "path": "docs/migration/plugin-migration.md",
     "section": "migration",
-    "summary": "",
-    "content": "# Migration: Plugin Migration\n\n## Breaking Changes\n\n## Step-by-Step\n\n## Rollback"
+    "summary": "CoreBlow treats third-party extensions and tools cleanly as **plugins** distributed via **CoreHub** (`coreblow/corehub`, `https://coreblow.com/corehub`) or npm packages with declarative manifests (`coreblow.plugin.json`)",
+    "content": "# Plugin Migration\n\nCoreBlow treats third-party extensions and tools cleanly as **plugins** distributed via **CoreHub** (`coreblow/corehub`, `https://coreblow.com/corehub`) or npm packages with declarative manifests (`coreblow.plugin.json`).\n\n## Migrating to Current Plugin Contracts\n\n1. **Inspect Existing Plugins:**\n   ```bash\n   coreblow plugins list\n   coreblow plugins doctor\n   ```\n2. **Align Package Metadata (`package.json` + `coreblow.plugin.json`):** Ensure `id` matches across manifest, channel IDs (if any), and package `coreblow.install.npmSpec`.\n3. **Verify Runtime Resolution Without `workspace:*`:** Test installing cleanly via `npm install --omit=dev` or `coreblow plugins install <spec>` against a standalone Gateway binary.\n\n## Migrating External Agent Skills (`coreblow migrate`)\n\nImport skills and compatible presets from external local coding assistants (such as Codex) using CoreBlow's built-in migration CLI (`src/commands/migrate.ts`):\n\n```bash\ncoreblow migrate list\ncoreblow migrate plan --provider codex\ncoreblow migrate apply --provider codex --yes\n```\n\n## Related Pages\n\n- [CLI: plugins](/cli/plugins) — Installing and inspecting plugins\n- [Plugin System Design](/design/plugin-system) — Plugin lifecycle & slots"
   },
   {
-    "title": "Migration: Provider Migration",
+    "title": "Provider Migration",
     "route": "/migration/provider-migration",
     "path": "docs/migration/provider-migration.md",
     "section": "migration",
-    "summary": "",
-    "content": "# Migration: Provider Migration\n\n## Breaking Changes\n\n## Step-by-Step\n\n## Rollback"
+    "summary": "Switch primary LLM providers or migrate from legacy API endpoints cleanly without rewriting agent prompts, skills, or channel bindings.",
+    "content": "# Provider Migration\n\nSwitch primary LLM providers or migrate from legacy API endpoints cleanly without rewriting agent prompts, skills, or channel bindings.\n\n## Zero-Downtime Cutover via `fallbacks` & Aliases\n\nRather than swapping `agents.defaults.model.primary` blindly across all agents at once:\n\n1. Authenticate the target provider first (`coreblow models auth ...` or configure `SecretRef` in `coreblow.json`).\n2. Probe availability with `coreblow models status --probe`.\n3. Add the new model as a named alias or fallback before promoting it to `primary`:\n   ```json5\n   {\n     agents: {\n       defaults: {\n         model: {\n           primary: \"anthropic/claude-sonnet-4-6\",\n           fallbacks: [\"openai/gpt-5.4\", \"ollama/qwen3:8b\"],\n         },\n       },\n     },\n   }\n   ```\n4. Test high-volume prompts and tool calls in staging or with `--model <target>` overrides on `coreblow agent` / `coreblow cron`.\n\n## Related Pages\n\n- [Models & Providers Overview](/providers/index) — Catalog of supported model backends\n- [CLI: models](/cli/models) — Probing auth, aliases, and fallbacks"
   },
   {
-    "title": "Migration: Sdk Migration",
+    "title": "Plugin SDK Migration (`coreblow/plugin-sdk/*`)",
     "route": "/migration/sdk-migration",
     "path": "docs/migration/sdk-migration.md",
     "section": "migration",
-    "summary": "",
-    "content": "# Migration: Sdk Migration\n\n## Breaking Changes\n\n## Step-by-Step\n\n## Rollback"
+    "summary": "CoreBlow exposes **`439` modular subpaths** under `coreblow/plugin-sdk/*` (such as `coreblow/plugin-sdk/core`, `coreblow/plugin-sdk/account-resolution`, `coreblow/plugin-sdk/setup`, and `coreblow/plugin-sdk/runtime-api`)",
+    "content": "# Plugin SDK Migration (`coreblow/plugin-sdk/*`)\n\nCoreBlow exposes **`439` modular subpaths** under `coreblow/plugin-sdk/*` (such as `coreblow/plugin-sdk/core`, `coreblow/plugin-sdk/account-resolution`, `coreblow/plugin-sdk/setup`, and `coreblow/plugin-sdk/runtime-api`) to keep plugin bundles small and import boundaries strict.\n\n## Checklist for Updating Imports\n\n1. Replace deep core relative imports (`src/...` or `src/plugin-sdk-internal/...`) with documented `coreblow/plugin-sdk/<subpath>` entry points.\n2. Inside an extension package itself, never self-import `coreblow/plugin-sdk/<own-id>` from production files—route internal imports through a local `./api.ts` or `./runtime-api.ts` barrel instead.\n3. Never mix static `import ... from \"x\"` and dynamic `await import(\"x\")` on the same module in production paths—extract dedicated `*.runtime.ts` boundaries when lazy loading is needed.\n\nVerify compliance directly via:\n\n```bash\npnpm check\n```\n\n## Related Pages\n\n- [SDK Reference](/reference/sdk-reference) — Plugin SDK contract overview\n- [Extension Migration](/migration/extension-migration) — Package & manifest updates"
   },
   {
-    "title": "Migration: V1 To V2",
+    "title": "Upgrading to CoreBlow v2.x",
     "route": "/migration/v1-to-v2",
     "path": "docs/migration/v1-to-v2.md",
     "section": "migration",
-    "summary": "",
-    "content": "# Migration: V1 To V2\n\n## Breaking Changes\n\n## Step-by-Step\n\n## Rollback"
+    "summary": "Upgrade existing CoreBlow v1.x or early v2.x deployments cleanly to **v2.6.0+** with zero state loss.",
+    "content": "# Upgrading to CoreBlow v2.x\n\nUpgrade existing CoreBlow v1.x or early v2.x deployments cleanly to **v2.6.0+** with zero state loss.\n\n## Pre-Upgrade Checklist\n\n1. **Back Up State:** Create and verify an archive before changing binaries or containers:\n   ```bash\n   coreblow backup create --verify\n   ```\n2. **Review Key Architectural Changes in v2.x:**\n   - **Unified Cross-Platform Desktop:** **CoreBlow Studio Desktop** (`apps/desktop/` — Electron + Vite + React across macOS, Linux, and Windows) replaces earlier standalone legacy native wrappers (`apps/macos/` is retired).\n   - **Native Microkernel & CoreFlow:** 12-service internal runtime, Cory 4-layer memory, TaskFlows (`coreblow flows`), and native MCP bridge (`75` native tools).\n   - **Strict SecretRef & Sandbox Posture:** Hardened plaintext-secret audit (`coreblow security audit`) and Bubblewrap (`corebox`) / Docker sandbox isolation.\n\n## Step-by-Step Upgrade\n\n```bash\n# 1. Update CLI package (or pull updated Docker image / DMG / AppImage / EXE)\nnpm install -g coreblow@latest\n\n# 2. Validate & migrate configuration schema automatically\ncoreblow doctor\ncoreblow config validate\n\n# 3. Restart Gateway & probe channels\ncoreblow gateway restart\ncoreblow channels status --probe\n```\n\n## Related Pages\n\n- [Upgrade Guide](/help/upgrade-guide) — Routine version bump workflow\n- [Configuration Migration](/migration/config-migration) — `coreblow doctor` & SecretRef updates"
   },
   {
     "title": "Network & TLS",
@@ -2377,20 +2329,28 @@ export const DOCS = [
     "content": "# Perplexity Search & Provider Integration\n\nCoreBlow integrates **Perplexity** (`extensions/perplexity`) both as a grounded real-time `web_search` provider (`src/web-search/runtime.ts`) and as an inference provider for Sonar search-grounded models.\n\n## Web Search Configuration (`web_search`)\n\nSet `PERPLEXITY_API_KEY` in your environment and enable Perplexity under `tools.web.search` in `~/.coreblow/coreblow.json`:\n\n```json5\n{\n  tools: {\n    web: {\n      search: {\n        enabled: true,\n        provider: \"perplexity\",\n        apiKey: \"${PERPLEXITY_API_KEY}\"\n      }\n    }\n  }\n}\n```\n\nWhen enabled, agent tool calls to `web_search` return cited Perplexity answers alongside source URLs bounded by workspace SSRF and Trust Zone protections.\n\n## Using Perplexity Sonar Models Directly\n\nConfigure Perplexity as a model backend (`perplexity/sonar-pro`, `perplexity/sonar-reasoning-pro`) via [Perplexity Provider Docs](/providers/perplexity) so `Adaptive Decision Router` can select Sonar models on research-heavy runs.\n\n## Related Documentation\n\n- [Brave Search Integration](/brave-search)\n- [Search API](/api/search-api)\n- [Perplexity Provider](/providers/perplexity)"
   },
   {
-    "title": "Platform: Aws",
+    "title": "Android Companion App",
+    "route": "/platforms/android",
+    "path": "docs/platforms/android.md",
+    "section": "platforms",
+    "summary": "The native **CoreBlow Android** client (`apps/android/`) connects mobile devices cleanly to your running CoreBlow Gateway over WebSocket/Tailscale/LAN while sharing protocol resources with Apple targets via `CoreBlowKit`",
+    "content": "# Android Companion App\n\nThe native **CoreBlow Android** client (`apps/android/`) connects mobile devices cleanly to your running CoreBlow Gateway over WebSocket/Tailscale/LAN while sharing protocol resources with Apple targets via `CoreBlowKit` (`shared/CoreBlowKit/`).\n\n## Build Configuration (`apps/android/app/build.gradle.kts`)\n\n| Property | Value |\n| --- | --- |\n| **Application ID / Namespace** | `ai.coreblow.app` (debug suffix `.debug`) |\n| **SDK Targets** | `minSdk = 26` (Android 8.0+), `compileSdk = 36`, `targetSdk = 36` |\n| **UI Stack** | Kotlin + Jetpack Compose + Kotlin Serialization |\n| **JVM Target** | Java `17` |\n\n## Distribution Product Flavors\n\n`apps/android/app/build.gradle.kts` defines two `distribution` product flavors:\n\n| Flavor | `COREBLOW_ENABLE_SMS` | `COREBLOW_ENABLE_CALL_LOG` | Purpose |\n| --- | --- | --- | --- |\n| `play` | `false` | `false` | Compliant distribution build without restricted SMS/Call Log permissions |\n| `thirdParty` | `true` | `true` | Full-capability sideload/enterprise build with optional device SMS/call-log triggers |\n\n## Building Locally\n\n```bash\ncd apps/android\n./gradlew assemblePlayDebug\n./gradlew testPlayDebugUnitTest\n```\n\nBefore pairing a mobile client to a remote Gateway, ensure Gateway authentication (`COREBLOW_GATEWAY_TOKEN`) and TLS or Tailscale transport are enabled so pairing tokens and session traffic remain encrypted in transit.\n\n## Related Pages\n\n- [CoreBlow Studio Desktop](/platforms/desktop) — Electron Desktop companion for macOS, Linux, and Windows\n- [Node Host Setup](/cli/nodes) — Pairing mobile & remote device nodes cleanly"
+  },
+  {
+    "title": "Deploying on AWS",
     "route": "/platforms/aws",
     "path": "docs/platforms/aws.md",
     "section": "platforms",
-    "summary": "Running CoreBlow on aws.",
-    "content": "# Platform: Aws\n\nRunning CoreBlow on aws.\n\n## Installation\n\n## Configuration\n\n## Troubleshooting"
+    "summary": "On Amazon Web Services, CoreBlow runs cleanly on **Amazon EC2**, **Amazon Lightsail**, or **Amazon ECS** backed by persistent block/file storage for `~/.coreblow` and an HTTPS/WSS reverse proxy in front of Gateway port `",
+    "content": "# Deploying on AWS\n\nOn Amazon Web Services, CoreBlow runs cleanly on **Amazon EC2**, **Amazon Lightsail**, or **Amazon ECS** backed by persistent block/file storage for `~/.coreblow` and an HTTPS/WSS reverse proxy in front of Gateway port `18789` (or `3000` in Docker).\n\n## Architecture Options\n\n| AWS Service | Best For | Persistence |\n| --- | --- | --- |\n| **EC2 (`t4g.small` / `t3.small`+)** | Single-tenant Gateway with optional local Docker sandboxes | Root GP3 EBS volume |\n| **Lightsail** | Predictable flat monthly billing for solo operators | Attached SSD disk |\n| **ECS (EC2 or Fargate)** | Managed container orchestration | EFS access point mounted at `/home/node/.coreblow` |\n\n## EC2 Reference Bootstrap (Ubuntu 24.04)\n\n```bash\n# Install Node.js 22+ and CoreBlow\ncurl -fsSL https://coreblow.com/install.sh | sh\n\n# Configure gateway behind Caddy or Nginx (bind loopback only)\ncoreblow config set gateway.bind loopback\ncoreblow gateway --bind loopback --port 18789\n```\n\n- **Security Groups:** Allow inbound `443/tcp` only (plus `22/tcp` restricted to your IP or Tailscale), never expose raw unencrypted `18789` or `3000` directly to `0.0.0.0/0`.\n- **Secrets:** Pass `COREBLOW_GATEWAY_TOKEN` and provider API keys via systemd `EnvironmentFile` (`0600`) or AWS Systems Manager Parameter Store.\n\n## Related Pages\n\n- [VPS Deployment](/vps) — Step-by-step Caddy HTTPS + WebSocket reverse proxy setup\n- [Production Deployment Guide](/start/deploy-to-prod) — Hardening checklist & `coreblow security audit`"
   },
   {
-    "title": "Platform: Azure Cloud",
+    "title": "Deploying on Azure",
     "route": "/platforms/azure-cloud",
     "path": "docs/platforms/azure-cloud.md",
     "section": "platforms",
-    "summary": "Running CoreBlow on azure cloud.",
-    "content": "# Platform: Azure Cloud\n\nRunning CoreBlow on azure cloud.\n\n## Installation\n\n## Configuration\n\n## Troubleshooting"
+    "summary": "Host CoreBlow on **Microsoft Azure** using an **Azure Linux VM** (recommended for full systemd + Docker sandbox support) or **Azure Container Apps** backed by persistent Azure Files mounted at `/home/node/.coreblow`.",
+    "content": "# Deploying on Azure\n\nHost CoreBlow on **Microsoft Azure** using an **Azure Linux VM** (recommended for full systemd + Docker sandbox support) or **Azure Container Apps** backed by persistent Azure Files mounted at `/home/node/.coreblow`.\n\n## Azure VM Deployment\n\n1. Provision an Ubuntu 24.04 VM (`Standard_B2ms` or `Standard_B2ats_v2`).\n2. Restrict the Network Security Group (NSG) to TCP `443` (or Tailscale SSH/Serve).\n3. Install Node.js >= `22.12` and CoreBlow via the universal installer:\n\n```bash\ncurl -fsSL https://coreblow.com/install.sh | sh\ncoreblow doctor\n```\n\n## Azure Container Apps Configuration\n\n- Set container image to `ghcr.io/coreblow/coreblow:latest`.\n- Set minimum replicas to `1` (`max-replicas: 1` for single-writer SQLite Cory memory consistency).\n- Enable ingress on port `3000` with WebSockets enabled and health probe pointing to `/healthz`.\n- Store `COREBLOW_GATEWAY_TOKEN` and LLM keys in Azure Container Apps Secrets / Key Vault.\n\n## Related Pages\n\n- [Production Deployment Guide](/start/deploy-to-prod) — Hardening, tokens, and TLS\n- [Microsoft Teams Channel](/channels/msteams) — Connect Azure Bot Framework Teams integration"
   },
   {
     "title": "CoreBlow Studio Desktop",
@@ -2401,12 +2361,12 @@ export const DOCS = [
     "content": "# CoreBlow Studio Desktop\n\n**CoreBlow Studio Desktop** (`apps/desktop/`) is the sole canonical cross-platform Desktop application for CoreBlow across **macOS**, **Linux**, and **Windows**. It runs on Electron + Vite + React and connects directly to your local CoreBlow Gateway so terminal and desktop sessions share one state store.\n\n## Release Artifacts\n\nEach tagged release publishes signed/checksummed installers on [GitHub Releases](https://github.com/coreblow/coreblow/releases):\n\n| Platform | Artifacts | Update Metadata |\n| :--- | :--- | :--- |\n| **macOS** | `.dmg`, `.zip` | `latest-mac.yml`, `SHA256SUMS.txt` |\n| **Linux** | `.AppImage`, `.deb` | `latest-linux.yml`, `SHA256SUMS.txt` |\n| **Windows** | `.exe` | `latest.yml`, `SHA256SUMS.txt` |\n\n## Key Capabilities\n\n- **Built-in Menu Bar & System Tray:** Native macOS Menu Bar icon and Windows/Linux System Tray with live Gateway Online/Offline status, Open CoreBlow, New Chat (`coreblow:tray:new-chat`), Restart Gateway, Check for Updates, and Quit actions, plus hide-to-tray close behavior.\n- **Session Handoff from CLI (`--session`):** Transfer an active terminal session directly to Desktop without losing history:\n  ```bash\n  coreblow desktop --session latest\n  ```\n- **Automatic Update Notifications (`electron-updater`):** Checks GitHub Releases automatically (toggleable in Settings) and displays a dismissible update banner when a newer release is available.\n- **Hardened Electron Sandbox:** Runs renderers with `webPreferences.sandbox: true`, strict CSP (`'unsafe-eval'` disabled), `ELECTRON_RUN_AS_NODE=1` for managed Gateway daemon spawns, and interactive user consent before screen capture."
   },
   {
-    "title": "Platform: Docker",
+    "title": "Docker Platform Guide",
     "route": "/platforms/docker",
     "path": "docs/platforms/docker.md",
     "section": "platforms",
-    "summary": "Running CoreBlow on docker.",
-    "content": "# Platform: Docker\n\nRunning CoreBlow on docker.\n\n## Installation\n\n## Configuration\n\n## Troubleshooting"
+    "summary": "CoreBlow provides a production multi-stage `Dockerfile` and `docker-compose.yml` targeting **Node.js 22 (`node:22-bookworm` / `node:22-bookworm-slim`)** so you can run the Gateway and companion CLI cleanly under Docker, ",
+    "content": "# Docker Platform Guide\n\nCoreBlow provides a production multi-stage `Dockerfile` and `docker-compose.yml` targeting **Node.js 22 (`node:22-bookworm` / `node:22-bookworm-slim`)** so you can run the Gateway and companion CLI cleanly under Docker, Buildx, or Podman.\n\n## Build Variants (`Dockerfile`)\n\n| Build Arg | Base Image | Best For |\n| --- | --- | --- |\n| `COREBLOW_VARIANT=default` | `node:22-bookworm` | Standard deployments needing extra OS utilities |\n| `COREBLOW_VARIANT=slim` | `node:22-bookworm-slim` | Compact image footprint for container registries and PaaS |\n\n```bash\ndocker build -t coreblow:local .\ndocker build --build-arg COREBLOW_VARIANT=slim -t coreblow:slim .\n```\n\n## Production `docker-compose.yml` Architecture\n\nThe repository Compose stack defines two coordinated services:\n\n- **`coreblow-gateway`**: binds configurable `--port 3000`, persists `~/.coreblow` and `~/.coreblow/workspace` volumes under `/home/node/.coreblow`, and polls `http://127.0.0.1:3000/healthz` every `30s`.\n- **`coreblow-cli`**: shares `network_mode: \"service:coreblow-gateway\"`, drops `NET_RAW` and `NET_ADMIN` capabilities, enables `no-new-privileges:true`, and exposes interactive TTY subcommands against the running Gateway.\n\n## Related Pages\n\n- [Docker Installation](/install/docker) — Quickstart commands & GHCR tags\n- [Sandboxing](/security/sandboxing) — Tool execution inside sandbox containers"
   },
   {
     "title": "Platform: Fly Io",
@@ -2417,52 +2377,52 @@ export const DOCS = [
     "content": "# Platform: Fly Io\n\nRunning CoreBlow on Fly.io.\n\n## Installation\n\nUse the reference Fly.io manifests in the CoreBlow repository under `deploy/examples/`:\n\n- `deploy/examples/fly.toml` for standard deployments\n- `deploy/examples/fly.private.toml` for private-network deployments\n\n```bash\nfly deploy --config deploy/examples/fly.toml\n```\n\n## Configuration\n\nSet required runtime secrets (such as `COREBLOW_GATEWAY_TOKEN`) via `fly secrets set` before deploying.\n\n## Troubleshooting\n\nRun `coreblow doctor --net` against the deployed health endpoint to verify connectivity and gateway readiness."
   },
   {
-    "title": "Platform: Gcp",
+    "title": "Deploying on Google Cloud (GCP)",
     "route": "/platforms/gcp",
     "path": "docs/platforms/gcp.md",
     "section": "platforms",
-    "summary": "Running CoreBlow on gcp.",
-    "content": "# Platform: Gcp\n\nRunning CoreBlow on gcp.\n\n## Installation\n\n## Configuration\n\n## Troubleshooting"
+    "summary": "Deploy CoreBlow on **Google Compute Engine** (recommended for 24/7 Gateway + Docker sandboxes) or **GKE** using Persistent Disk volumes for `/home/node/.coreblow`.",
+    "content": "# Deploying on Google Cloud (GCP)\n\nDeploy CoreBlow on **Google Compute Engine** (recommended for 24/7 Gateway + Docker sandboxes) or **GKE** using Persistent Disk volumes for `/home/node/.coreblow`.\n\n## Compute Engine Quick Setup\n\n1. Create an `e2-small` (or `e2-medium`) Debian 12 / Ubuntu 24.04 instance with firewall tags allowing HTTP/HTTPS only (`80/443`).\n2. Install Node.js 22+ and CoreBlow or run `docker compose up -d`:\n\n```bash\ncurl -fsSL https://coreblow.com/install.sh | sh\n```\n\n3. Use Caddy or Nginx (or Cloud Load Balancing / Identity-Aware Proxy) to terminate TLS in front of loopback port `18789`.\n\n## Native GCP Integrations\n\n- **Gmail Pub/Sub Webhooks:** Pair a GCP-hosted Gateway cleanly with `coreblow webhooks gmail setup` (`src/cli/webhooks-cli.ts`) to trigger agent workflows immediately on new labeled emails.\n- **Google Chat:** Configure `channels.googlechat` (`app-url` or `project-number` verification) over HTTPS.\n\n## Related Pages\n\n- [Google Chat Channel](/channels/googlechat) — Service Account & webhook configuration\n- [Webhooks Automation](/automation/webhooks-auto) — Gmail Pub/Sub relay setup"
   },
   {
-    "title": "Platform: Kubernetes",
+    "title": "Kubernetes Deployment",
     "route": "/platforms/kubernetes",
     "path": "docs/platforms/kubernetes.md",
     "section": "platforms",
-    "summary": "Running CoreBlow on kubernetes.",
-    "content": "# Platform: Kubernetes\n\nRunning CoreBlow on kubernetes.\n\n## Installation\n\n## Configuration\n\n## Troubleshooting"
+    "summary": "Deploy CoreBlow Gateway cleanly on Kubernetes using a **StatefulSet (`replicas: 1`)** or **Deployment (`strategy: Recreate`)** paired with a **ReadWriteOnce PersistentVolumeClaim** mounted at `/home/node/.coreblow`.",
+    "content": "# Kubernetes Deployment\n\nDeploy CoreBlow Gateway cleanly on Kubernetes using a **StatefulSet (`replicas: 1`)** or **Deployment (`strategy: Recreate`)** paired with a **ReadWriteOnce PersistentVolumeClaim** mounted at `/home/node/.coreblow`.\n\n> **Single-Writer Rule:** CoreBlow maintains SQLite Cory memory indexes and file-locked session/pairing stores under `~/.coreblow`. Always run a single active pod (`replicas: 1`) per PVC or isolate multiple teams into separate namespaces/PVCs.\n\n## Manifest Highlights\n\n- **Image:** `ghcr.io/coreblow/coreblow:latest` (run as UID `1000`, `fsGroup: 1000`).\n- **Command:** `[\"node\", \"coreblow.mjs\", \"gateway\", \"--bind\", \"lan\", \"--port\", \"3000\"]`.\n- **Probes:** HTTP `GET /healthz` on port `3000` for both `readinessProbe` and `livenessProbe`.\n- **Secrets:** Inject `COREBLOW_GATEWAY_TOKEN` and provider API keys from a Kubernetes `Secret` (`envFrom` or mounted secret files).\n- **Ingress:** Terminate TLS at your Ingress Controller (NGINX, Traefik, Envoy Gateway) with WebSocket upgrade support enabled.\n\n## Related Pages\n\n- [Scaling Guide](/start/scaling-guide) — Horizontal isolation vs. vertical Gateway tuning\n- [Health Checks](/diagnostics/health-checks) — `/healthz` and `coreblow health` contracts"
   },
   {
-    "title": "Platform: Linux",
+    "title": "Linux Platform Guide",
     "route": "/platforms/linux",
     "path": "docs/platforms/linux.md",
     "section": "platforms",
-    "summary": "Running CoreBlow on linux.",
-    "content": "# Platform: Linux\n\nRunning CoreBlow on linux.\n\n## Installation\n\n## Configuration\n\n## Troubleshooting"
+    "summary": "Linux is the primary server and workstation target for CoreBlow, supporting native **systemd user services**, **Bubblewrap (`bwrap`) OS process sandboxing**, Docker sandboxes, CLI/TUI, and **CoreBlow Studio Desktop** (`.",
+    "content": "# Linux Platform Guide\n\nLinux is the primary server and workstation target for CoreBlow, supporting native **systemd user services**, **Bubblewrap (`bwrap`) OS process sandboxing**, Docker sandboxes, CLI/TUI, and **CoreBlow Studio Desktop** (`.AppImage` / `.deb`).\n\n## Service Management (`systemd --user`)\n\n```bash\ncoreblow onboard --install-daemon\nsystemctl --user status coreblow-gateway\njournalctl --user -u coreblow-gateway -f\n```\n\nFor headless servers where agents run 24/7 (including [Cron](/automation/scheduled-tasks) and messaging channels) even without an active SSH session:\n\n```bash\nsudo loginctl enable-linger \"$USER\"\n```\n\n## OS Process Isolation & CoreBox\n\nLinux hosts with `bubblewrap` (`bwrap`) installed gain clean-room read-only filesystem binding (`--ro-bind`), isolated `/tmp`, and environment scrubbing through `corebox` (`coreblow/corebox`) alongside Docker sandbox images.\n\n## CoreBlow Studio Desktop\n\nLinux desktop users (`x64` / `arm64`) can install `.deb` or `.AppImage` builds with system tray status indicators, Gateway supervision, and `electron-updater` release checks (`coreblow desktop`).\n\n## Related Pages\n\n- [Linux Installation](/install/linux) — Package managers, Homebrew, and Nix\n- [CoreBlow Studio Desktop](/platforms/desktop) — Desktop features & tray controls"
   },
   {
-    "title": "Platform: Macos",
+    "title": "macOS Platform Guide",
     "route": "/platforms/macos",
     "path": "docs/platforms/macos.md",
     "section": "platforms",
-    "summary": "Running CoreBlow on macos.",
-    "content": "# Platform: Macos\n\nRunning CoreBlow on macos.\n\n## Installation\n\n## Configuration\n\n## Troubleshooting"
+    "summary": "On **macOS** (Apple Silicon `arm64` and Intel `x64`, macOS 12+), CoreBlow supports LaunchAgent background daemons, **CoreBlow Studio Desktop** (`apps/desktop/`), the standalone SwiftUI **CoreBar** companion (`coreblow/co",
+    "content": "# macOS Platform Guide\n\nOn **macOS** (Apple Silicon `arm64` and Intel `x64`, macOS 12+), CoreBlow supports LaunchAgent background daemons, **CoreBlow Studio Desktop** (`apps/desktop/`), the standalone SwiftUI **CoreBar** companion (`coreblow/corebar`), and local **iMessage / BlueBubbles** bridging.\n\n## Background Service (`LaunchAgent`)\n\nRunning `coreblow onboard --install-daemon` registers and loads a user `LaunchAgent` so the Gateway starts automatically at login:\n\n```bash\ncoreblow gateway status\ncoreblow doctor\n```\n\n## Desktop & Menu Bar Companions\n\n- **CoreBlow Studio Desktop (`apps/desktop/`):** Sole canonical Electron + Vite + React desktop shell (`CoreBlow-<version>-darwin-arm64.dmg` / `.zip`), bundling built-in macOS Menu Bar controls and `electron-updater` update notifications.\n- **CoreBar (`coreblow/corebar`):** Lightweight native SwiftUI macOS menu bar monitor displaying live Gateway connectivity, latency, and health state.\n\n## macOS Permissions Checklist\n\nWhen using macOS-specific bridges or nodes, grant appropriate privacy permissions under **System Settings → Privacy & Security**:\n\n- **Full Disk Access:** Required only if running local [iMessage](/channels/imessage) (`imsg` reading `chat.db`) or BlueBubbles relay on that Mac.\n- **Screen Recording / Accessibility:** Required only if using local Desktop screen capture or Node Host UI automation (`coreblow nodes`).\n\n## Related Pages\n\n- [macOS Installation](/install/macos) — Homebrew & DMG install instructions\n- [CoreBlow Studio Desktop](/platforms/desktop) — Unified Desktop app documentation"
   },
   {
-    "title": "Platform: Railway",
+    "title": "Deploying on Railway",
     "route": "/platforms/railway",
     "path": "docs/platforms/railway.md",
     "section": "platforms",
-    "summary": "Running CoreBlow on railway.",
-    "content": "# Platform: Railway\n\nRunning CoreBlow on railway.\n\n## Installation\n\n## Configuration\n\n## Troubleshooting"
+    "summary": "Deploy CoreBlow Gateway directly from `ghcr.io/coreblow/coreblow` or a GitHub fork on **Railway**, backed by a mounted Railway Volume so configuration, pairing records, and Cory memory survive redeployments.",
+    "content": "# Deploying on Railway\n\nDeploy CoreBlow Gateway directly from `ghcr.io/coreblow/coreblow` or a GitHub fork on **Railway**, backed by a mounted Railway Volume so configuration, pairing records, and Cory memory survive redeployments.\n\n## Service Configuration\n\n1. Create a new service using **Docker Image** `ghcr.io/coreblow/coreblow:latest` (or build from the repository `Dockerfile`).\n2. Attach a **Railway Volume** mounted at `/home/node/.coreblow` (`replicas = 1`).\n3. Configure start command:\n   ```text\n   node coreblow.mjs gateway --bind lan --port 3000\n   ```\n4. Set Healthcheck Path to `/healthz` and Service Port to `3000`.\n5. Add Variables:\n   - `HOME=/home/node`\n   - `COREBLOW_GATEWAY_TOKEN=<random-secret>`\n   - Provider API keys (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, etc.)\n\nGenerate a Railway public domain when exposing webhook channels (Telegram, Slack, Microsoft Teams, or Google Chat) over HTTPS.\n\n## Related Pages\n\n- [Fly.io Deployment](/platforms/fly-io) — Container hosting on Fly.io\n- [Render Deployment](/platforms/render) — Container hosting on Render"
   },
   {
-    "title": "Platform: Raspberry Pi",
+    "title": "Raspberry Pi & ARM64 SBCs",
     "route": "/platforms/raspberry-pi",
     "path": "docs/platforms/raspberry-pi.md",
     "section": "platforms",
-    "summary": "Running CoreBlow on raspberry pi.",
-    "content": "# Platform: Raspberry Pi\n\nRunning CoreBlow on raspberry pi.\n\n## Installation\n\n## Configuration\n\n## Troubleshooting"
+    "summary": "A **Raspberry Pi 4 / Raspberry Pi 5** (4 GB+ RAM, 64-bit Raspberry Pi OS Bookworm / Ubuntu ARM64) makes a quiet, always-on personal CoreBlow Gateway and IoT/channel hub.",
+    "content": "# Raspberry Pi & ARM64 SBCs\n\nA **Raspberry Pi 4 / Raspberry Pi 5** (4 GB+ RAM, 64-bit Raspberry Pi OS Bookworm / Ubuntu ARM64) makes a quiet, always-on personal CoreBlow Gateway and IoT/channel hub.\n\n## Recommended Hardware & OS\n\n- **Architecture:** `aarch64` / `arm64` 64-bit OS (avoid 32-bit `armv7l` images for Node 22 memory headroom)\n- **Storage:** USB 3 SSD or high-endurance A2 microSD card for Cory SQLite WAL durability\n- **Swap:** Configure at least `2 GB` zram/swap if running on 2–4 GB boards\n\n## Quick Setup\n\n```bash\ncurl -fsSL https://coreblow.com/install.sh | sh\ncoreblow doctor\ncoreblow channels status --probe\n```\n\nOn constrained ARM64 boards, keep local Chromium browser tools disabled unless needed and prefer Docker or lightweight remote sandboxes (`tools.profile` scoped appropriately).\n\n## Related Pages\n\n- [Linux Installation](/install/linux) — Universal Linux installer & systemd linger\n- [Performance Tuning](/start/performance-tuning) — Memory and concurrency tuning"
   },
   {
     "title": "Platform: Render",
@@ -2473,36 +2433,28 @@ export const DOCS = [
     "content": "# Platform: Render\n\nRunning CoreBlow on Render.\n\n## Installation\n\nUse the Render blueprint manifest located at `deploy/examples/render.yaml` in the CoreBlow repository.\n\n## Configuration\n\nConfigure `COREBLOW_GATEWAY_TOKEN` and any provider API keys as Render environment variables.\n\n## Troubleshooting\n\nVerify `/health` on port `18789` (or your configured `PORT`) and run `coreblow doctor` if gateway startup fails."
   },
   {
-    "title": "Platform: Termux",
+    "title": "Termux (Android CLI)",
     "route": "/platforms/termux",
     "path": "docs/platforms/termux.md",
     "section": "platforms",
-    "summary": "Running CoreBlow on termux.",
-    "content": "# Platform: Termux\n\nRunning CoreBlow on termux.\n\n## Installation\n\n## Configuration\n\n## Troubleshooting"
+    "summary": "Power users can run the **CoreBlow CLI** (to manage a remote Gateway over Tailscale/SSH) or lightweight sessions inside **Termux** (`pkg` on Android 8+).",
+    "content": "# Termux (Android CLI)\n\nPower users can run the **CoreBlow CLI** (to manage a remote Gateway over Tailscale/SSH) or lightweight sessions inside **Termux** (`pkg` on Android 8+).\n\n## Connecting to a Remote Gateway (Recommended)\n\nPoint Termux directly at a primary Gateway running on a desktop, home server, or VPS rather than hosting heavy workloads on mobile battery:\n\n```bash\npkg update && pkg upgrade -y\npkg install -y nodejs-lts git openssh\nnode -v   # Confirm >= v22.12.0\nnpm install -g coreblow\n\nexport COREBLOW_GATEWAY_URL=\"wss://gateway.example.ts.net\"\nexport COREBLOW_GATEWAY_TOKEN=\"<token>\"\ncoreblow status\ncoreblow tui\n```\n\nFor native Android UI, push notifications, and background node capabilities, install the dedicated [Android Companion App](/platforms/android) (`ai.coreblow.app`).\n\n## Related Pages\n\n- [Android Companion App](/platforms/android) — Native Kotlin/Compose Android app\n- [Remote Gateway Architecture](/ecosystem-fleet) — `corechat` lightweight Go CLI client"
   },
   {
-    "title": "Platform: Vercel",
-    "route": "/platforms/vercel",
-    "path": "docs/platforms/vercel.md",
-    "section": "platforms",
-    "summary": "Running CoreBlow on vercel.",
-    "content": "# Platform: Vercel\n\nRunning CoreBlow on vercel.\n\n## Installation\n\n## Configuration\n\n## Troubleshooting"
-  },
-  {
-    "title": "Platform: Windows",
+    "title": "Windows Platform Guide",
     "route": "/platforms/windows",
     "path": "docs/platforms/windows.md",
     "section": "platforms",
-    "summary": "Running CoreBlow on windows.",
-    "content": "# Platform: Windows\n\nRunning CoreBlow on windows.\n\n## Installation\n\n## Configuration\n\n## Troubleshooting"
+    "summary": "CoreBlow supports native **Windows 10/11 (`x64` / `arm64`)** via **CoreBlow Studio Desktop** (`apps/desktop/`) and PowerShell CLI installation, alongside **WSL2** for Linux-native sandboxing and systemd workflows.",
+    "content": "# Windows Platform Guide\n\nCoreBlow supports native **Windows 10/11 (`x64` / `arm64`)** via **CoreBlow Studio Desktop** (`apps/desktop/`) and PowerShell CLI installation, alongside **WSL2** for Linux-native sandboxing and systemd workflows.\n\n## CoreBlow Studio Desktop on Windows\n\nDownload `CoreBlow-<version>-win-x64.exe` (NSIS installer or portable build) from [GitHub Releases](https://github.com/coreblow/coreblow/releases):\n\n- **System Tray:** Background tray icon showing Gateway online/offline state, New Chat shortcut (`coreblow:tray:new-chat`), Restart Gateway, Update checks (`electron-updater`), and Quit.\n- **OS-Aware Process Handling:** Automatically resolves Windows `PATH` and PowerShell / `cmd.exe` tool environments without needing Linux shims.\n\n## PowerShell CLI & Windows Service\n\n```powershell\nirm https://coreblow.com/install.ps1 | iex\ncoreblow doctor\ncoreblow status\n```\n\nIf you need Linux Bubblewrap (`bwrap`), POSIX shell scripts, or full Linux Docker sandboxing across Linux developer workflows, see [WSL2 Guide](/platforms/wsl).\n\n## Related Pages\n\n- [Windows Installation](/install/windows) — Step-by-step installer & checksum verification\n- [WSL2 Guide](/platforms/wsl) — Running CoreBlow inside Windows Subsystem for Linux"
   },
   {
-    "title": "Platform: Wsl",
+    "title": "WSL2 (Windows Subsystem for Linux)",
     "route": "/platforms/wsl",
     "path": "docs/platforms/wsl.md",
     "section": "platforms",
-    "summary": "Running CoreBlow on wsl.",
-    "content": "# Platform: Wsl\n\nRunning CoreBlow on wsl.\n\n## Installation\n\n## Configuration\n\n## Troubleshooting"
+    "summary": "Running the **CoreBlow Gateway** inside **WSL2 (Ubuntu 24.04 or Debian 12)** gives Windows developers full POSIX tooling, systemd user units, and Linux sandbox support while seamlessly connecting from Windows browsers or",
+    "content": "# WSL2 (Windows Subsystem for Linux)\n\nRunning the **CoreBlow Gateway** inside **WSL2 (Ubuntu 24.04 or Debian 12)** gives Windows developers full POSIX tooling, systemd user units, and Linux sandbox support while seamlessly connecting from Windows browsers or [CoreBlow Studio Desktop](/platforms/desktop).\n\n## 1. Enable systemd in `/etc/wsl.conf`\n\nEnsure WSL2 boots systemd so `coreblow onboard --install-daemon` manages the Gateway automatically:\n\n```ini\n[boot]\nsystemd=true\n```\n\nRestart WSL from Windows PowerShell with `wsl --shutdown`, reopen Ubuntu, and run:\n\n```bash\ncurl -fsSL https://coreblow.com/install.sh | sh\ncoreblow doctor\n```\n\n## 2. Networking Between WSL2 and Windows\n\nBy default, WSL2 forwards `127.0.0.1:18789` to the Windows host so `http://127.0.0.1:18789` works directly in Windows browsers. Keep agent workspaces on the fast Linux ext4 filesystem (`~/workspace`) rather than `/mnt/c/` for fast Git and SQLite I/O.\n\n## Related Pages\n\n- [Windows Platform Guide](/platforms/windows) — Native Windows CLI & Studio Desktop\n- [Linux Installation](/install/linux) — Standard Linux setup"
   },
   {
     "title": "Plugin Development Guide",
@@ -2927,86 +2879,6 @@ export const DOCS = [
     "section": "overview",
     "summary": "Run CoreBlow safely behind TLS-terminating reverse proxies or inside corporate environments that route outbound model traffic through an HTTP/HTTPS proxy.",
     "content": "# Proxy Configuration\n\nRun CoreBlow safely behind TLS-terminating reverse proxies or inside corporate environments that route outbound model traffic through an HTTP/HTTPS proxy.\n\n## Inbound Reverse Proxy (`gateway.trustedProxies`)\n\nBy default, the CoreBlow Gateway denies trust to forwarded headers (`X-Forwarded-For`, `Forwarded`, `X-Real-IP`) to prevent IP spoofing and auth rate-limit bypasses. Always list your proxy IPs or CIDRs explicitly:\n\n```json5\n{\n  gateway: {\n    bind: \"loopback\",\n    auth: {\n      mode: \"token\",\n      token: \"${COREBLOW_GATEWAY_TOKEN}\"\n    },\n    trustedProxies: [\"127.0.0.1\", \"10.0.0.0/8\"],\n    controlUi: {\n      allowedOrigins: [\"https://coreblow.example.com\"]\n    }\n  }\n}\n```\n\nIf using `\"trusted-proxy\"` auth mode, make sure your reverse proxy strips untrusted client identity headers before forwarding upstream.\n\n## WebSocket & SSE Proxy Headers (Nginx Example)\n\nForward `Upgrade` and `Connection` headers for WebSocket control frames and disable proxy buffering so `/v1/chat/completions` and `/v1/responses` SSE streams flush immediately:\n\n```nginx\nlocation / {\n  proxy_pass http://127.0.0.1:18789;\n  proxy_http_version 1.1;\n  proxy_set_header Upgrade $http_upgrade;\n  proxy_set_header Connection \"upgrade\";\n  proxy_set_header Host $host;\n  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;\n  proxy_set_header X-Forwarded-Proto $scheme;\n  proxy_buffering off;\n  proxy_read_timeout 3600s;\n}\n```\n\n## Outbound Environment Proxies\n\nCoreBlow honors standard `HTTPS_PROXY`, `HTTP_PROXY`, and `NO_PROXY` environment variables for outbound provider calls while preserving loopback exclusions (`127.0.0.1,localhost,::1`) for local Ollama or Gateway RPCs.\n\n## Related Documentation\n\n- [Network & TLS](/network)\n- [Gateway Deployment](/gateway/deployment)\n- [Gateway Authentication](/gateway/authentication-gw)"
-  },
-  {
-    "title": "Refactor: Channel Interface",
-    "route": "/refactor/channel-interface",
-    "path": "docs/refactor/channel-interface.md",
-    "section": "refactor",
-    "summary": "",
-    "content": "# Refactor: Channel Interface\n\n## Before\n\n## After\n\n## Migration"
-  },
-  {
-    "title": "Refactor: Ci Cd Pipeline",
-    "route": "/refactor/ci-cd-pipeline",
-    "path": "docs/refactor/ci-cd-pipeline.md",
-    "section": "refactor",
-    "summary": "",
-    "content": "# Refactor: Ci Cd Pipeline\n\n## Before\n\n## After\n\n## Migration"
-  },
-  {
-    "title": "Refactor: Config System",
-    "route": "/refactor/config-system",
-    "path": "docs/refactor/config-system.md",
-    "section": "refactor",
-    "summary": "",
-    "content": "# Refactor: Config System\n\n## Before\n\n## After\n\n## Migration"
-  },
-  {
-    "title": "Refactor: Error Handling",
-    "route": "/refactor/error-handling",
-    "path": "docs/refactor/error-handling.md",
-    "section": "refactor",
-    "summary": "",
-    "content": "# Refactor: Error Handling\n\n## Before\n\n## After\n\n## Migration"
-  },
-  {
-    "title": "Refactor: Logging System",
-    "route": "/refactor/logging-system",
-    "path": "docs/refactor/logging-system.md",
-    "section": "refactor",
-    "summary": "",
-    "content": "# Refactor: Logging System\n\n## Before\n\n## After\n\n## Migration"
-  },
-  {
-    "title": "Refactor: Memory Backends",
-    "route": "/refactor/memory-backends",
-    "path": "docs/refactor/memory-backends.md",
-    "section": "refactor",
-    "summary": "",
-    "content": "# Refactor: Memory Backends\n\n## Before\n\n## After\n\n## Migration"
-  },
-  {
-    "title": "Refactor: Modular Agents",
-    "route": "/refactor/modular-agents",
-    "path": "docs/refactor/modular-agents.md",
-    "section": "refactor",
-    "summary": "",
-    "content": "# Refactor: Modular Agents\n\n## Before\n\n## After\n\n## Migration"
-  },
-  {
-    "title": "Refactor: Provider Abstraction",
-    "route": "/refactor/provider-abstraction",
-    "path": "docs/refactor/provider-abstraction.md",
-    "section": "refactor",
-    "summary": "",
-    "content": "# Refactor: Provider Abstraction\n\n## Before\n\n## After\n\n## Migration"
-  },
-  {
-    "title": "Refactor: Testing Strategy",
-    "route": "/refactor/testing-strategy",
-    "path": "docs/refactor/testing-strategy.md",
-    "section": "refactor",
-    "summary": "",
-    "content": "# Refactor: Testing Strategy\n\n## Before\n\n## After\n\n## Migration"
-  },
-  {
-    "title": "Refactor: Tool Registry",
-    "route": "/refactor/tool-registry",
-    "path": "docs/refactor/tool-registry.md",
-    "section": "refactor",
-    "summary": "",
-    "content": "# Refactor: Tool Registry\n\n## Before\n\n## After\n\n## Migration"
   },
   {
     "title": "Agent Format Reference",
@@ -3569,12 +3441,12 @@ export const DOCS = [
     "content": "# Tokens & Cryptographic Signatures\n\nCoreBlow validates authentication tokens using constant-time comparisons (`src/security/secret-equal.ts`) paired with Ed25519 asymmetric device signatures across WebSocket clients and Node Hosts.\n\n## Token Types Across CoreBlow\n\n| Token / Identity | Storage & Scope | Security Safeguard |\n| :--- | :--- | :--- |\n| Gateway Token (`COREBLOW_GATEWAY_TOKEN`) | `gateway.auth.token` / bearer HTTP | Constant-time equality; stripped immediately from browser URL via `history.replaceState` |\n| Hooks Token (`COREBLOW_HOOKS_TOKEN`) | `hooks.token` for `/hooks/*` | Header-only (`Authorization: Bearer` or `X-CoreBlow-Token`); `?token=` query params rejected `400` |\n| Ed25519 Device Key (`coreblow.control.device.ed25519.v1`) | Browser WebCrypto / `~/.coreblow/` | Signs v3 WebSocket `connect.challenge` nonces bound to requested `operator.*` scopes |\n| Vault 2FA / TOTP Seeds | `<COREBLOW_STATE_DIR>/security/vault.enc` (`0600`) | Browser-only execution; never exposed to model prompts or shell tools |\n\n## Rotating Tokens Cleanly\n\nGenerate fresh high-entropy tokens with `coreblow gateway token` or set a new `${COREBLOW_GATEWAY_TOKEN}`, reload active secrets via `coreblow secrets reload`, and restart long-lived daemon sessions cleanly with `coreblow daemon restart`.\n\n## Related Documentation\n\n- [Authentication Architecture](/security/authentication)\n- [Secrets & Browser-Only Credential Vault](/security/secrets)\n- [Auth Format Reference](/reference/auth-format)"
   },
   {
-    "title": "Tutorial: Backup Setup",
+    "title": "Backup & Restore Setup",
     "route": "/start/backup-setup",
     "path": "docs/start/backup-setup.md",
     "section": "start",
-    "summary": "",
-    "content": "# Tutorial: Backup Setup\n\n## Goal\n\n## Steps\n\n### Step 1\n\n### Step 2\n\n### Step 3\n\n## Summary"
+    "summary": "Protect your CoreBlow configuration, credentials, channel pairing stores, Cory 4-layer memory SQLite databases, and agent workspaces using the built-in `coreblow backup` workflow (`src/cli/program/register.backup.ts`).",
+    "content": "# Backup & Restore Setup\n\nProtect your CoreBlow configuration, credentials, channel pairing stores, Cory 4-layer memory SQLite databases, and agent workspaces using the built-in `coreblow backup` workflow (`src/cli/program/register.backup.ts`).\n\n## 1. Create & Verify an Archive (`coreblow backup create`)\n\n```bash\n# Preview what will be archived without writing to disk\ncoreblow backup create --dry-run --json\n\n# Create a verified backup archive in a target directory\ncoreblow backup create --output ~/Backups --verify\n```\n\n### Useful Options\n\n| Flag | Purpose |\n| --- | --- |\n| `--output <path>` | Target archive filename or destination directory |\n| `--verify` | Validates the backup manifest and payload integrity immediately after writing |\n| `--only-config` | Archives only the active JSON configuration file |\n| `--no-include-workspace` | Excludes agent workspace directories to keep state/credential archives compact |\n| `--dry-run` | Prints the backup plan without writing files |\n\n## 2. Docker & Volume Snapshots\n\nWhen running via Docker Compose (`docker-compose.yml`), stop writes cleanly or pause cron/agent traffic briefly before backing up `~/.coreblow` and `~/.coreblow/workspace` so SQLite WAL journals are consistent.\n\n## 3. Verification Check Before Upgrades\n\nRun a verified backup before executing major upgrades or schema migrations (`coreblow backup create --verify && coreblow doctor`).\n\n## Related Pages\n\n- [CLI: backup](/cli/backup) — Full `coreblow backup` subcommand reference\n- [Backup & Restore Help](/help/backup-restore) — Disaster recovery & manual restore steps\n- [Database Migration](/migration/database-migration) — Moving Cory SQLite state across hosts"
   },
   {
     "title": "Custom Provider Setup Tutorial",
@@ -3649,12 +3521,12 @@ export const DOCS = [
     "content": "# Tutorial: Hello World\n\nRun your first CoreBlow agent interaction from the terminal using both headless `-p` execution and the interactive Ink TUI.\n\n## Goal\n\nVerify your CoreBlow v2.6.0 installation, select an active AI model, run a one-shot headless prompt, and inspect system health without leaving the terminal.\n\n## Steps\n\n### Step 1: Verify Runtime & Select a Model\n\nCheck your local environment with `--fetch` and ensure an active model is ready:\n\n```bash\ncoreblow --fetch\ncoreblow model\n```\n\nIf you are using a local Ollama instance or cloud API key, choose your preferred provider and press `Enter` to save the default model.\n\n### Step 2: Run a Headless Prompt\n\nExecute a one-shot turn with `-p` (`--print`) and inspect structured JSON output:\n\n```bash\ncoreblow -p \"Summarize the purpose of this directory in two sentences.\" --output-format json\n```\n\nTo inspect standard plain-text output instead:\n\n```bash\ncoreblow -p \"List three shell safety best practices.\"\n```\n\n### Step 3: Start an Interactive TUI Session\n\nLaunch the unified interactive TUI in your workspace:\n\n```bash\ncoreblow chat\n```\n\nInside the TUI:\n- Type `/help` to browse all 36 canonical slash commands and installed skills.\n- Type `@diff` or `@file:README.md` to inject local context directly into your prompt.\n- Press `Ctrl+D` (or `Ctrl+C` twice) to exit cleanly.\n\n## Summary\n\nYou have verified runtime telemetry with `--fetch`, selected a model via `coreblow model`, executed a headless prompt with `-p`, and opened an interactive TUI session. Continue to the [CLI Guide](/cli) or [Interactive TUI](/cli/tui) to explore Gateway services, CoreFlow workflows, and channel integrations."
   },
   {
-    "title": "Tutorial: Monitoring Setup",
+    "title": "Monitoring Setup",
     "route": "/start/monitoring-setup",
     "path": "docs/start/monitoring-setup.md",
     "section": "start",
-    "summary": "",
-    "content": "# Tutorial: Monitoring Setup\n\n## Goal\n\n## Steps\n\n### Step 1\n\n### Step 2\n\n### Step 3\n\n## Summary"
+    "summary": "CoreBlow exposes built-in health endpoints, CLI probes, structured JSONL logging, and native **OpenTelemetry (`diagnostics.otel`)** export so you can monitor uptime, queue latency, and model usage across local and cloud ",
+    "content": "# Monitoring Setup\n\nCoreBlow exposes built-in health endpoints, CLI probes, structured JSONL logging, and native **OpenTelemetry (`diagnostics.otel`)** export so you can monitor uptime, queue latency, and model usage across local and cloud hosts.\n\n## 1. Gateway Health & Liveness Probes\n\nThe Gateway exposes `GET /healthz` (used by `docker-compose.yml` healthchecks) and `/api/status`:\n\n```bash\ncurl -sf http://127.0.0.1:18789/healthz\ncoreblow health --json\ncoreblow channels status --probe\n```\n\n## 2. Enable OpenTelemetry Export (`diagnostics.otel`)\n\nIn `coreblow.json`, export traces, metrics, and logs to any OTLP collector (`http/protobuf` or `grpc`):\n\n```json5\n{\n  diagnostics: {\n    enabled: true,\n    stuckSessionWarnMs: 120000,\n    otel: {\n      enabled: true,\n      endpoint: \"http://127.0.0.1:4318\",\n      protocol: \"http/protobuf\",\n      serviceName: \"coreblow-gateway\",\n      traces: true,\n      metrics: true,\n      logs: true,\n      sampleRate: 0.25,\n      flushIntervalMs: 10000,\n    },\n  },\n}\n```\n\n## 3. Control UI & Companion Monitors\n\n- **Web Control UI (`18789`):** Inspect Overview, Instances, Sessions, Usage, and Logs tabs directly in your browser.\n- **CoreBar (`coreblow/corebar`):** Lightweight macOS menu bar monitor displaying live Gateway latency and connectivity.\n\n## Related Pages\n\n- [Health Checks](/diagnostics/health-checks) — `/healthz` and `coreblow doctor` probes\n- [Metrics & Usage](/diagnostics/metrics) — Token cost estimation and OTLP metrics\n- [Logging](/logging) — Log levels, rotation caps, and secret redaction"
   },
   {
     "title": "Tutorial: Multi-Channel Agents",
@@ -3665,12 +3537,12 @@ export const DOCS = [
     "content": "# Tutorial: Multi-Channel Agents\n\nRun multiple messaging channels (for example Slack for engineering, Telegram for mobile alerts, and Discord for community triage) cleanly from one CoreBlow Gateway using deterministic bindings and scoped isolation.\n\n## 1. Verify `per-channel-peer` DM Isolation\n\nKeep `session.dmScope: \"per-channel-peer\"` (or `\"per-account-channel-peer\"` for multi-bot configs) active inside `~/.coreblow/coreblow.json` so senders on Slack and Telegram stay strictly partitioned:\n\n```json5\n{\n  session: {\n    dmScope: \"per-channel-peer\"\n  }\n}\n```\n\n## 2. Bind Specific Channels or Guilds to Dedicated Agents\n\nRoute work channels to dedicated workspace agents (`coding`, `support`, `ops`) via `bindings`:\n\n```json5\n{\n  bindings: [\n    { agentId: \"ops\", match: { channel: \"slack\" } },\n    { agentId: \"support\", match: { channel: \"discord\", guildId: \"1234567890\" } }\n  ]\n}\n```\n\n## 3. Verify Live Channel Health\n\nRun `coreblow channels status --probe` and `coreblow bots` to confirm every connected channel shows online with loop protection active.\n\n## Related Documentation\n\n- [Multi-Channel Routing](/channels/multi-channel-routing)\n- [Session Management](/concepts/sessions)\n- [Bot Framework & CLI](/channels/bot-framework)"
   },
   {
-    "title": "Tutorial: Performance Tuning",
+    "title": "Performance Tuning",
     "route": "/start/performance-tuning",
     "path": "docs/start/performance-tuning.md",
     "section": "start",
-    "summary": "",
-    "content": "# Tutorial: Performance Tuning\n\n## Goal\n\n## Steps\n\n### Step 1\n\n### Step 2\n\n### Step 3\n\n## Summary"
+    "summary": "Tune response speed (`TTFT` / `RTT`), token cost, and host memory footprint by optimizing model routing, context compaction, inbound channel debouncing, and Cory recall bounds.",
+    "content": "# Performance Tuning\n\nTune response speed (`TTFT` / `RTT`), token cost, and host memory footprint by optimizing model routing, context compaction, inbound channel debouncing, and Cory recall bounds.\n\n## 1. Benchmark Baseline Latency (`corebench` & `doctor --net`)\n\nMeasure baseline Gateway and provider latency before tuning:\n\n```bash\ncoreblow doctor --net\n# Or run the full CoreBench suite:\ncorebench rtt --gateway http://127.0.0.1:18789\n```\n\n## 2. Control Context Growth & Compaction\n\n- **Trim workspace bootstrap files (`SOUL.md`, `AGENTS.md`, `TOOLS.md`):** Large bootstrap prompts add token latency to every turn.\n- **Keep `light-context` for background cron checks:** Pass `--light-context` on high-frequency `coreblow cron add` jobs so isolated turns skip unnecessary workspace files.\n- **Compact long sessions cleanly:** Enable automatic context compaction (`agents.defaults.compaction`) or trigger `/compact` when sessions exceed optimal context size.\n\n## 3. Coalesce Rapid Channel Messages\n\nConfigure `messages.inbound.debounceMs` (with per-channel overrides under `messages.inbound.byChannel`) so multi-bubble messages combine into a single model call rather than running redundant overlapping turns.\n\n## 4. Enable `diagnostics.cacheTrace` Safely\n\nInspect prompt cache hit ratios with `diagnostics.cacheTrace` during tuning (`includeMessages`, `includePrompt`), and turn it off in steady-state production to reduce disk I/O.\n\n## Related Pages\n\n- [Profiling Guide](/diagnostics/profiling) — Latency percentile tracking & `corebench`\n- [Performance Debugging](/debug/performance-debug) — Investigating slow turns & stuck sessions\n- [Scaling Guide](/start/scaling-guide) — Concurrency, node offloading, and multi-instance sizing"
   },
   {
     "title": "Quick Start",
@@ -3681,12 +3553,12 @@ export const DOCS = [
     "content": "# Quick Start\n\nGet up and running with **CoreBlow v2.6.0** (requires **Node.js 22+**) in under two minutes.\n\n## Installation\n\nInstall the CLI globally via npm:\n\n```bash\nnpm install -g coreblow\n```\n\nVerify the installation and inspect local runtime readiness:\n\n```bash\ncoreblow --version\ncoreblow --fetch\n```\n\n## First Launch & Model Selection\n\nRun `coreblow` in an interactive terminal to launch the unified setup and Ink TUI workflow:\n\n```bash\ncoreblow\n```\n\n- If no configuration exists yet, CoreBlow automatically launches interactive onboarding (`coreblow onboard`).\n- Fresh installs have **no hardcoded fallback model** (`not configured`). When no ready model is configured, CoreBlow opens the interactive [`coreblow model`](/cli/model) picker so you can select from live local Ollama models or configured cloud providers.\n\nYou can also run setup or model selection explicitly at any time:\n\n```bash\ncoreblow onboard\ncoreblow model\n```\n\n## Running the Gateway & TUI\n\nStart the local WebSocket Gateway (`ws://127.0.0.1:18789`) or connect directly via the Ink TUI:\n\n```bash\n# Start the local Gateway in the foreground\ncoreblow gateway run\n\n# Launch the interactive TUI (connects to Gateway or falls back to EmbeddedTuiBackend)\ncoreblow tui\n\n# Hand off your terminal session to CoreBlow Studio Desktop\ncoreblow desktop --session latest\n```\n\n## Next Steps\n\n- Explore all 59 active commands in the [CLI Guide](/cli) and [CLI Commands Reference](/cli/commands).\n- Learn TUI keyboard shortcuts, `@file` / `!shell` prefixes, and modals in [Interactive TUI](/cli/tui).\n- Review all 36 slash commands in [Slash Commands](/tools/slash-commands)."
   },
   {
-    "title": "Tutorial: Scaling Guide",
+    "title": "Scaling Guide",
     "route": "/start/scaling-guide",
     "path": "docs/start/scaling-guide.md",
     "section": "start",
-    "summary": "",
-    "content": "# Tutorial: Scaling Guide\n\n## Goal\n\n## Steps\n\n### Step 1\n\n### Step 2\n\n### Step 3\n\n## Summary"
+    "summary": "CoreBlow separates the lightweight **Gateway control plane** (routing, sessions, cron, WebSocket JSON-RPC, Cory SQLite WAL index) from heavy tool execution workers (**Docker sandboxes**, **Node Hosts**, and **ACP subagen",
+    "content": "# Scaling Guide\n\nCoreBlow separates the lightweight **Gateway control plane** (routing, sessions, cron, WebSocket JSON-RPC, Cory SQLite WAL index) from heavy tool execution workers (**Docker sandboxes**, **Node Hosts**, and **ACP subagents**).\n\n## 1. Keep One Primary Writer Per State Directory\n\nBecause Cory 4-layer memory, pairing stores, and cron job state live under `~/.coreblow` using local file locks and SQLite WAL, **scale vertically on the Gateway control plane** (`replicas: 1`) rather than pointing multiple writer processes at the same filesystem directory.\n\n## 2. Offload Heavy Execution to Node Hosts\n\nKeep your core Gateway small and responsive (`1–2 vCPU`, `2–4 GB RAM`) while pairing dedicated compute workers via `coreblow nodes` (`device pairing`):\n\n- Offload browser automation (`sandbox-browser`), local GPU inference, or OS-specific build runners onto remote Node Hosts.\n- Isolate untrusted tool calls cleanly inside ephemeral Docker containers or `corebox` OS sandboxes so tool CPU spikes never starve channel WebSockets.\n\n## 3. Multi-Tenant & Multi-Team Separation\n\nRun isolated per-team Gateway instances on separate state directories (`COREBLOW_STATE_DIR`) or separate Kubernetes namespaces/PVCs, rather than sharing secrets or Cory memory graphs across organizational trust boundaries.\n\n## Related Pages\n\n- [Kubernetes Deployment](/platforms/kubernetes) — Single-writer StatefulSet configuration\n- [Production Deployment Guide](/start/deploy-to-prod) — Security & resource hardening\n- [Performance Tuning](/start/performance-tuning) — Optimizing context and latency"
   },
   {
     "title": "Security Hardening Checklist",
@@ -3713,12 +3585,12 @@ export const DOCS = [
     "content": "# Support Channels\n\n## Overview"
   },
   {
-    "title": "Telemetry",
+    "title": "Telemetry & Observability",
     "route": "/telemetry",
     "path": "docs/telemetry.md",
     "section": "overview",
-    "summary": "",
-    "content": "# Telemetry\n\n## Overview"
+    "summary": "CoreBlow operates on a **local-first, zero-phone-home baseline**: runtime logs, token usage counters, and session metrics stay on your Gateway host unless you explicitly configure an external **OpenTelemetry (`diagnostic",
+    "content": "# Telemetry & Observability\n\nCoreBlow operates on a **local-first, zero-phone-home baseline**: runtime logs, token usage counters, and session metrics stay on your Gateway host unless you explicitly configure an external **OpenTelemetry (`diagnostics.otel`)** endpoint.\n\n## What CoreBlow Tracks Locally\n\n- **Token & Cost Telemetry (`src/tui/ink/context-telemetry.ts`, Web Control UI Usage tab):** Computes local per-session token counts and estimated USD spend from provider responses.\n- **Runtime Diagnostics (`diagnostics.enabled`):** Records subsystem timing, stuck-session thresholds (`stuckSessionWarnMs`), and optional `cacheTrace` events locally.\n\n## Opt-In OpenTelemetry (`diagnostics.otel`)\n\nWhen operating production fleets, point `diagnostics.otel` at your own Prometheus / Grafana / Jaeger / Tempo / Honeycomb collector:\n\n- `diagnostics.otel.enabled`: `false` unless explicitly enabled\n- `diagnostics.otel.endpoint`: User-supplied OTLP HTTP/gRPC collector URL\n- `diagnostics.otel.protocol`: `\"http/protobuf\"` or `\"grpc\"`\n- `diagnostics.otel.traces`, `metrics`, `logs`: Fine-grained toggles per signal type\n- `diagnostics.otel.sampleRate`: Trace sample rate (`0.0`–`1.0`)\n\nTo disable all extra instrumentation in constrained environments, set `diagnostics.enabled: false`.\n\n## Related Pages\n\n- [Data Privacy](/data-privacy) — Local storage boundaries & credential isolation\n- [Metrics & Usage](/diagnostics/metrics) — Viewing session cost and usage metrics"
   },
   {
     "title": "Testing Guide",
@@ -3865,12 +3737,12 @@ export const DOCS = [
     "content": "# Text-to-Speech (TTS) & Local MLX Voice\n\nCoreBlow's voice synthesis subsystem (`src/tts/`) supports cloud speech engines (`openai`, `elevenlabs`, `azure-speech`, `inworld`, `gradium`, `senseaudio`) alongside ultra-low-latency local **Apple Silicon MLX** synthesis (`extensions/tts-local-cli` / `MlxTtsBenchmarkGuard`).\n\n## Automatic Synthesis Modes & Directives (`tts-auto-mode.ts`)\n\nControl when CoreBlow synthesizes spoken audio replies:\n\n- **`off` / `inbound` / `tagged` / `always`**: Configure `messages.tts.auto` in `coreblow.json` or toggle interactively via the `/tts` slash command.\n- **Directives (`directives.ts`)**: Control per-message voice, speed, or pitch cleanly without changing global defaults.\n\n## Apple Silicon MLX & `MlxTtsBenchmarkGuard` Telemetry\n\nOn Apple Silicon hosts, `MlxTtsBenchmarkGuard` (`src/tts/mlx-tts-benchmark-guard.ts`) continuously monitors synthesis Real-Time Factor (`rtf = synthesisTimeMs / audioDurationMs`):\n\n- **Certified target**: Enforces `maxTargetRtf = 0.40` across a `30`-sample sliding window (`RTF <= 0.4`).\n- **Thermal & latency failover**: If `3` consecutive samples breach `0.40` (`consecutiveSlowThreshold = 3`) or `thermalThrottled` activates, `MlxTtsBenchmarkGuard` marks status `\"degraded\"` and fails over cleanly to `cloud-fallback` or `system-say`.\n\n## Related Documentation\n\n- [Audio Providers](/providers/audio-providers)\n- [Channel API](/api/channel-api)\n- [Provider Debugging](/debug/provider-debug)"
   },
   {
-    "title": "VPS Deployment",
+    "title": "VPS & Self-Hosted Server Guide",
     "route": "/vps",
     "path": "docs/vps.md",
     "section": "overview",
-    "summary": "Deploy CoreBlow to a VPS.",
-    "content": "# VPS Deployment\n\nDeploy CoreBlow to a VPS."
+    "summary": "Running CoreBlow on a dedicated Linux **VPS** (Hetzner, DigitalOcean, Linode, Vultr, AWS EC2, or bare metal) gives you full control over 24/7 messaging bots, Cron jobs, Docker sandboxes, and local Cory memory.",
+    "content": "# VPS & Self-Hosted Server Guide\n\nRunning CoreBlow on a dedicated Linux **VPS** (Hetzner, DigitalOcean, Linode, Vultr, AWS EC2, or bare metal) gives you full control over 24/7 messaging bots, Cron jobs, Docker sandboxes, and local Cory memory.\n\n## Minimum Sizing\n\n- **Solo personal assistant:** 1–2 vCPU, 2 GB RAM, 20 GB SSD\n- **Multi-channel + Docker sandbox + Chromium browser tool:** 2–4 vCPU, 4–8 GB RAM, 40 GB+ SSD\n\n## Setup Sequence\n\n1. **Install CoreBlow & linger systemd service:**\n   ```bash\n   curl -fsSL https://coreblow.com/install.sh | sh\n   sudo loginctl enable-linger \"$USER\"\n   ```\n2. **Keep Gateway bound strictly to loopback:**\n   Verify `gateway.bind` is `\"loopback\"` (`127.0.0.1:18789`) and configure a strong `COREBLOW_GATEWAY_TOKEN`.\n3. **Terminate HTTPS + WebSockets cleanly (Caddy example):**\n   ```caddyfile\n   gateway.example.com {\n     reverse_proxy 127.0.0.1:18789\n   }\n   ```\n   Or expose the Gateway privately over **Tailscale Serve** with zero public firewall ports opened.\n4. **Harden firewall (`ufw`):** Allow only `443/tcp` (if using public webhooks) and `22/tcp` (or Tailscale SSH).\n\n## Related Pages\n\n- [Production Deployment Guide](/start/deploy-to-prod) — Complete security & hardening checklist\n- [Linux Platform Guide](/platforms/linux) — Systemd and Bubblewrap sandbox details"
   },
   {
     "title": "Web Analytics & Usage",
