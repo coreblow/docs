@@ -47,6 +47,69 @@ function uniqueSorted(values) {
   return [...new Set(values)].sort((a, b) => a.localeCompare(b));
 }
 
+function extractDefaultPluginCliCommands(monorepoRoot) {
+  const slotsPath = path.join(monorepoRoot, "src", "plugins", "slots.ts");
+  const defaultSlotIds = new Set();
+  if (fs.existsSync(slotsPath)) {
+    const slotsSrc = fs.readFileSync(slotsPath, "utf8");
+    const slotBlock = extractArrayBlock(slotsSrc, "DEFAULT_SLOT_BY_KEY", "};");
+    for (const match of slotBlock.matchAll(/:\s*"([^"]+)"/g)) {
+      defaultSlotIds.add(match[1]);
+    }
+  }
+
+  const extensionsDir = path.join(monorepoRoot, "extensions");
+  if (!fs.existsSync(extensionsDir)) {
+    return [];
+  }
+
+  const pluginCommands = [];
+  for (const entry of fs.readdirSync(extensionsDir, { withFileTypes: true })) {
+    if (!entry.isDirectory() || entry.name.startsWith(".")) {
+      continue;
+    }
+    const manifestPath = path.join(extensionsDir, entry.name, "coreblow.plugin.json");
+    if (!fs.existsSync(manifestPath)) {
+      continue;
+    }
+    let manifest;
+    try {
+      manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+    } catch {
+      continue;
+    }
+    const isDefaultActive =
+      manifest.enabledByDefault === true ||
+      (typeof manifest.id === "string" && defaultSlotIds.has(manifest.id));
+    if (!isDefaultActive) {
+      continue;
+    }
+
+    for (const relCandidate of ["index.ts", "cli-metadata.ts", "src/cli-metadata.ts"]) {
+      const candidatePath = path.join(extensionsDir, entry.name, relCandidate);
+      if (!fs.existsSync(candidatePath)) {
+        continue;
+      }
+      const src = fs.readFileSync(candidatePath, "utf8");
+      if (!src.includes("registerCli")) {
+        continue;
+      }
+      for (const cmdMatch of src.matchAll(/commands:\s*\[([^\]]+)\]/gs)) {
+        for (const strMatch of cmdMatch[1].matchAll(/"([a-z0-9-]+)"/g)) {
+          pluginCommands.push(strMatch[1]);
+        }
+      }
+      for (const descMatch of src.matchAll(/descriptors:\s*\[([\s\S]*?)\]/gs)) {
+        for (const nameMatch of descMatch[1].matchAll(/name:\s*"([a-z0-9-]+)"/g)) {
+          pluginCommands.push(nameMatch[1]);
+        }
+      }
+    }
+  }
+
+  return pluginCommands;
+}
+
 function extractCliCommands(monorepoRoot) {
   const coreSrc = readMonorepoFile(
     monorepoRoot,
@@ -61,7 +124,8 @@ function extractCliCommands(monorepoRoot) {
 
   const coreNames = [...coreBlock.matchAll(/name:\s*"([^"]+)"/g)].map((m) => m[1]);
   const subNames = [...subBlock.matchAll(/name:\s*"([^"]+)"/g)].map((m) => m[1]);
-  return uniqueSorted([...coreNames, ...subNames]);
+  const pluginNames = extractDefaultPluginCliCommands(monorepoRoot);
+  return uniqueSorted([...coreNames, ...subNames, ...pluginNames]);
 }
 
 function extractSlashCommands(monorepoRoot) {

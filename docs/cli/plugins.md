@@ -1,36 +1,61 @@
 ---
 title: coreblow plugins
+description: Install, verify, consent, inspect, rollback, update, and audit CoreBlow plugins and CoreHub packages.
 ---
 
 # coreblow plugins
 
-Manage CoreBlow plugin packages.
+Manage CoreBlow plugin packages, CoreHub App Store installs, capability consent, trust proofs, and marketplace integrations.
 
 ## Usage
 
 ```bash
-coreblow plugins [options]
+coreblow plugins [options] [command]
 coreblow plugins --help
 ```
 
+## Subcommands
+
+| Subcommand | Description |
+| --- | --- |
+| `list` | List discovered plugins |
+| `inspect <id>` | Inspect detailed metadata, capabilities, and status for a plugin |
+| `install <spec>` | Install a plugin or hook pack (local path, archive, npm spec, `corehub:<pkg>`, or `--marketplace`) |
+| `uninstall <id>` | Uninstall a plugin |
+| `update` | Update installed plugins and tracked hook packs |
+| `enable <id>` / `disable <id>` | Enable or disable a plugin in `coreblow.json` |
+| `consent <id>` | Inspect, `--grant <caps...>`, or `--revoke` capability consent for a plugin |
+| `verify <id>` | Show recorded CoreHub trust proof (`--refresh`, `--json`) |
+| `rollback <id>` | Roll back a plugin to a prior installed snapshot |
+| `policy` | Show the active CoreHub plugin install policy |
+| `marketplace` | Inspect Claude-compatible plugin marketplaces |
+| `doctor` | Report plugin load and dependency issues |
+
 ## Dependency Denylist Enforcement
 
-During plugin installation, CoreBlow validates both the plugin manifest (`package.json`) and extracted package contents against a built-in dependency denylist before enabling or linking the plugin:
+During `coreblow plugins install`, CoreBlow validates both the plugin manifest (`package.json`) and extracted archive contents against a built-in dependency denylist before enabling or linking the plugin:
 
 - Inspects `name`, `dependencies`, `optionalDependencies`, `peerDependencies`, and `overrides` (including `npm:` alias targets).
-- Scans nested `node_modules` directories and files inside the package archive for blocked package names (such as `plain-crypto-js`).
+- Scans nested `node_modules` directories inside the package archive for blocked package names.
 - Rejects installation with a `blocked_dependency` error if any disallowed package is detected.
 
-Use [`coreblow doctor`](/cli/doctor) to audit existing managed plugin registries and peer dependency links.
-
-## Source Checkout
+## Examples
 
 ```bash
-pnpm coreblow plugins --help
+# List discovered plugins and verify a CoreHub package
+coreblow plugins list
+coreblow plugins verify my-plugin --refresh
+
+# Install a plugin with pinned npm version and grant scoped consent
+coreblow plugins install @scope/plugin --pin
+coreblow plugins consent my-plugin --grant network filesystem
+
+# Roll back an upgrade if needed
+coreblow plugins rollback my-plugin
 ```
 
 ## Related
 
-- [CLI guide](/cli)
-- [CLI commands reference](/cli/commands)
-- [Security](/security)
+- [coreblow doctor](/cli/doctor)
+- [coreblow skills](/cli/skills)
+- [CoreHub](/corehub)

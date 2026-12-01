@@ -1,10 +1,11 @@
 ---
 title: coreblow completion
+description: Generate and install shell completion scripts for zsh, bash, powershell, and fish.
 ---
 
 # coreblow completion
 
-Generate shell completion scripts.
+Generate or install tab-completion scripts for `coreblow` across `zsh`, `bash`, `powershell`, and `fish`.
 
 ## Usage
 
@@ -13,13 +14,31 @@ coreblow completion [options]
 coreblow completion --help
 ```
 
-## Source Checkout
+## Options
+
+| Flag | Description |
+| --- | --- |
+| `-s, --shell <shell>` | Target shell (`zsh`, `bash`, `powershell`, or `fish`; default: `zsh`) |
+| `-i, --install` | Install completion script into the active shell profile |
+| `--write-state` | Write completion scripts into `$COREBLOW_STATE_DIR/completions` instead of stdout |
+| `-y, --yes` | Skip confirmation prompts (non-interactive; default: `false`) |
+| `-h, --help` | Display help for command |
+
+## Examples
 
 ```bash
-pnpm coreblow completion --help
+# Print zsh completion script to stdout
+coreblow completion --shell zsh
+
+# Install bash completions non-interactively
+coreblow completion --shell bash --install --yes
+
+# Write completion scripts into the CoreBlow state directory
+coreblow completion --write-state
 ```
 
 ## Related
 
-- [CLI guide](/cli)
-- [CLI commands reference](/cli/commands)
+- [CLI Guide](/cli)
+- [coreblow setup](/cli/setup)
+- [coreblow doctor](/cli/doctor)

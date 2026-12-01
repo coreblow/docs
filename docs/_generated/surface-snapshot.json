@@ -8,6 +8,7 @@
     "auth",
     "backup",
     "bots",
+    "browser",
     "channels",
     "chat",
     "commitments",
@@ -33,6 +34,7 @@
     "kanban",
     "logs",
     "mcp",
+    "memory",
     "message",
     "migrate",
     "model",
@@ -128,7 +130,7 @@
     "war-room-orchestrator"
   ],
   "counts": {
-    "cliCommands": 57,
+    "cliCommands": 59,
     "slashCommands": 36,
     "webUiTabs": 14,
     "microkernelServices": 12,

@@ -1,10 +1,11 @@
 ---
 title: coreblow dashboard
+description: Open the CoreBlow Web Control UI with your active Gateway credential.
 ---
 
 # coreblow dashboard
 
-Open the Control UI with the current gateway token.
+Open the CoreBlow Web Control UI in your default browser pre-authenticated with your current Gateway credential, or print the tokenized URL for headless environments.
 
 ## Usage
 
@@ -13,13 +14,25 @@ coreblow dashboard [options]
 coreblow dashboard --help
 ```
 
-## Source Checkout
+## Options
+
+| Flag | Description |
+| --- | --- |
+| `--no-open` | Print the authenticated Control UI URL without launching a browser |
+| `-h, --help` | Display help for command |
+
+## Examples
 
 ```bash
-pnpm coreblow dashboard --help
+# Open the Web Control UI in your browser
+coreblow dashboard
+
+# Print the Control UI URL on a headless server or SSH session
+coreblow dashboard --no-open
 ```
 
 ## Related
 
-- [CLI guide](/cli)
-- [CLI commands reference](/cli/commands)
+- [coreblow gateway](/cli/gateway)
+- [coreblow status](/cli/status)
+- [Web UI](/web/web-ui)

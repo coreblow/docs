@@ -1,95 +1,90 @@
 ---
 title: CoreBlow CLI Reference
+description: Complete technical reference for CoreBlow v2.6.0 global flags, headless mode, fetch card, and runtime architecture.
 ---
 
-# CoreBlow CLI Reference (v2.4.0 / v2.5.0)
+# CoreBlow CLI Reference
 
-Complete reference for the `coreblow` command-line interface (`dist/entry.js`, lazy-loaded subcommands for fast cold-start).
+Complete technical reference for the `coreblow` command-line interface (`dist/entry.js`, lazy-loaded descriptors for minimal cold-start latency across all **59** active root commands).
 
 ## Global Options
 
-- `-p, --print <prompt>`: Execute in headless mode (stdin piping up to 10 MB, `--output-format text|json|stream-json`), print response to stdout, and exit.
-- `-c, --continue`: Resume the latest active session for the current workspace.
-- `-r, --resume [id]`: Resume a session by ID or open the interactive SQLite WAL + FTS5 session picker.
-- `--backend <type>`: Select execution backend per session.
-- `--dev`: Isolate state under `~/.coreblow-dev` with shifted ports.
-- `--profile <name>`: Isolate state and configuration under `~/.coreblow-<name>`.
-- `-V, --version`: Output the installed CoreBlow version.
-- `-h, --help`: Display command help.
+| Flag | Description |
+| --- | --- |
+| `-p, --print <prompt>` | Execute in headless mode (accepts piped stdin up to 10 MB, supports `--output-format text\|json\|stream-json`), print response to stdout, and exit. |
+| `-c, --continue` | Resume the latest active session for the current working directory. |
+| `-r, --resume [id]` | Resume a session by ID/query or open the interactive SQLite WAL + FTS5 session picker. |
+| `--fetch` | Display the CoreBlow runtime & system fetch card (`--json` outputs structured JSON without ANSI art). |
+| `--model <provider/model>` | Override the active model for headless or TUI launches. |
+| `--backend <type>` | Select the execution backend per session. |
+| `--container <name>` | Run the CLI inside a named Podman or Docker container (`COREBLOW_CONTAINER`). |
+| `--dev` | Isolate config and state under `~/.coreblow-dev` with Gateway port shifted to `19001`. |
+| `--profile <name>` | Isolate `COREBLOW_STATE_DIR` and `COREBLOW_CONFIG_PATH` under `~/.coreblow-<name>`. |
+| `--log-level <level>` | Override global log level (`silent\|fatal\|error\|warn\|info\|debug\|trace`). |
+| `--no-color` | Disable ANSI color sequences. |
+| `-V, --version` | Output installed CoreBlow version (and build commit when available). |
+| `-h, --help` | Display help for root or target command. |
 
-## Primary Commands
+## Runtime & System Fetch Card (`--fetch`)
 
-### Headless & Interactive Execution
+Running `coreblow --fetch` renders a compact runtime telemetry card (with optional `--json` machine output) reporting:
+
+- **OS & Host:** Platform, OS version, CPU architecture, and hardware model/hostname.
+- **CoreBlow & Runtime:** Installed version (`v2.6.0`) and `CoreFlow AI Gateway`.
+- **Model:** Configured primary model (`not configured` on clean unconfigured installs until selected via `coreblow model` or `coreblow models set`).
+- **Agents, Providers & Memory:** Configured agent count, detected providers (from config or shell env), and active SQLite memory slot (`SQLite (memory-core)` by default).
+- **Status:** Live local Gateway port probe (`Gateway Online (:18789)` or `Local (Gateway offline)`).
+
 ```bash
-# Headless diff review with JSON output
+# Render the ANSI runtime fetch card
+coreblow --fetch
+
+# Emit structured fetch telemetry as JSON
+coreblow --fetch --json
+```
+
+## Headless & Interactive Execution
+
+```bash
+# Headless diff review with structured JSON output
 git diff | coreblow -p "Review these changes for security and edge cases" --output-format json
 
-# Continue the latest workspace session
+# Launch unified Ink TUI (auto-checks model readiness and launches onboarding if unconfigured)
+coreblow
+
+# Continue latest workspace session or launch interactive session picker
 coreblow -c
-
-# Interactive fuzzy search session picker
 coreblow -r
-```
 
-### CoreBlow Studio Desktop
-```bash
-# Launch CoreBlow Studio Desktop
-coreblow desktop
-
-# Handoff an active session directly into Desktop
+# Launch CoreBlow Studio Desktop or Go companion (corechat)
 coreblow desktop --session latest
-```
-CoreBlow Studio Desktop (`apps/desktop/`) is the sole cross-platform Electron + Vite + React desktop application for macOS, Windows, and Linux, featuring built-in Menu Bar / System Tray controls, `electron-updater`, `webPreferences.sandbox: true`, and `COREBLOW_SESSION_ID` handoff.
-
-### 24/7 Cron Orchestration
-```bash
-coreblow cron list
-coreblow cron add --schedule "0 * * * *" --prompt "Hourly health summary"
-coreblow cron run <job-id>
-```
-
-### Unified Bot Channels
-```bash
-coreblow bots status
-coreblow bots monitor
-```
-
-### Sovereign MCP Bridge (75 Native Tools)
-```bash
-# Serve all 75 native tools standalone over stdio
-coreblow mcp serve
-
-# Bridge an active Gateway URL or channel runtime
-coreblow mcp serve --url http://127.0.0.1:18789
-```
-Exposes 75 native microkernel tools and dynamic plugin MCP tools with collision namespacing (`${pluginId}__${toolName}`).
-
-### Gateway, Diagnostics & Companion Client
-```bash
-# Run the loopback WebSocket Gateway locally (default port: 18789)
-coreblow gateway run
-coreblow gateway status
-
-# Measure real RTT latency percentiles (min/median/p95/max ms)
-coreblow doctor --net
-
-# Launch the lightweight Go terminal companion (corechat)
 coreblow chat --go
-
-# Audit config permissions, secrets, and sandbox posture
-coreblow security audit
 ```
 
-### Persistent Cloud MicroVM Sandboxes (`daytona` / `e2b`)
-```bash
-# List local sandbox runtimes and backend availability
-coreblow sandbox list --json
+## CoreFlow, Security & Sandboxes
 
-# Create, execute, pause, resume, and destroy persistent Cloud MicroVM sessions
+```bash
+# CoreFlow workflows, Kanban CAS tasks, and tracked commitments
+coreblow flows list --json
+coreblow kanban list
+coreblow commitments list
+
+# Global Emergency Stop controls
+coreblow pause --reason "Maintenance window"
+coreblow resume
+
+# Local Docker (--read-only) and Cloud MicroVM sandboxes (daytona / e2b)
+coreblow sandbox list --json
 coreblow sandbox create --backend daytona --json
 coreblow sandbox exec --backend daytona --session <id> -- "node -v"
-coreblow sandbox pause --backend daytona --session <id>
-coreblow sandbox resume --backend daytona --session <id>
 coreblow sandbox destroy --backend daytona --session <id>
 ```
-Requires `DAYTONA_API_KEY` for `daytona` or `E2B_API_KEY` for `e2b` (both fail closed when unconfigured). Planned cloud adapters (`modal`, `vercel`) remain fail-closed (`MODAL_NOT_IMPLEMENTED` / `VERCEL_NOT_IMPLEMENTED`, `available: false`).
+
+Cloud MicroVM providers (`daytona`, `e2b`) require `DAYTONA_API_KEY` or `E2B_API_KEY` and fail closed when unconfigured.
+
+## Related
+
+- [CLI Guide](/cli)
+- [All 59 CLI Commands](/cli/commands)
+- [Interactive TUI](/cli/tui)
+- [Slash Commands](/tools/slash-commands)

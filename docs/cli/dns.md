@@ -1,25 +1,34 @@
 ---
 title: coreblow dns
+description: Set up CoreDNS wide-area DNS-SD (Bonjour) service discovery over Tailscale.
 ---
 
 # coreblow dns
 
-Manage DNS helpers for Tailscale and CoreDNS discovery.
+Configure CoreDNS helpers for wide-area unicast DNS-SD (Wide-Area Bonjour) service discovery across Tailscale networks.
 
 ## Usage
 
 ```bash
-coreblow dns [options]
+coreblow dns [options] [command]
 coreblow dns --help
 ```
 
-## Source Checkout
+## Subcommands
+
+| Subcommand | Description |
+| --- | --- |
+| `setup` | Set up CoreDNS to serve your discovery domain for unicast DNS-SD |
+
+## Examples
 
 ```bash
-pnpm coreblow dns --help
+# Inspect DNS setup flags for wide-area discovery
+coreblow dns setup --help
 ```
 
 ## Related
 
-- [CLI guide](/cli)
-- [CLI commands reference](/cli/commands)
+- [coreblow gateway](/cli/gateway)
+- [coreblow nodes](/cli/nodes)
+- [Network](/network)

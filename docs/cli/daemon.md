@@ -1,27 +1,46 @@
 ---
 title: coreblow daemon
+description: Legacy Gateway service management alias (launchd, systemd, schtasks).
 ---
 
 # coreblow daemon
 
-Legacy gateway service alias. Prefer `coreblow gateway ...` for new docs.
-
-This is a legacy alias for gateway service commands. Prefer `coreblow gateway --help` for new automation.
+Manage the background CoreBlow Gateway service (`launchd` on macOS, `systemd` on Linux, `schtasks` on Windows). `coreblow daemon` is a legacy alias — prefer [`coreblow gateway`](/cli/gateway) subcommands (`install`, `start`, `stop`, `restart`, `status`, `uninstall`) for new automation.
 
 ## Usage
 
 ```bash
-coreblow daemon [options]
+coreblow daemon [options] [command]
 coreblow daemon --help
 ```
 
-## Source Checkout
+## Subcommands
+
+| Subcommand | Description |
+| --- | --- |
+| `install` | Install the background Gateway service |
+| `start` | Start the installed Gateway service |
+| `stop` | Stop the running Gateway service |
+| `restart` | Restart the Gateway service |
+| `status` | Show service install status and probe the Gateway |
+| `uninstall` | Uninstall the Gateway service |
+
+## Examples
 
 ```bash
-pnpm coreblow daemon --help
+# Check Gateway service status
+coreblow daemon status
+
+# Restart the background Gateway service
+coreblow daemon restart
+
+# Preferred modern equivalent
+coreblow gateway status
+coreblow gateway restart
 ```
 
 ## Related
 
-- [CLI guide](/cli)
-- [CLI commands reference](/cli/commands)
+- [coreblow gateway](/cli/gateway)
+- [coreblow doctor](/cli/doctor)
+- [coreblow logs](/cli/logs)

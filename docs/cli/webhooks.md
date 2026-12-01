@@ -1,25 +1,35 @@
 ---
 title: coreblow webhooks
+description: Configure webhook helpers and Gmail Pub/Sub integrations.
 ---
 
 # coreblow webhooks
 
-Manage webhook helpers and integrations.
+Configure inbound webhook helpers and external event integrations (including Gmail Pub/Sub hooks via `gogcli`).
 
 ## Usage
 
 ```bash
-coreblow webhooks [options]
+coreblow webhooks [options] [command]
 coreblow webhooks --help
 ```
 
-## Source Checkout
+## Subcommands
+
+| Subcommand | Description |
+| --- | --- |
+| `gmail` | Configure and manage Gmail Pub/Sub webhook integrations (via `gogcli`) |
+
+## Examples
 
 ```bash
-pnpm coreblow webhooks --help
+# Inspect webhook subcommands and Gmail Pub/Sub options
+coreblow webhooks --help
+coreblow webhooks gmail --help
 ```
 
 ## Related
 
-- [CLI guide](/cli)
-- [CLI commands reference](/cli/commands)
+- [coreblow hooks](/cli/hooks)
+- [coreblow channels](/cli/channels)
+- [coreblow gateway](/cli/gateway)

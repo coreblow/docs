@@ -1,10 +1,11 @@
 ---
 title: CLI Commands Reference
+description: Complete alphabetical index of all 59 active CoreBlow CLI commands aligned with coreblow --help.
 ---
 
 # CLI Commands Reference
 
-This reference is aligned with the current `coreblow --help` output in the repository. Run `coreblow <command> --help` for the exact subcommands and options available in your installed build.
+Complete alphabetical reference for all **59** active root CLI commands in CoreBlow v2.6.0 (`57` descriptor-registered commands plus `browser` and `memory` registered by default-active bundled plugins). Run `coreblow <command> --help` for full subcommand trees and flags.
 
 ## Root Usage
 
@@ -12,65 +13,79 @@ This reference is aligned with the current `coreblow --help` output in the repos
 coreblow [options] [command]
 ```
 
-## Current Commands
+## All 59 Active Commands
 
-| Command | Description |
-| --- | --- |
-| [`setup`](/cli/setup) | Initialize local config and agent workspace. |
-| [`onboard`](/cli/onboard) | Interactive onboarding for gateway, workspace, providers, channels, and skills. |
-| [`configure`](/cli/configure) | Interactive configuration for credentials, channels, gateway, and agent defaults. |
-| [`config`](/cli/config) | Non-interactive config helpers for get, set, unset, file, schema, and validate. |
-| [`completion`](/cli/completion) | Generate shell completion scripts. |
-| [`doctor`](/cli/doctor) | Run health checks and guided repairs for gateway and channels. |
-| [`dashboard`](/cli/dashboard) | Open the Control UI with the current gateway token. |
-| [`backup`](/cli/backup) | Create, list, restore, and verify local CoreBlow state backups. |
-| [`reset`](/cli/reset) | Reset local config or state while keeping the CLI installed. |
-| [`uninstall`](/cli/uninstall) | Uninstall the gateway service and local data. |
-| [`update`](/cli/update) | Update CoreBlow and inspect update channel status. |
-| [`message`](/cli/message) | Send, read, search, and manage channel messages and moderation actions. |
-| [`agent`](/cli/agent) | Run one agent turn through the Gateway. |
-| [`agents`](/cli/agents) | Manage isolated agents, workspaces, auth, and routing. |
-| [`acp`](/cli/acp) | Run Agent Control Protocol tools backed by the Gateway. |
-| [`mcp`](/cli/mcp) | Manage CoreBlow MCP config and channel bridge. |
-| [`status`](/cli/status) | Show channel health and recent session recipients. |
-| [`health`](/cli/health) | Fetch health from the running Gateway. |
-| [`sessions`](/cli/sessions) | List and clean stored conversation sessions. |
-| [`gateway`](/cli/gateway) | Run, inspect, and query the WebSocket Gateway. |
-| [`logs`](/cli/logs) | Tail gateway file logs through RPC. |
-| [`system`](/cli/system) | Manage system events, heartbeat, and presence. |
-| [`models`](/cli/models) | Discover, scan, and configure model providers and defaults. |
-| [`directory`](/cli/directory) | Lookup contact and group IDs for supported chat channels. |
-| [`nodes`](/cli/nodes) | Manage gateway-owned node pairing and node commands. |
-| [`node`](/cli/node) | Run and manage the headless node host service. |
-| [`devices`](/cli/devices) | Manage device pairing and token rotation. |
-| [`approvals`](/cli/approvals) | Manage exec approvals for the gateway or node host. |
-| [`sandbox`](/cli/sandbox) | Manage sandbox containers for agent isolation. |
-| [`tui`](/cli/tui) | Open a terminal UI connected to the Gateway. |
-| [`cron`](/cli/cron) | Manage cron jobs through the Gateway scheduler. |
-| [`dns`](/cli/dns) | Manage DNS helpers for Tailscale and CoreDNS discovery. |
-| [`docs`](/cli/docs) | Search the live CoreBlow docs. |
-| [`hooks`](/cli/hooks) | Manage internal agent hooks. |
-| [`webhooks`](/cli/webhooks) | Manage webhook helpers and integrations. |
-| [`pairing`](/cli/pairing) | Approve and manage secure DM pairing requests. |
-| [`qr`](/cli/qr) | Generate iOS pairing QR or setup codes. |
-| [`plugins`](/cli/plugins) | Manage CoreBlow plugin packages. |
-| [`channels`](/cli/channels) | Manage connected chat channels. |
-| [`security`](/cli/security) | Run security tools and local config audits. |
-| [`secrets`](/cli/secrets) | Control runtime credential reload and audits. |
-| [`skills`](/cli/skills) | List and inspect available skills. |
-| [`daemon`](/cli/daemon) | Legacy gateway service alias. Prefer `coreblow gateway ...` for new docs. |
-| [`corebot`](/cli/corebot) | Legacy alias namespace retained for compatibility. |
+| Command | Category | Description |
+| --- | --- | --- |
+| [`acp`](/cli/acp) | CoreFlow & Extensibility | Run Agent Control Protocol tools and interactive client backed by the Gateway |
+| [`agent`](/cli/agent) | Chat & Agents | Run one agent turn through the Gateway or local embedded runtime |
+| [`agents`](/cli/agents) | Chat & Agents | Manage isolated agents, workspaces, identities, and routing bindings |
+| [`approvals`](/cli/approvals) | Security & Governance | Manage exec approvals and per-agent allowlists |
+| [`auth`](/cli/auth) | Setup & Auth | Manage API credential authentication for AI providers |
+| [`backup`](/cli/backup) | Maintenance | Create and verify local backup archives for CoreBlow state |
+| [`bots`](/cli/bots) | Channels | Manage 24/7 bot messaging channels and loop protection |
+| [`browser`](/cli/browser) | Extensibility | Control CoreBlow's dedicated Chrome/Chromium automation runtime |
+| [`channels`](/cli/channels) | Channels | Manage connected chat channels and accounts |
+| [`chat`](/cli/chat) | Chat & Agents | Start an interactive chat session (Ink TUI, `--simple` REPL, or `--go` companion) |
+| [`commitments`](/cli/commitments) | CoreFlow & Automation | List and dismiss tracked autonomous agent commitments |
+| [`completion`](/cli/completion) | Setup & Auth | Generate or install shell completion scripts |
+| [`config`](/cli/config) | Setup & Auth | Non-interactive config helpers (`get`, `set`, `unset`, `file`, `schema`, `validate`) |
+| [`configure`](/cli/configure) | Setup & Auth | Interactive configuration wizard for credentials, channels, Gateway, and defaults |
+| [`corebot`](/cli/corebot) | Compatibility | Legacy `corebot` command aliases retained for backwards compatibility |
+| [`crestodian`](/cli/crestodian) | Setup & Auth | Ring-zero setup and typed configuration repair helper |
+| [`cron`](/cli/cron) | CoreFlow & Automation | Manage scheduled cron jobs via the Gateway scheduler |
+| [`daemon`](/cli/daemon) | Compatibility | Legacy Gateway service alias (prefer `coreblow gateway`) |
+| [`dashboard`](/cli/dashboard) | Gateway & Ops | Open the Web Control UI with your current Gateway token |
+| [`desktop`](/cli/desktop) | Chat & Agents | Launch CoreBlow Studio Desktop with optional session handoff |
+| [`devices`](/cli/devices) | Nodes & Pairing | Manage device pairing and rotate/revoke Gateway auth tokens |
+| [`directory`](/cli/directory) | Channels | Look up self, peer, and group IDs for supported chat channels |
+| [`dns`](/cli/dns) | Gateway & Ops | Set up CoreDNS helpers for wide-area Tailscale DNS-SD discovery |
+| [`docs`](/cli/docs) | Setup & Auth | Search the live CoreBlow documentation from the terminal |
+| [`doctor`](/cli/doctor) | Maintenance | Run health checks, `--net` RTT probes, and quick repairs |
+| [`export-trajectory`](/cli/export-trajectory) | Security & Governance | Export a signed session execution trajectory bundle |
+| [`flows`](/cli/flows) | CoreFlow & Automation | Inspect and cancel CoreFlow TaskFlows |
+| [`gateway`](/cli/gateway) | Gateway & Ops | Run, inspect, probe, and manage the WebSocket Gateway |
+| [`health`](/cli/health) | Gateway & Ops | Fetch health from the running Gateway |
+| [`hooks`](/cli/hooks) | Extensibility | Manage internal agent lifecycle hooks |
+| [`kanban`](/cli/kanban) | CoreFlow & Automation | Manage multi-agent SQLite WAL Kanban boards and atomic CAS task claims |
+| [`logs`](/cli/logs) | Gateway & Ops | Tail Gateway file logs via RPC |
+| [`mcp`](/cli/mcp) | Extensibility | Manage MCP servers and serve 75 native tools or channel bridge over stdio |
+| [`memory`](/cli/memory) | Chat & Agents | Search, inspect, and reindex memory files (`memory-core`) |
+| [`message`](/cli/message) | Channels | Send, read, search, react, poll, and moderate messages |
+| [`migrate`](/cli/migrate) | Maintenance | Import state, skills, plugins, and credentials from another agent system |
+| [`model`](/cli/model) | Chat & Agents | Interactively select or inspect the active model and reasoning effort |
+| [`models`](/cli/models) | Chat & Agents | Discover, scan, and configure models, fallbacks, aliases, and auth profiles |
+| [`node`](/cli/node) | Nodes & Pairing | Run and manage the headless node host service |
+| [`nodes`](/cli/nodes) | Nodes & Pairing | Manage Gateway-owned paired nodes, remote invoke, and media capture |
+| [`onboard`](/cli/onboard) | Setup & Auth | Interactive or non-interactive onboarding for Gateway, workspace, and skills |
+| [`pairing`](/cli/pairing) | Nodes & Pairing | Approve inbound secure DM pairing requests |
+| [`pause`](/cli/pause) | Security & Governance | Trigger global Emergency Stop to pause autonomous execution |
+| [`plugins`](/cli/plugins) | Extensibility | Install, verify, consent, rollback, and audit plugins |
+| [`qr`](/cli/qr) | Nodes & Pairing | Generate an iOS pairing QR code and setup code |
+| [`reset`](/cli/reset) | Maintenance | Reset local config or state while keeping the CLI installed |
+| [`resume`](/cli/resume) | Security & Governance | Clear global Emergency Stop and resume execution |
+| [`sandbox`](/cli/sandbox) | Security & Governance | Manage Docker isolation containers and Cloud MicroVM sandboxes |
+| [`secrets`](/cli/secrets) | Security & Governance | Audit, reload SecretRefs, and manage encrypted Credential Vault entries |
+| [`security`](/cli/security) | Security & Governance | Audit local security posture and manage persistent Gateway RBAC roles |
+| [`sessions`](/cli/sessions) | Chat & Agents | List, filter, and clean up stored conversation sessions |
+| [`setup`](/cli/setup) | Setup & Auth | Initialize `coreblow.json` and the default agent workspace |
+| [`skills`](/cli/skills) | Extensibility | List, check, search, install, and curate skills |
+| [`status`](/cli/status) | Gateway & Ops | Show channel health, provider usage, and recent session recipients |
+| [`system`](/cli/system) | Gateway & Ops | Manage system events, heartbeats, and live presence |
+| [`tui`](/cli/tui) | Chat & Agents | Open the Ink terminal UI (Gateway or local `EmbeddedTuiBackend`) |
+| [`uninstall`](/cli/uninstall) | Maintenance | Uninstall the Gateway service, state, workspace, or desktop app |
+| [`update`](/cli/update) | Maintenance | Update CoreBlow with staged verification and rollback |
+| [`webhooks`](/cli/webhooks) | Extensibility | Configure webhook helpers and Gmail Pub/Sub integrations |
 
 ## Common Workflows
 
 ```bash
 coreblow onboard
+coreblow model
 coreblow gateway run
 coreblow status --all
-coreblow channels status
-coreblow message send --channel telegram --target @mychat --message "Hi"
-coreblow models list
-coreblow update status
+coreblow security audit --deep
+coreblow mcp serve
 ```
 
 ## Source Checkout Workflows
@@ -84,6 +99,8 @@ pnpm test
 pnpm build
 ```
 
-## Gateway CI
+## Related
 
-Gateway tests are split into three GitHub Actions shards. The workflow runs `pnpm test:gateway` with `COREBLOW_TEST_SHARDS=3` and one `COREBLOW_TEST_SHARD_INDEX` per matrix job, then type-checks and builds declarations.
+- [CLI Guide](/cli)
+- [CoreBlow CLI Reference](/reference/cli-reference)
+- [Slash Commands](/tools/slash-commands)

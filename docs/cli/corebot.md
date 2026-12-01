@@ -1,25 +1,37 @@
 ---
 title: coreblow corebot
+description: Legacy corebot command aliases retained for backwards compatibility.
 ---
 
 # coreblow corebot
 
-Legacy alias namespace retained for compatibility.
+Legacy `corebot` command aliases retained for backwards compatibility with older scripts and workflows. Prefer top-level `coreblow` commands for new automation.
 
 ## Usage
 
 ```bash
-coreblow corebot [options]
+coreblow corebot [options] [command]
 coreblow corebot --help
 ```
 
-## Source Checkout
+## Subcommands
+
+| Subcommand | Modern Equivalent | Description |
+| --- | --- | --- |
+| `qr` | [`coreblow qr`](/cli/qr) | Generate an iOS pairing QR code and setup code |
+
+## Examples
 
 ```bash
-pnpm coreblow corebot --help
+# Legacy alias for iOS pairing QR generation
+coreblow corebot qr
+
+# Preferred modern command
+coreblow qr
 ```
 
 ## Related
 
-- [CLI guide](/cli)
-- [CLI commands reference](/cli/commands)
+- [coreblow qr](/cli/qr)
+- [coreblow daemon](/cli/daemon)
+- [CLI Guide](/cli)

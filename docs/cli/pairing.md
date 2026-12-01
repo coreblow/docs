@@ -1,25 +1,38 @@
 ---
 title: coreblow pairing
+description: List and approve secure DM pairing requests for inbound channel senders.
 ---
 
 # coreblow pairing
 
-Approve and manage secure DM pairing requests.
+Inspect and approve pending secure DM pairing requests before untrusted inbound senders can interact with CoreBlow agents.
 
 ## Usage
 
 ```bash
-coreblow pairing [options]
+coreblow pairing [options] [command]
 coreblow pairing --help
 ```
 
-## Source Checkout
+## Subcommands
+
+| Subcommand | Description |
+| --- | --- |
+| `list` | List pending inbound DM pairing requests |
+| `approve <code>` | Approve a pairing code and allowlist that sender |
+
+## Examples
 
 ```bash
-pnpm coreblow pairing --help
+# List pending DM pairing requests
+coreblow pairing list
+
+# Approve an inbound pairing code
+coreblow pairing approve <pairing-code>
 ```
 
 ## Related
 
-- [CLI guide](/cli)
-- [CLI commands reference](/cli/commands)
+- [coreblow devices](/cli/devices)
+- [coreblow bots](/cli/bots)
+- [coreblow channels](/cli/channels)

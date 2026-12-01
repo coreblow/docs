@@ -1,5 +1,6 @@
 ---
 title: coreblow update
+description: Update CoreBlow safely with staged verification and automatic rollback, or inspect update channels.
 ---
 
 # coreblow update

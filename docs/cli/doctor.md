@@ -1,5 +1,6 @@
 ---
 title: coreblow doctor
+description: Run health checks, network probes, and guided repairs for Gateway, channels, and plugins.
 ---
 
 # coreblow doctor

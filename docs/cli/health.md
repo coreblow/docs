@@ -1,10 +1,11 @@
 ---
 title: coreblow health
+description: Fetch live health status from the running CoreBlow Gateway.
 ---
 
 # coreblow health
 
-Fetch health from the running Gateway.
+Query the running Gateway's health endpoint and report service readiness for scripting, monitoring, and local verification.
 
 ## Usage
 
@@ -13,13 +14,30 @@ coreblow health [options]
 coreblow health --help
 ```
 
-## Source Checkout
+## Options
+
+| Flag | Description |
+| --- | --- |
+| `--timeout <ms>` | Connection timeout in milliseconds (default: `"10000"`) |
+| `--json` | Output JSON instead of text (default: `false`) |
+| `--verbose` / `--debug` | Enable verbose connection logging |
+| `-h, --help` | Display help for command |
+
+## Examples
 
 ```bash
-pnpm coreblow health --help
+# Check Gateway health
+coreblow health
+
+# Machine-readable JSON output for CI or health probes
+coreblow health --json
+
+# Probe with a strict 2-second timeout
+coreblow health --timeout 2000 --verbose
 ```
 
 ## Related
 
-- [CLI guide](/cli)
-- [CLI commands reference](/cli/commands)
+- [coreblow status](/cli/status)
+- [coreblow gateway](/cli/gateway)
+- [coreblow doctor](/cli/doctor)

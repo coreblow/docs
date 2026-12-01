@@ -1,3 +1,8 @@
+---
+title: Hello Agent
+description: Minimal CoreBlow SDK integration recipe demonstrating structured input/output handling.
+---
+
 # Hello Agent
 
 This recipe models a minimal CoreBlow SDK integration that accepts an input message and returns a structured reply payload.
@@ -36,3 +41,9 @@ Expected output:
   "reply": "CoreBlow received: hello"
 }
 ```
+
+## Related
+
+- [Quick Start](/start/quickstart)
+- [coreblow agent](/cli/agent)
+- [Plugin SDK](/plugins/sdk)

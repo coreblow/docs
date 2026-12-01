@@ -1,25 +1,44 @@
 ---
 title: coreblow hooks
+description: List, inspect, enable, disable, and check eligibility of internal agent hooks.
 ---
 
 # coreblow hooks
 
-Manage internal agent hooks.
+Inspect, enable, disable, and check eligibility for internal CoreBlow agent lifecycle hooks.
 
 ## Usage
 
 ```bash
-coreblow hooks [options]
+coreblow hooks [options] [command]
 coreblow hooks --help
 ```
 
-## Source Checkout
+## Subcommands
+
+| Subcommand | Description |
+| --- | --- |
+| `list` | List all discovered internal agent hooks |
+| `check` | Check hook eligibility status |
+| `info <id>` | Show detailed information about a hook |
+| `enable <id>` | Enable an internal agent hook |
+| `disable <id>` | Disable an internal agent hook |
+| `install` / `update` | Deprecated aliases — use [`coreblow plugins`](/cli/plugins) (`install` / `update`) instead |
+
+## Examples
 
 ```bash
-pnpm coreblow hooks --help
+# List all internal hooks and check eligibility
+coreblow hooks list
+coreblow hooks check
+
+# Inspect and enable a specific hook
+coreblow hooks info session-audit
+coreblow hooks enable session-audit
 ```
 
 ## Related
 
-- [CLI guide](/cli)
-- [CLI commands reference](/cli/commands)
+- [coreblow plugins](/cli/plugins)
+- [coreblow webhooks](/cli/webhooks)
+- [Hooks Concept](/concepts/hooks)
