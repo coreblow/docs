@@ -1,18 +1,41 @@
 ---
-title: Nextcloud Talk Channel
+title: Nextcloud Talk
+description: Connect CoreBlow to Nextcloud Talk rooms via signed Bot API webhooks and NEXTCLOUD_TALK_BOT_SECRET
 ---
 
-# Nextcloud Talk Channel
+# Nextcloud Talk
 
-Deploy CoreBlow to nextcloud-talk.
+The `nextcloud-talk` channel plugin bridges CoreBlow to **Nextcloud Talk** (`spreed`) bot webhooks, enabling private self-hosted team rooms and direct conversations authenticated via HMAC shared secret.
 
-## Setup
-1. Create a nextcloud-talk bot/account
-2. Get API tokens
-3. Configure in `.env`
+## Prerequisites
 
-## Features
-- Send/receive messages
-- Rich formatting
-- Media attachments
-- Reactions
+1. On your Nextcloud instance, register a Nextcloud Talk bot with `occ talk:bot:install` pointing at your Gateway webhook URL and sharing a high-entropy bot secret (`NEXTCLOUD_TALK_BOT_SECRET`).
+2. Add the registered bot to one or more Nextcloud Talk conversations (`occ talk:bot:setup`).
+
+## Quick Setup
+
+### Environment Variable & Configuration (`coreblow.json`)
+
+```bash
+export NEXTCLOUD_TALK_BOT_SECRET="<shared-bot-secret>"
+```
+
+```json5
+{
+  channels: {
+    "nextcloud-talk": {
+      enabled: true,
+      baseUrl: "https://cloud.example.org",
+      botSecret: { source: "env", provider: "default", id: "NEXTCLOUD_TALK_BOT_SECRET" },
+      dmPolicy: "pairing",
+    },
+  },
+}
+```
+
+> **Note:** Setting `COREBLOW_DEBUG_NEXTCLOUD_TALK_ACCOUNTS=1` enables verbose account resolution logging when troubleshooting multi-instance setups.
+
+## Related Pages
+
+- [Webhook Patterns](/channels/webhook-patterns) — Signed webhook routing and reverse proxies
+- [Channel Security](/channels/channel-security) — DM pairing & room access control

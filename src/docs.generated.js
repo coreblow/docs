@@ -241,14 +241,6 @@ export const DOCS = [
     "content": "# Automation: Api Automation\n\nAutomation: api automation."
   },
   {
-    "title": "Automation: Backup Auto",
-    "route": "/automation/backup-auto",
-    "path": "docs/automation/backup-auto.md",
-    "section": "automation",
-    "summary": "Automation: backup auto.",
-    "content": "# Automation: Backup Auto\n\nAutomation: backup auto."
-  },
-  {
     "title": "Automation: Ci Cd",
     "route": "/automation/ci-cd",
     "path": "docs/automation/ci-cd.md",
@@ -257,36 +249,12 @@ export const DOCS = [
     "content": "# Automation: Ci Cd\n\nAutomation: ci cd."
   },
   {
-    "title": "Automation: Deployment Auto",
-    "route": "/automation/deployment-auto",
-    "path": "docs/automation/deployment-auto.md",
-    "section": "automation",
-    "summary": "Automation: deployment auto.",
-    "content": "# Automation: Deployment Auto\n\nAutomation: deployment auto."
-  },
-  {
     "title": "Automation: Event Driven",
     "route": "/automation/event-driven",
     "path": "docs/automation/event-driven.md",
     "section": "automation",
     "summary": "Automation: event driven.",
     "content": "# Automation: Event Driven\n\nAutomation: event driven."
-  },
-  {
-    "title": "Automation: Monitoring Auto",
-    "route": "/automation/monitoring-auto",
-    "path": "docs/automation/monitoring-auto.md",
-    "section": "automation",
-    "summary": "Automation: monitoring auto.",
-    "content": "# Automation: Monitoring Auto\n\nAutomation: monitoring auto."
-  },
-  {
-    "title": "Automation: Scaling Auto",
-    "route": "/automation/scaling-auto",
-    "path": "docs/automation/scaling-auto.md",
-    "section": "automation",
-    "summary": "Automation: scaling auto.",
-    "content": "# Automation: Scaling Auto\n\nAutomation: scaling auto."
   },
   {
     "title": "Automation: Scheduled Tasks",
@@ -337,732 +305,260 @@ export const DOCS = [
     "content": "# Changelog Guide\n\n## Overview"
   },
   {
-    "title": "Bluebubbles API Reference",
-    "route": "/channels/bluebubbles-api",
-    "path": "docs/channels/bluebubbles-api.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Bluebubbles API Reference\n\n## Send Message\n## Receive Message\n## Edit Message\n## Delete Message\n## Reactions\n## Media"
-  },
-  {
-    "title": "Bluebubbles Setup Guide",
-    "route": "/channels/bluebubbles-setup",
-    "path": "docs/channels/bluebubbles-setup.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Bluebubbles Setup Guide\n\n## Prerequisites\n\n## Step 1: Create Account\n\n## Step 2: Generate Token\n\n## Step 3: Configure CoreBlow\n```env\nBLUEBUBBLES_TOKEN=your-token\n```\n\n## Step 4: Test\n```bash\ncoreblow test-channel bluebubbles\n```"
-  },
-  {
-    "title": "Bluebubbles Channel",
+    "title": "BlueBubbles (iMessage Relay)",
     "route": "/channels/bluebubbles",
     "path": "docs/channels/bluebubbles.md",
     "section": "channels",
-    "summary": "Deploy CoreBlow to bluebubbles.",
-    "content": "# Bluebubbles Channel\n\nDeploy CoreBlow to bluebubbles.\n\n## Setup\n1. Create a bluebubbles bot/account\n2. Get API tokens\n3. Configure in `.env`\n\n## Features\n- Send/receive messages\n- Rich formatting\n- Media attachments\n- Reactions"
+    "summary": "The `bluebubbles` channel plugin connects CoreBlow (running on Linux, macOS, or Windows) to iMessage via a **BlueBubbles Server** running on a macOS host. Compared with local-only `imessage` (`imsg`), BlueBubbles operate",
+    "content": "# BlueBubbles (iMessage Relay)\n\nThe `bluebubbles` channel plugin connects CoreBlow (running on Linux, macOS, or Windows) to iMessage via a **BlueBubbles Server** running on a macOS host. Compared with local-only `imessage` (`imsg`), BlueBubbles operates over HTTP/webhooks so your Gateway does not have to run on the Mac holding the Messages database.\n\n## Prerequisites\n\n1. Install and start **BlueBubbles Server** on a signed-in macOS machine with **Full Disk Access** granted to BlueBubbles.\n2. Note the BlueBubbles server URL (`httpUrl` / `serverUrl`) and server password.\n3. Configure BlueBubbles to forward webhook events to your CoreBlow Gateway webhook path.\n\n## Quick Setup\n\n### CLI Registration\n\n```bash\ncoreblow channels add \\\n  --channel bluebubbles \\\n  --http-url \"http://100.64.0.10:1234\" \\\n  --password \"$BLUEBUBBLES_PASSWORD\" \\\n  --webhook-path \"/bluebubbles-webhook\"\ncoreblow channels status --probe\n```\n\n### Configuration (`coreblow.json`)\n\n```json5\n{\n  channels: {\n    bluebubbles: {\n      enabled: true,\n      serverUrl: \"http://100.64.0.10:1234\",\n      password: { source: \"env\", provider: \"default\", id: \"BLUEBUBBLES_PASSWORD\" },\n      webhookPath: \"/bluebubbles-webhook\",\n      dmPolicy: \"pairing\",\n      chunkMode: \"length\",\n    },\n  },\n}\n```\n\n> **Networking Tip:** Keep `serverUrl` on localhost, LAN, or a Tailscale tailnet (`100.x.y.z`) rather than exposing the BlueBubbles server port directly to the public internet.\n\n## BlueBubbles vs. Local iMessage\n\n| Capability | `bluebubbles` | Local `imessage` |\n| --- | --- | --- |\n| **Gateway OS** | Any OS (Linux, macOS, Docker) talking to Mac relay | macOS host running Messages locally |\n| **Transport** | HTTP REST + Webhook push | Local SQLite/CLI bridge (`imsg`) |\n| **Chunking** | Configurable (`chunkMode: \"length\"` default) | Standard text chunking |\n\n## Related Pages\n\n- [iMessage (Local)](/channels/imessage) — Running CoreBlow directly on the macOS Messages host\n- [Channel Security](/channels/channel-security) — Approving DM senders via `coreblow pairing`\n- [Webhook Patterns](/channels/webhook-patterns) — Webhook authentication and routing"
   },
   {
     "title": "Bot Framework",
     "route": "/channels/bot-framework",
     "path": "docs/channels/bot-framework.md",
     "section": "channels",
-    "summary": "",
-    "content": "# Bot Framework\n\n## Advanced Configuration\n\n## Webhooks\n\n## Media Handling\n\n## Rate Limiting\n\n## Error Handling"
+    "summary": "CoreBlow channel plugins share a common set of runtime primitives under `src/channels/` so every platform adapter behaves consistently for command authorization, mention gating, typing indicators, draft-stream previews, ",
+    "content": "# Bot Framework\n\nCoreBlow channel plugins share a common set of runtime primitives under `src/channels/` so every platform adapter behaves consistently for command authorization, mention gating, typing indicators, draft-stream previews, and status inspection.\n\n## Core Runtime Primitives\n\n| Primitive | Source Module | Purpose |\n| --- | --- | --- |\n| **Adapter Contracts** | `src/channels/adapter.ts` | Standard lifecycle and outbound send contract implemented by built-in and workspace channel adapters |\n| **Command Gating** | `src/channels/command-gating.ts` | Evaluates `CommandAuthorizer[]` via `resolveControlCommandGate` and `resolveDualTextControlCommandGate` |\n| **Mention Gating** | `src/channels/mention-gating.ts` | Enforces `requireMention` in groups while recognizing explicit mentions and `reply_to_bot` / `quoted_bot` / `bot_thread_participant` implicit mentions |\n| **Inbound Debouncer** | `src/channels/inbound-debounce-policy.ts` | Coalesces rapid consecutive text turns via `createChannelInboundDebouncer` while bypassing control commands and media turns |\n| **Draft Stream Loop** | `src/channels/draft-stream-loop.ts` | Throttles progressive message-edit previews (`throttleMs`, `update`, `flush`, `waitForInFlight`) |\n| **Status Reactions** | `src/channels/status-reactions.ts` | Unified lifecycle emoji state machine (`queued`, `thinking`, `tool`, `coding`, `web`, `compacting`, `stallSoft`, `stallHard`, `done`, `error`) |\n| **Typing Lifecycle** | `src/channels/typing-lifecycle.ts` | Coordinates keepalive typing indicators and automatic cleanup when a turn completes or aborts |\n\n## Bot Channel Health & Loop Protection\n\nThe CLI exposes unified bot status across the primary messaging transports via `coreblow bots status` (backed by `src/cli/bots-cli.ts`) and across all configured plugins via `coreblow channels status`:\n\n```bash\ncoreblow channels list\ncoreblow channels status --probe\ncoreblow channels logs --channel telegram --lines 100\n```\n\n`getBotChannelsStatus` inspects `telegram`, `discord`, `slack`, `whatsapp`, `signal`, and `webchat` configs, checks whether credentials (`token`, `botToken`, `apiKey`, `appToken`, or `accounts`) are present, verifies `loopProtection` (`active` whenever a channel is enabled so bot-to-bot echo loops are suppressed), and queries the Gateway `/api/status` endpoint on `COREBLOW_PORT` (default `18789`) when running.\n\n## Control Command Authorization\n\nWhen a user issues a text command (such as `/status`, `/model`, `/new`, or `/compact`) in a channel where `allowTextCommands` is active, `resolveControlCommandGate` checks configured authorizers (primary owner/allowlist and secondary room/channel authorizers):\n\n- **`useAccessGroups: true`** — requires at least one configured authorizer to permit the sender.\n- **`modeWhenAccessGroupsOff`** — supports `\"allow\"`, `\"deny\"`, or `\"configured\"` (permits all senders only when no authorizers are configured; otherwise requires a matching configured authorizer).\n\n## Progressive Draft Streaming\n\nPlatforms that support editing in-flight messages (such as Telegram, Discord, Slack, and Matrix) wrap outbound partial tokens in `createDraftStreamLoop`:\n\n- Calls `sendOrEditStreamMessage(text)` at most once per `throttleMs` window.\n- Serializes overlapping network requests with `inFlightPromise` and retries failed flushes without dropping buffered text.\n- Flushes any remaining pending text on turn completion via `flush()`.\n\n## Related Pages\n\n- [Channels Overview](/channels) — Complete table of bundled messaging plugins\n- [Channel Abstraction](/design/channel-abstraction) — Multi-adapter contract and normalization model\n- [Multi-Channel Routing](/channels/multi-channel-routing) — Deterministic binding resolution (`resolveAgentRoute`)\n- [Channel Security](/channels/channel-security) — DM pairing guard and `ChannelSecurityGuard`"
   },
   {
-    "title": "Channel Analytics",
-    "route": "/channels/channel-analytics",
-    "path": "docs/channels/channel-analytics.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Channel Analytics\n\n## Advanced Configuration\n\n## Webhooks\n\n## Media Handling\n\n## Rate Limiting\n\n## Error Handling"
-  },
-  {
-    "title": "Channel Bridges",
+    "title": "Channel Bridges & Session Bindings",
     "route": "/channels/channel-bridges",
     "path": "docs/channels/channel-bridges.md",
     "section": "channels",
-    "summary": "",
-    "content": "# Channel Bridges\n\n## Advanced Configuration\n\n## Webhooks\n\n## Media Handling\n\n## Rate Limiting\n\n## Error Handling"
+    "summary": "CoreBlow bridges conversations from external chat networks into unified agent sessions without duplicating agent state per transport. A single agent workspace and [Cory Memory](/concepts/memory) graph can serve multiple ",
+    "content": "# Channel Bridges & Session Bindings\n\nCoreBlow bridges conversations from external chat networks into unified agent sessions without duplicating agent state per transport. A single agent workspace and [Cory Memory](/concepts/memory) graph can serve multiple messaging platforms simultaneously while isolating external senders, guilds, or threads according to deterministic routing and binding rules.\n\n## Routing vs. Session Bindings\n\nCoreBlow separates **stateless route matching** (`src/routing/resolve-route.ts`) from **stateful conversation bindings** (`src/bindings/records.ts` and `src/channels/thread-bindings.ts`):\n\n| Layer | Module | Responsibility |\n| --- | --- | --- |\n| **Route Resolution** | `src/routing/resolve-route.ts` | Evaluates static `bindings[]` config in strict priority (`binding.peer` → `binding.peer.parent` → `binding.guild+roles` → `binding.guild` → `binding.team` → `binding.account` → `binding.channel` → `default`) |\n| **Conversation Bindings** | `src/bindings/records.ts` | Manages persisted conversation-to-session records (`createConversationBindingRecord`, `resolveConversationBindingRecord`, `touchConversationBindingRecord`, `unbindConversationBindingRecord`) |\n| **Thread Binding Registry** | `src/channels/thread-bindings.ts` | Maps platform thread IDs (`discord`, `matrix`, etc.) to `agent`, `session`, or `user` targets with TTL and per-channel caps |\n\n## Cross-Channel Reply & Delivery Routing\n\nInbound turns preserve delivery metadata on `MsgContext` (`Surface`, `OriginatingChannel`, `OriginatingTo`, `MessageThreadId`, `AccountId`) so replies, scheduled [Cron](/automation/scheduled-tasks) announcements, and [TaskFlow](/automation/workflows) completions route back to the originating chat surface and thread unless an explicit delivery override is specified.\n\nOperators can also target specific channels directly from CLI or agent tools:\n\n```bash\ncoreblow message send --channel slack --target channel:C01234567 --message \"Build passed.\"\ncoreblow message send --channel telegram --target -1001234567890 --message \"Report ready.\"\n```\n\n## Multi-Account Bridging\n\nEvery channel extension supports named entries under `channels.<provider>.accounts.<accountId>` so one Gateway process can bridge personal, team, and automated bot identities independently:\n\n```json5\n{\n  channels: {\n    discord: {\n      accounts: {\n        support: {\n          token: { source: \"env\", provider: \"default\", id: \"DISCORD_SUPPORT_TOKEN\" },\n        },\n        ops: {\n          token: { source: \"env\", provider: \"default\", id: \"DISCORD_OPS_TOKEN\" },\n        },\n      },\n    },\n  },\n  bindings: [\n    { agentId: \"support-agent\", match: { channel: \"discord\", accountId: \"support\" } },\n    { agentId: \"ops-agent\", match: { channel: \"discord\", accountId: \"ops\" } },\n  ],\n}\n```\n\n## Related Pages\n\n- [Multi-Channel Routing](/channels/multi-channel-routing) — Binding match precedence and peer resolution\n- [Channel Threading](/channels/channel-threading) — Automatic subagent and ACP thread spawning policies\n- [Multi-Channel Workflows](/start/multi-channel) — Running multiple messaging surfaces against one Gateway"
   },
   {
     "title": "Channel Media Handling",
     "route": "/channels/channel-media-handling",
     "path": "docs/channels/channel-media-handling.md",
     "section": "channels",
-    "summary": "",
-    "content": "# Channel Media Handling\n\n## Advanced Configuration\n\n## Webhooks\n\n## Media Handling\n\n## Rate Limiting\n\n## Error Handling"
+    "summary": "CoreBlow normalizes inbound and outbound media across messaging channels through the `src/media/` pipeline so images, audio notes, videos, and documents are validated, sanitized, and size-checked before reaching an agent",
+    "content": "# Channel Media Handling\n\nCoreBlow normalizes inbound and outbound media across messaging channels through the `src/media/` pipeline so images, audio notes, videos, and documents are validated, sanitized, and size-checked before reaching an agent turn or leaving the Gateway.\n\n## Size Bounds by Media Kind\n\n`src/media/constants.ts` classifies MIME types via `mediaKindFromMime(mime)` and enforces default maximum byte limits per category via `maxBytesForKind(kind)`:\n\n| `MediaKind` | Matched MIME Prefixes / Types | Default Max Size Constant | Value |\n| --- | --- | --- | --- |\n| `\"image\"` | `image/*` | `MAX_IMAGE_BYTES` | `6 MiB` (`6 * 1024 * 1024`) |\n| `\"audio\"` | `audio/*` | `MAX_AUDIO_BYTES` | `16 MiB` (`16 * 1024 * 1024`) |\n| `\"video\"` | `video/*` | `MAX_VIDEO_BYTES` | `16 MiB` (`16 * 1024 * 1024`) |\n| `\"document\"` | `application/pdf`, `text/*`, `application/*` | `MAX_DOCUMENT_BYTES` | `100 MiB` (`100 * 1024 * 1024`) |\n\nIndividual channel transports may enforce tighter platform limits (for example WhatsApp, Telegram, or Slack payload caps) during upload or download.\n\n## Inbound Media Pipeline\n\n1. **Path & SSRF Policy (`src/media/inbound-path-policy.ts`, `src/media/fetch.ts`)** — Remote media URLs and local temporary paths are constrained to approved roots (`src/media/local-roots.ts`) and read using bounded streams (`src/media/read-response-with-limit.ts`).\n2. **MIME Sniffing & Sanitization (`src/media/mime.ts`, `src/media/sniff-mime-from-base64.ts`, `src/media/image-sanitization.ts`)** — Binary headers are sniffed so spoofed extensions or oversized image buffers are rejected or re-encoded before model ingestion.\n3. **PDF & Audio Processing (`src/media/pdf-extract.ts`, `src/media/audio.ts`, `src/media/ffmpeg-exec.ts`)** — Documents and voice notes are extracted or transcoded under strict ffmpeg resource caps (`src/media/ffmpeg-limits.ts`).\n4. **Media Storage (`src/media/store.ts`)** — Validated payloads are written to the managed Gateway media store and attached to `MsgContext` via `MediaPath` / `MediaPaths`, `MediaType` / `MediaTypes`, and `MediaUrl` / `MediaUrls`.\n\n## Outbound Attachment Delivery\n\nOutbound media passes through `src/media/outbound-attachment.ts` and `src/media/local-media-access.ts`. Local paths must reside within approved workspace/sandbox/media roots; otherwise delivery fails closed rather than reading arbitrary host files.\n\n```bash\ncoreblow message send \\\n  --channel telegram \\\n  --target 123456789 \\\n  --message \"Deployment chart attached.\" \\\n  --media ./reports/summary.png\n```\n\n## Inbound Debounce & Media Turns\n\nIn `src/channels/inbound-debounce-policy.ts`, `shouldDebounceTextInbound` returns `false` whenever `hasMedia: true` so attachments are never silently merged into or delayed behind plain-text debounce timers.\n\n## Related Pages\n\n- [Attachment Format](/reference/attachment-format) — Normalized attachment schema fields\n- [Message Format](/reference/message-format) — `MsgContext` media fields and payload normalization\n- [Channel Rate Limiting](/channels/channel-rate-limiting) — Inbound debouncing and stream throttling"
   },
   {
-    "title": "Channel Rate Limiting",
+    "title": "Channel Rate Limiting & Debouncing",
     "route": "/channels/channel-rate-limiting",
     "path": "docs/channels/channel-rate-limiting.md",
     "section": "channels",
-    "summary": "",
-    "content": "# Channel Rate Limiting\n\n## Advanced Configuration\n\n## Webhooks\n\n## Media Handling\n\n## Rate Limiting\n\n## Error Handling"
+    "summary": "CoreBlow protects both the Gateway model queue and upstream platform APIs (Discord, Slack, Telegram, WhatsApp, and Matrix rate limits) through four cooperating layers: **inbound debouncing**, **per-sender security rate l",
+    "content": "# Channel Rate Limiting & Debouncing\n\nCoreBlow protects both the Gateway model queue and upstream platform APIs (Discord, Slack, Telegram, WhatsApp, and Matrix rate limits) through four cooperating layers: **inbound debouncing**, **per-sender security rate limits**, **duplicate spam suppression**, and **outbound draft-stream throttling**.\n\n## 1. Per-Sender Sliding Window & Spam Suppression\n\n`ChannelSecurityGuard` (`src/channels/security.ts`) inspects inbound user traffic before dispatch:\n\n| Guard Setting | Default Value | Behavior |\n| --- | --- | --- |\n| `rateLimitMax` | `30` | Maximum inbound messages allowed per sender within `rateLimitWindowMs` |\n| `rateLimitWindowMs` | `60000` (`60s`) | Sliding window duration per `senderId` |\n| `maxMessageSize` | `32768` (`32 KiB`) | Maximum permitted inbound text byte length |\n| `detectSpam` | `true` | Rejects identical repeated messages from the same sender inside `spamWindowMs` |\n| `spamWindowMs` | `5000` (`5s`) | Window used for duplicate message detection |\n\nRequests that exceed `rateLimitMax` or trigger `detectSpam` are rejected immediately with `allowed: false` before spawning an agent run.\n\n## 2. Inbound Turn Debouncing\n\nUsers frequently split a single thought across multiple rapid chat messages. `createChannelInboundDebouncer` (`src/channels/inbound-debounce-policy.ts`) buffers consecutive text turns and merges them after a short quiet period:\n\n- **Bypass rules (`shouldDebounceTextInbound`)** — Debouncing is skipped when:\n  - `allowDebounce === false`\n  - `hasMedia` is `true`\n  - Message text is empty or whitespace-only\n  - The message starts with a recognized control command (`hasControlCommand(...)`), such as `/stop`, `/new`, or `/status`\n- **Channel overrides** — Adapters can configure a channel-wide default or per-channel override via `resolveInboundDebounceMs({ cfg, channel, overrideMs })`.\n\n## 3. Outbound Draft Stream Throttling\n\nLive token streaming into chat APIs uses `createDraftStreamLoop` (`src/channels/draft-stream-loop.ts`):\n\n- Partial edits are rate-limited by `throttleMs` so rapid LLM token chunks coalesce into spaced API updates.\n- Only one HTTP edit request (`inFlightPromise`) is active at a time per draft message; newer tokens replace `pendingText` while a request is in flight rather than queueing stale intermediate snapshots.\n\n## 4. Loop Protection\n\n`getBotChannelsStatus` (`src/cli/bots-cli.ts`) tracks `loopProtection` per channel so bot-authored messages and self-echoes are filtered by adapters before re-entering the agent loop.\n\n## Related Pages\n\n- [Channel Security](/channels/channel-security) — Allowlists, blocklists, and injection checks\n- [Bot Framework](/channels/bot-framework) — Shared channel runtime helpers\n- [Batch Format](/reference/batch-format) — Batch and debounced envelope structure"
   },
   {
-    "title": "Channel Reactions",
+    "title": "Channel Reactions & Ack Indicators",
     "route": "/channels/channel-reactions",
     "path": "docs/channels/channel-reactions.md",
     "section": "channels",
-    "summary": "",
-    "content": "# Channel Reactions\n\n## Advanced Configuration\n\n## Webhooks\n\n## Media Handling\n\n## Rate Limiting\n\n## Error Handling"
+    "summary": "CoreBlow gives users visual feedback inside native chat apps using two complementary mechanisms in `src/channels/`: **acknowledgement (ack) reactions** when a message is accepted, and **status reactions** that track tool",
+    "content": "# Channel Reactions & Ack Indicators\n\nCoreBlow gives users visual feedback inside native chat apps using two complementary mechanisms in `src/channels/`: **acknowledgement (ack) reactions** when a message is accepted, and **status reactions** that track tool execution, coding, web lookups, compaction, stalls, and completion.\n\n## Acknowledgement Reaction Scoping\n\n`shouldAckReaction` (`src/channels/ack-reactions.ts`) determines whether a channel adapter reacts to an inbound message based on `AckReactionScope`:\n\n| Scope | Behavior |\n| --- | --- |\n| `\"group-mentions\"` (default) | Reacts only in mentionable group chats where `requireMention` and `canDetectMention` hold and the bot was mentioned (or bypassed mention gating) |\n| `\"all\"` | Reacts to all direct and group messages handled by the agent |\n| `\"direct\"` | Reacts only in 1:1 direct messages |\n| `\"group-all\"` | Reacts to all handled group messages regardless of mention requirements |\n| `\"off\"` / `\"none\"` | Disables ack reactions completely |\n\nFor WhatsApp (`shouldAckReactionForWhatsApp`), reaction gating additionally accepts `WhatsAppAckReactionMode`: `\"always\"`, `\"mentions\"`, or `\"never\"`, along with `directEnabled`. Adapters can also clear the temporary ack emoji after replying via `removeAckReactionAfterReply`.\n\n## Lifecycle Status Reactions\n\n`StatusReactionAdapter` and `StatusReactionController` (`src/channels/status-reactions.ts`) update a reaction on the triggering message to reflect live agent progress:\n\n| State | Method | Default Emoji (`DEFAULT_EMOJIS`) |\n| --- | --- | --- |\n| Queued | `setQueued()` | `👀` |\n| Thinking | `setThinking()` | `🤔` |\n| General Tool | `setTool()` | `🔥` |\n| Coding Tool (`exec`, `process`, `read`, `write`, ...) | `setTool(\"exec\")` | `👨‍💻` |\n| Web Tool | `setTool(\"web_search\")` | `⚡` |\n| Context Compaction | `setCompacting()` | `✍` |\n| Soft Stall (`stallSoftMs`: 10s) | Automatic timer | `⏳` |\n| Hard Stall (`stallHardMs`: 30s) | Automatic timer | `⚠️` |\n| Completed | `setDone()` | `✅` |\n| Failed | `setError()` | `❌` |\n\n### Debounce & Timing Defaults (`DEFAULT_TIMING`)\n\n- `debounceMs: 700` — Smooths rapid transitions between thinking and tool states so platforms do not hit reaction rate limits.\n- `stallSoftMs: 10000` / `stallHardMs: 30000` — Surfaces long-running step indicators automatically if a model or tool call pauses.\n- `doneHoldMs: 1500` / `errorHoldMs: 2500` — Hold durations available to adapters before clearing or restoring the initial emoji.\n\nOn platforms that only allow one reaction per bot or retain previous reactions (such as Discord), the adapter implements optional `removeReaction(emoji)` alongside `setReaction(emoji)` to swap emojis cleanly.\n\n## Related Pages\n\n- [Bot Framework](/channels/bot-framework) — Shared runtime controls across channels\n- [Channel Rate Limiting](/channels/channel-rate-limiting) — Preventing reaction and edit API bursts\n- [Discord](/channels/discord), [Slack](/channels/slack), [Telegram](/channels/telegram) — Platform reaction capabilities"
   },
   {
-    "title": "Channel Security",
+    "title": "Channel Security & DM Pairing Guard",
     "route": "/channels/channel-security",
     "path": "docs/channels/channel-security.md",
     "section": "channels",
-    "summary": "",
-    "content": "# Channel Security\n\n## Advanced Configuration\n\n## Webhooks\n\n## Media Handling\n\n## Rate Limiting\n\n## Error Handling"
+    "summary": "Messaging platforms expose your Gateway to strangers unless inbound senders are authenticated. CoreBlow enforces defense-in-depth across every channel via **DM Pairing Guard**, **persistent `allowFrom` stores**, **`Chann",
+    "content": "# Channel Security & DM Pairing Guard\n\nMessaging platforms expose your Gateway to strangers unless inbound senders are authenticated. CoreBlow enforces defense-in-depth across every channel via **DM Pairing Guard**, **persistent `allowFrom` stores**, **`ChannelSecurityGuard` checks**, and **control-command authorizer gating**.\n\n## 1. DM Pairing Guard (`dmPolicy: \"pairing\"`)\n\nBy default, direct messages from unknown senders do **not** run agent turns or invoke tools. Instead, `src/pairing/pairing-store.ts` issues a short-lived cryptographic pairing code and holds the sender in a pending queue until an operator approves them:\n\n| Constant | Value | Meaning |\n| --- | --- | --- |\n| `PAIRING_CODE_LENGTH` | `8` | 8-character uppercase alphanumeric code |\n| `PAIRING_CODE_ALPHABET` | `ABCDEFGHJKLMNPQRSTUVWXYZ23456789` | Ambiguous characters (`I`, `O`, `0`, `1`) excluded |\n| `PAIRING_PENDING_TTL_MS` | `3600000` (1 hour) | Pending requests automatically expire after 60 minutes |\n| `PAIRING_PENDING_MAX` | `3` | Maximum concurrent pending codes tracked per channel/account |\n\nOperators inspect and approve codes with the `coreblow pairing` CLI (`src/cli/pairing-cli.ts`):\n\n```bash\ncoreblow pairing list --channel telegram\ncoreblow pairing approve telegram ABCD2345\ncoreblow pairing approve --channel discord --account ops ABCD2345 --notify\n```\n\nOnce approved, the sender ID is persisted in the channel-scoped `allowFrom` store file (protected by file locks and `sanitizeChannelKey`), and future messages dispatch normally.\n\n## 2. Other `dmPolicy` Modes\n\n- `\"pairing\"` (recommended default) — Unknown DM senders receive a pairing challenge code; approved senders are added to `allowFrom`.\n- `\"allowlist\"` — Only explicitly listed sender IDs in `allowFrom` may message the bot; no pairing challenges are generated.\n- `\"open\"` — Accepts DMs from any sender (requires explicit opt-in; recommended only for public demo bots inside locked-down sandboxes).\n- `\"disabled\"` — Ignores all direct messages.\n\n## 3. Channel Security Guard (`src/channels/security.ts`)\n\n`ChannelSecurityGuard.checkMessage(senderId, text, channel)` applies synchronous validation before message handling:\n\n1. **Sender Blocklist** — Rejects `senderBlocklist` members immediately.\n2. **Sender Allowlist** — If `senderAllowlist` is non-empty, rejects unlisted senders.\n3. **Sliding-Window Rate Limit & Message Size** — Caps traffic at `30` messages per `60s` and `32 KiB` per message by default.\n4. **Duplicate Spam Window** — Drops repeated identical messages within `5s`.\n5. **Prompt Injection Detection (`detectInjections`)** — Screens inbound text through `src/security/input-sanitizer.ts`.\n\n## 4. Group & Control-Command Gating\n\nIn shared rooms (`isGroup: true`), CoreBlow prevents unprivileged members from hijacking Gateway state:\n\n- **Mention gating** (`src/channels/mention-gating.ts`) keeps bots quiet unless explicitly `@mentioned`, replied to, or operating in a bot-participating thread (when allowed).\n- **Command gating** (`src/channels/command-gating.ts`) blocks slash/text control commands (`/model`, `/stop`, `/new`, `/status`, `/exec`) unless `resolveControlCommandGate` verifies a configured authorizer.\n\n## Related Pages\n\n- [Security Overview](/security) — Gateway threat model, exec approvals, and sandboxing\n- [CLI: pairing](/cli/pairing) — Full `coreblow pairing` command reference\n- [First Channel](/start/first-channel) — Pairing your first messaging account"
   },
   {
-    "title": "Channel Threading",
+    "title": "Channel Threading & Thread Bindings",
     "route": "/channels/channel-threading",
     "path": "docs/channels/channel-threading.md",
     "section": "channels",
-    "summary": "",
-    "content": "# Channel Threading\n\n## Advanced Configuration\n\n## Webhooks\n\n## Media Handling\n\n## Rate Limiting\n\n## Error Handling"
+    "summary": "CoreBlow supports dedicated agent and subagent conversations inside native messaging threads (`threadBindings`) so multi-user channels can keep parallel work organized without polluting the top-level room.",
+    "content": "# Channel Threading & Thread Bindings\n\nCoreBlow supports dedicated agent and subagent conversations inside native messaging threads (`threadBindings`) so multi-user channels can keep parallel work organized without polluting the top-level room.\n\n## Thread Binding Capabilities (`src/channels/thread-bindings-policy.ts`)\n\nNot every chat transport supports creating native threads on demand:\n\n| Channel Capability | Supported Channels / Behavior | Source Policy Function |\n| --- | --- | --- |\n| **Automatic thread creation on subagent/ACP spawn** | `\"discord\"`, `\"matrix\"` | `supportsAutomaticThreadBindingSpawn(channel)` |\n| **Native thread context required for `/thread here`** | All channels **except** `\"telegram\"` and `\"feishu\"` (which bind topic/thread contexts in place) | `requiresNativeThreadContextForThreadHere(channel)` |\n| **Placement resolution** | Returns `\"current\"` inside an existing thread (or Telegram/Feishu topic), `\"child\"` otherwise | `resolveThreadBindingPlacementForCurrentContext` |\n\n## Binding Lifecycle & Policy Defaults\n\nBoth `ThreadBindingRegistry` (`src/channels/thread-bindings.ts`) and session/channel config (`src/channels/thread-bindings-policy.ts`) govern how long bindings stay active:\n\n| Setting | Default | Description |\n| --- | --- | --- |\n| `idleHours` | `24` hours | Unbinds an inactive thread after 24 hours with no turns (`DEFAULT_THREAD_BINDING_IDLE_HOURS = 24`) |\n| `maxAgeHours` | `0` (unlimited) | Optional hard ceiling on thread lifetime (`DEFAULT_THREAD_BINDING_MAX_AGE_HOURS = 0`) |\n| `maxBindingsPerChannel` | `100` | Evicts the oldest binding when a channel exceeds 100 active bindings |\n| `spawnSubagentSessions` / `spawnAcpSessions` | Channel / session configurable | Permits `sessions_spawn` or ACP runs to attach directly to a dedicated thread |\n\n## Configuration Example\n\nThread binding behavior can be set globally under `session.threadBindings` and overridden per channel or per account:\n\n```json5\n{\n  session: {\n    threadBindings: {\n      enabled: true,\n      idleHours: 24,\n      maxAgeHours: 0,\n    },\n  },\n  channels: {\n    discord: {\n      threadBindings: {\n        enabled: true,\n        spawnSubagentSessions: true,\n        spawnAcpSessions: false,\n      },\n    },\n  },\n}\n```\n\n## Implicit Thread Mentions\n\nWhen `requireMention: true` is active in a group or forum, `src/channels/mention-gating.ts` supports `\"bot_thread_participant\"` and `\"reply_to_bot\"` implicit mention kinds so follow-up turns inside a bound thread continue smoothly without forcing users to `@mention` the bot on every message.\n\n## Related Pages\n\n- [Channel Bridges & Session Bindings](/channels/channel-bridges) — Conversation binding storage (`src/bindings/records.ts`)\n- [Multi-Channel Routing](/channels/multi-channel-routing) — How `parentPeer` inherits parent channel bindings\n- [Discord](/channels/discord) & [Matrix](/channels/matrix) — Thread-capable platform guides"
   },
   {
-    "title": "Discord Advanced",
-    "route": "/channels/discord-advanced",
-    "path": "docs/channels/discord-advanced.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Discord Advanced\n\n## Advanced Configuration\n\n## Webhooks\n\n## Media Handling\n\n## Rate Limiting\n\n## Error Handling"
-  },
-  {
-    "title": "Discord API Reference",
-    "route": "/channels/discord-api",
-    "path": "docs/channels/discord-api.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Discord API Reference\n\n## Send Message\n## Receive Message\n## Edit Message\n## Delete Message\n## Reactions\n## Media"
-  },
-  {
-    "title": "Discord Setup Guide",
-    "route": "/channels/discord-setup",
-    "path": "docs/channels/discord-setup.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Discord Setup Guide\n\n## Prerequisites\n\n## Step 1: Create Account\n\n## Step 2: Generate Token\n\n## Step 3: Configure CoreBlow\n```env\nDISCORD_TOKEN=your-token\n```\n\n## Step 4: Test\n```bash\ncoreblow test-channel discord\n```"
-  },
-  {
-    "title": "Discord Channel",
+    "title": "Discord",
     "route": "/channels/discord",
     "path": "docs/channels/discord.md",
     "section": "channels",
-    "summary": "",
-    "content": "# Discord Channel\n\n## Setup\n1. Create a Discord bot\n2. Add bot token to config\n3. Invite bot to server"
+    "summary": "The `discord` channel plugin connects CoreBlow to Discord bots via WebSocket Gateway and REST, supporting direct messages with [DM Pairing Guard](/channels/channel-security), guild/role-scoped routing, message reactions,",
+    "content": "# Discord\n\nThe `discord` channel plugin connects CoreBlow to Discord bots via WebSocket Gateway and REST, supporting direct messages with [DM Pairing Guard](/channels/channel-security), guild/role-scoped routing, message reactions, interactive approvals, and automatic thread creation.\n\n## Prerequisites\n\n1. Create an application and bot in the Discord Developer Portal.\n2. Enable **Message Content Intent** (and **Server Members Intent** if filtering by role IDs).\n3. Invite the bot with `bot` and `applications.commands` scopes and permissions to read messages, send messages, manage threads (if using `threadBindings`), and add reactions.\n\n## Quick Setup\n\n### Environment Variable or CLI\n\nSet `DISCORD_BOT_TOKEN` or register the account via CLI:\n\n```bash\ncoreblow channels add --channel discord --token \"$DISCORD_BOT_TOKEN\"\ncoreblow channels status --probe\n```\n\n### Configuration (`coreblow.json`)\n\n```json5\n{\n  channels: {\n    discord: {\n      enabled: true,\n      token: { source: \"env\", provider: \"default\", id: \"DISCORD_BOT_TOKEN\" },\n      dmPolicy: \"pairing\",\n      groupPolicy: \"allowlist\",\n      threadBindings: {\n        enabled: true,\n        spawnSubagentSessions: true,\n      },\n    },\n  },\n}\n```\n\n## Pairing & Access Control\n\n- Unknown DM senders receive an 8-character pairing code under `dmPolicy: \"pairing\"`. Approve senders with:\n\n```bash\ncoreblow pairing list --channel discord\ncoreblow pairing approve discord ABCD2345\n```\n\n- In guilds, mention gating (`requireMention: true`) keeps the bot quiet unless `@mentioned`, replied to, or conversing inside a bound thread.\n- Use `bindings[]` (`guildId`, `memberRoleIds`, `peer`, `accountId`) in `coreblow.json` to map specific Discord servers or roles to dedicated agents.\n\n## Thread Bindings & Reactions\n\nDiscord is one of the primary transports supporting automatic thread spawning (`supportsAutomaticThreadBindingSpawn(\"discord\") === true`). Enabling `channels.discord.threadBindings.enabled` binds spawned subagent runs and ACP sessions into dedicated Discord threads with configurable `idleHours` (default `24`) and `maxAgeHours`.\n\nLifecycle [Status Reactions](/channels/channel-reactions) automatically update and swap emoji indicators on incoming Discord messages as turns progress through queued, thinking, tool execution, coding, and completion states.\n\n## Related Pages\n\n- [Channel Threading](/channels/channel-threading) — Thread binding lifecycle and spawn controls\n- [Multi-Channel Routing](/channels/multi-channel-routing) — Binding `guildId` and `memberRoleIds`\n- [Channel Security](/channels/channel-security) — Pairing codes and allowlist management"
   },
   {
-    "title": "Email API Reference",
-    "route": "/channels/email-api",
-    "path": "docs/channels/email-api.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Email API Reference\n\n## Send Message\n## Receive Message\n## Edit Message\n## Delete Message\n## Reactions\n## Media"
-  },
-  {
-    "title": "Email Setup Guide",
-    "route": "/channels/email-setup",
-    "path": "docs/channels/email-setup.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Email Setup Guide\n\n## Prerequisites\n\n## Step 1: Create Account\n\n## Step 2: Generate Token\n\n## Step 3: Configure CoreBlow\n```env\nEMAIL_TOKEN=your-token\n```\n\n## Step 4: Test\n```bash\ncoreblow test-channel email\n```"
-  },
-  {
-    "title": "Email Channel",
-    "route": "/channels/email",
-    "path": "docs/channels/email.md",
-    "section": "channels",
-    "summary": "Deploy CoreBlow to email.",
-    "content": "# Email Channel\n\nDeploy CoreBlow to email.\n\n## Setup\n1. Create a email bot/account\n2. Get API tokens\n3. Configure in `.env`\n\n## Features\n- Send/receive messages\n- Rich formatting\n- Media attachments\n- Reactions"
-  },
-  {
-    "title": "Feishu API Reference",
-    "route": "/channels/feishu-api",
-    "path": "docs/channels/feishu-api.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Feishu API Reference\n\n## Send Message\n## Receive Message\n## Edit Message\n## Delete Message\n## Reactions\n## Media"
-  },
-  {
-    "title": "Feishu Setup Guide",
-    "route": "/channels/feishu-setup",
-    "path": "docs/channels/feishu-setup.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Feishu Setup Guide\n\n## Prerequisites\n\n## Step 1: Create Account\n\n## Step 2: Generate Token\n\n## Step 3: Configure CoreBlow\n```env\nFEISHU_TOKEN=your-token\n```\n\n## Step 4: Test\n```bash\ncoreblow test-channel feishu\n```"
-  },
-  {
-    "title": "Feishu Channel",
+    "title": "Feishu / Lark",
     "route": "/channels/feishu",
     "path": "docs/channels/feishu.md",
     "section": "channels",
-    "summary": "Deploy CoreBlow to feishu.",
-    "content": "# Feishu Channel\n\nDeploy CoreBlow to feishu.\n\n## Setup\n1. Create a feishu bot/account\n2. Get API tokens\n3. Configure in `.env`\n\n## Features\n- Send/receive messages\n- Rich formatting\n- Media attachments\n- Reactions"
+    "summary": "The `feishu` channel plugin connects CoreBlow to **Feishu** and **Lark** Open Platform bot applications (`FEISHU_APP_ID` and `FEISHU_APP_SECRET`), supporting persistent long connections or webhooks, rich card formatting,",
+    "content": "# Feishu / Lark\n\nThe `feishu` channel plugin connects CoreBlow to **Feishu** and **Lark** Open Platform bot applications (`FEISHU_APP_ID` and `FEISHU_APP_SECRET`), supporting persistent long connections or webhooks, rich card formatting, media uploads, and in-place topic thread context.\n\n## Prerequisites\n\n1. Create a custom app in the **Feishu Open Platform** (or Lark Developer Console) and enable **Bot** capability.\n2. Grant permissions to read/send IM messages, group info, and upload images/files (`im:message`, `im:message:send_as_bot`, `im:resource`, etc.).\n3. Subscribe to `im.message.receive_v1` events via WebSocket long connection (or configure your HTTPS Event Request URL).\n\n## Quick Setup\n\n### Environment Variables & Configuration (`coreblow.json`)\n\n```bash\nexport FEISHU_APP_ID=\"cli_xxxxxxxxxxxxxxxx\"\nexport FEISHU_APP_SECRET=\"<app-secret>\"\n```\n\n```json5\n{\n  channels: {\n    feishu: {\n      enabled: true,\n      appId: { source: \"env\", provider: \"default\", id: \"FEISHU_APP_ID\" },\n      appSecret: { source: \"env\", provider: \"default\", id: \"FEISHU_APP_SECRET\" },\n      dmPolicy: \"pairing\",\n    },\n  },\n}\n```\n\n## Topic Threading & Pairing\n\n- Together with Telegram, Feishu supports binding existing topic/thread conversations in place (`requiresNativeThreadContextForThreadHere(\"feishu\") === false`).\n- Direct messages from unfamiliar users are gated by [DM Pairing Guard](/channels/channel-security):\n\n```bash\ncoreblow pairing list --channel feishu\ncoreblow pairing approve feishu ABCD2345\n```\n\n## Related Pages\n\n- [Channel Threading](/channels/channel-threading) — Topic placement and thread binding lifecycle\n- [Channel Media Handling](/channels/channel-media-handling) — Document and image ingestion"
   },
   {
-    "title": "Googlechat API Reference",
-    "route": "/channels/googlechat-api",
-    "path": "docs/channels/googlechat-api.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Googlechat API Reference\n\n## Send Message\n## Receive Message\n## Edit Message\n## Delete Message\n## Reactions\n## Media"
-  },
-  {
-    "title": "Googlechat Setup Guide",
-    "route": "/channels/googlechat-setup",
-    "path": "docs/channels/googlechat-setup.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Googlechat Setup Guide\n\n## Prerequisites\n\n## Step 1: Create Account\n\n## Step 2: Generate Token\n\n## Step 3: Configure CoreBlow\n```env\nGOOGLECHAT_TOKEN=your-token\n```\n\n## Step 4: Test\n```bash\ncoreblow test-channel googlechat\n```"
-  },
-  {
-    "title": "Googlechat Channel",
+    "title": "Google Chat",
     "route": "/channels/googlechat",
     "path": "docs/channels/googlechat.md",
     "section": "channels",
-    "summary": "Deploy CoreBlow to googlechat.",
-    "content": "# Googlechat Channel\n\nDeploy CoreBlow to googlechat.\n\n## Setup\n1. Create a googlechat bot/account\n2. Get API tokens\n3. Configure in `.env`\n\n## Features\n- Send/receive messages\n- Rich formatting\n- Media attachments\n- Reactions"
+    "summary": "The `googlechat` channel plugin integrates CoreBlow with **Google Workspace Chat** spaces and DMs using a Google Cloud service account and Google Chat HTTP App webhooks verified by audience (`app-url` or `project-number`",
+    "content": "# Google Chat\n\nThe `googlechat` channel plugin integrates CoreBlow with **Google Workspace Chat** spaces and DMs using a Google Cloud service account and Google Chat HTTP App webhooks verified by audience (`app-url` or `project-number`).\n\n## Prerequisites\n\n1. Enable the **Google Chat API** in your Google Cloud project and configure your Chat App connection settings.\n2. Create a Service Account key JSON file (`serviceAccountFile` or secret-backed JSON) with permission to call the Google Chat API.\n3. Choose the Chat verification audience type:\n   - `\"app-url\"` — full HTTPS webhook URL (for example `https://gateway.example.com/googlechat`)\n   - `\"project-number\"` — numeric GCP project number (`audience`)\n\n## Quick Setup\n\n### CLI Registration\n\n```bash\ncoreblow channels add \\\n  --channel googlechat \\\n  --audience-type app-url \\\n  --audience \"https://gateway.example.com/googlechat\" \\\n  --webhook-path \"/googlechat\"\n```\n\n### Configuration (`coreblow.json`)\n\n```json5\n{\n  channels: {\n    googlechat: {\n      enabled: true,\n      audienceType: \"app-url\",\n      audience: \"https://gateway.example.com/googlechat\",\n      webhookPath: \"/googlechat\",\n      serviceAccountFile: \"~/.coreblow/credentials/googlechat-sa.json\",\n      typingIndicator: \"message\",\n      textChunkLimit: 4000,\n      mediaMaxMb: 20,\n      dmPolicy: \"pairing\",\n    },\n  },\n}\n```\n\n## Key Settings (`extensions/googlechat/src/monitor.ts`)\n\n- `textChunkLimit`: defaults to `4000` characters per outbound Chat card/message chunk.\n- `mediaMaxMb`: defaults to `20` MB for inbound/outbound attachments.\n- `typingIndicator`: defaults to `\"message\"`.\n- `allowBots`: `false` by default to prevent bot loops (`loopProtection`).\n\n## Related Pages\n\n- [Webhook Patterns](/channels/webhook-patterns) — Exposing verified webhook routes cleanly\n- [Channel Security](/channels/channel-security) — DM pairing and bot-loop protection"
   },
   {
-    "title": "Imessage API Reference",
-    "route": "/channels/imessage-api",
-    "path": "docs/channels/imessage-api.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Imessage API Reference\n\n## Send Message\n## Receive Message\n## Edit Message\n## Delete Message\n## Reactions\n## Media"
-  },
-  {
-    "title": "Imessage Setup Guide",
-    "route": "/channels/imessage-setup",
-    "path": "docs/channels/imessage-setup.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Imessage Setup Guide\n\n## Prerequisites\n\n## Step 1: Create Account\n\n## Step 2: Generate Token\n\n## Step 3: Configure CoreBlow\n```env\nIMESSAGE_TOKEN=your-token\n```\n\n## Step 4: Test\n```bash\ncoreblow test-channel imessage\n```"
-  },
-  {
-    "title": "Imessage Channel",
+    "title": "iMessage (Local macOS Bridge)",
     "route": "/channels/imessage",
     "path": "docs/channels/imessage.md",
     "section": "channels",
-    "summary": "Deploy CoreBlow to imessage.",
-    "content": "# Imessage Channel\n\nDeploy CoreBlow to imessage.\n\n## Setup\n1. Create a imessage bot/account\n2. Get API tokens\n3. Configure in `.env`\n\n## Features\n- Send/receive messages\n- Rich formatting\n- Media attachments\n- Reactions"
+    "summary": "The `imessage` channel plugin bridges Apple Messages directly on the macOS host running CoreBlow using a local CLI adapter (`cliPath`, `dbPath`) paired with [DM Pairing Guard](/channels/channel-security) and group allowl",
+    "content": "# iMessage (Local macOS Bridge)\n\nThe `imessage` channel plugin bridges Apple Messages directly on the macOS host running CoreBlow using a local CLI adapter (`cliPath`, `dbPath`) paired with [DM Pairing Guard](/channels/channel-security) and group allowlists.\n\n> **Linux / Remote Hosts:** Because local `imessage` reads the macOS Messages database directly, use [BlueBubbles](/channels/bluebubbles) when your CoreBlow Gateway runs on Linux, Windows, or a separate server from your Mac.\n\n## Prerequisites\n\n1. A signed-in macOS user session with Messages active.\n2. Full Disk Access granted to your terminal / Gateway process and the configured `imsg` CLI binary so it can inspect `~/Library/Messages/chat.db`.\n3. Allowlist and pairing rules configured before enabling external contacts.\n\n## Quick Setup\n\n```bash\ncoreblow channels add \\\n  --channel imessage \\\n  --cli-path \"/opt/homebrew/bin/imsg\" \\\n  --db-path \"$HOME/Library/Messages/chat.db\"\ncoreblow channels status --probe\n```\n\n### Configuration (`coreblow.json`)\n\n```json5\n{\n  channels: {\n    imessage: {\n      enabled: true,\n      cliPath: \"/opt/homebrew/bin/imsg\",\n      dbPath: \"~/Library/Messages/chat.db\",\n      dmPolicy: \"pairing\",\n      groupPolicy: \"allowlist\",\n    },\n  },\n}\n```\n\n## Pairing & Access Control\n\nFirst-time direct messages trigger an 8-character pairing challenge under `dmPolicy: \"pairing\"`:\n\n```bash\ncoreblow pairing list --channel imessage\ncoreblow pairing approve imessage ABCD2345\n```\n\n## Related Pages\n\n- [BlueBubbles (iMessage Relay)](/channels/bluebubbles) — Remote HTTP/webhook relay to a macOS Messages host\n- [Channel Security](/channels/channel-security) — Pairing Store & `allowFrom` allowlists"
   },
   {
-    "title": "Channels",
+    "title": "Channels Overview",
     "route": "/channels",
     "path": "docs/channels/index.md",
     "section": "channels",
-    "summary": "Deploy CoreBlow to any messaging platform.",
-    "content": "# Channels\n\nDeploy CoreBlow to any messaging platform."
+    "summary": "CoreBlow connects local and self-hosted agents directly to **`24+` real messaging platforms** (`extensions/*`) through a unified channel adapter contract, enforcing cryptographic Pairing Guard checks, `dmScope: \"per-chan",
+    "content": "# Channels Overview\n\nCoreBlow connects local and self-hosted agents directly to **`24+` real messaging platforms** (`extensions/*`) through a unified channel adapter contract, enforcing cryptographic Pairing Guard checks, `dmScope: \"per-channel-peer\"` isolation, and Trust Zone ingress framing cleanly across platforms.\n\n## Managing Channels, Bots & DM Pairing\n\n```bash\n# Add and configure a channel account interactively\ncoreblow channels add\n\n# Inspect configured channel status and run live probes\ncoreblow channels status --probe\ncoreblow bots\n\n# Approve pending 8-character DM pairing requests\ncoreblow pairing list\ncoreblow pairing approve telegram ABCD2345\n```\n\n## Supported Channel Platforms\n\n- **Team Chat & Developer Communities**: [Discord](/channels/discord), [Slack](/channels/slack), [Microsoft Teams](/channels/msteams), [Google Chat](/channels/googlechat), [Mattermost](/channels/mattermost), [Nextcloud Talk](/channels/nextcloud-talk), [Synology Chat](/channels/synology-chat).\n- **Direct & Encrypted Messengers**: [Telegram](/channels/telegram), [WhatsApp](/channels/whatsapp), [Signal](/channels/signal), [iMessage](/channels/imessage), [BlueBubbles](/channels/bluebubbles), [Matrix](/channels/matrix), [Zalo](/channels/zalo), [LINE](/channels/line), [Feishu](/channels/feishu).\n- **Open & Streaming Protocols**: [IRC](/channels/irc), [Nostr](/channels/nostr), [Tlon](/channels/tlon), [Twitch](/channels/twitch), [Voice Calls](/channels/voice), [MQTT Telemetry](/channels/mqtt).\n\n## Core Architecture & Safety Topics\n\n- [Channels Concept & Trust Zones](/concepts/channels)\n- [Channel Abstraction Design](/design/channel-abstraction)\n- [Multi-Channel Routing (`resolve-route.ts`)](/channels/multi-channel-routing)\n- [Channel Security & Pairing Guard](/channels/channel-security)"
   },
   {
-    "title": "Irc API Reference",
-    "route": "/channels/irc-api",
-    "path": "docs/channels/irc-api.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Irc API Reference\n\n## Send Message\n## Receive Message\n## Edit Message\n## Delete Message\n## Reactions\n## Media"
-  },
-  {
-    "title": "Irc Setup Guide",
-    "route": "/channels/irc-setup",
-    "path": "docs/channels/irc-setup.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Irc Setup Guide\n\n## Prerequisites\n\n## Step 1: Create Account\n\n## Step 2: Generate Token\n\n## Step 3: Configure CoreBlow\n```env\nIRC_TOKEN=your-token\n```\n\n## Step 4: Test\n```bash\ncoreblow test-channel irc\n```"
-  },
-  {
-    "title": "Irc Channel",
+    "title": "IRC",
     "route": "/channels/irc",
     "path": "docs/channels/irc.md",
     "section": "channels",
-    "summary": "Deploy CoreBlow to irc.",
-    "content": "# Irc Channel\n\nDeploy CoreBlow to irc.\n\n## Setup\n1. Create a irc bot/account\n2. Get API tokens\n3. Configure in `.env`\n\n## Features\n- Send/receive messages\n- Rich formatting\n- Media attachments\n- Reactions"
+    "summary": "The `irc` channel plugin connects CoreBlow directly to classic IRC servers and private bouncers over TLS or plain TCP, supporting NickServ authentication, multi-channel joins, and DM Pairing Guard.",
+    "content": "# IRC\n\nThe `irc` channel plugin connects CoreBlow directly to classic IRC servers and private bouncers over TLS or plain TCP, supporting NickServ authentication, multi-channel joins, and DM Pairing Guard.\n\n## Environment Variables (`extensions/irc/src/accounts.ts`)\n\n| Variable | Description |\n| --- | --- |\n| `IRC_HOST` | IRC server hostname |\n| `IRC_PORT` | Server port (for example `6697` for TLS) |\n| `IRC_TLS` | Enable TLS (`true` / `1`) |\n| `IRC_NICK` | Bot nickname |\n| `IRC_USERNAME` / `IRC_REALNAME` | IRC `USER` ident and realname fields |\n| `IRC_PASSWORD` | Server password (if required) |\n| `IRC_NICKSERV_PASSWORD` | Password sent to NickServ after connect |\n| `IRC_NICKSERV_REGISTER_EMAIL` | Optional email used during NickServ registration |\n| `IRC_CHANNELS` | Comma, semicolon, or newline-delimited list of rooms to join |\n\n## Configuration (`coreblow.json`)\n\n```json5\n{\n  channels: {\n    irc: {\n      enabled: true,\n      host: \"irc.libera.chat\",\n      port: 6697,\n      tls: true,\n      nick: \"coreblow-bot\",\n      nickserv: {\n        password: { source: \"env\", provider: \"default\", id: \"IRC_NICKSERV_PASSWORD\" },\n      },\n      channels: [\"#coreblow-ops\"],\n      dmPolicy: \"pairing\",\n    },\n  },\n}\n```\n\nApprove private query DMs via:\n\n```bash\ncoreblow pairing list --channel irc\ncoreblow pairing approve irc ABCD2345\n```\n\n## Related Pages\n\n- [Channel Security](/channels/channel-security) — DM pairing & allowlists\n- [Multi-Channel Routing](/channels/multi-channel-routing) — Binding specific IRC rooms or accounts to agents"
   },
   {
-    "title": "Line API Reference",
-    "route": "/channels/line-api",
-    "path": "docs/channels/line-api.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Line API Reference\n\n## Send Message\n## Receive Message\n## Edit Message\n## Delete Message\n## Reactions\n## Media"
-  },
-  {
-    "title": "Line Setup Guide",
-    "route": "/channels/line-setup",
-    "path": "docs/channels/line-setup.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Line Setup Guide\n\n## Prerequisites\n\n## Step 1: Create Account\n\n## Step 2: Generate Token\n\n## Step 3: Configure CoreBlow\n```env\nLINE_TOKEN=your-token\n```\n\n## Step 4: Test\n```bash\ncoreblow test-channel line\n```"
-  },
-  {
-    "title": "Line Channel",
+    "title": "LINE",
     "route": "/channels/line",
     "path": "docs/channels/line.md",
     "section": "channels",
-    "summary": "Deploy CoreBlow to line.",
-    "content": "# Line Channel\n\nDeploy CoreBlow to line.\n\n## Setup\n1. Create a line bot/account\n2. Get API tokens\n3. Configure in `.env`\n\n## Features\n- Send/receive messages\n- Rich formatting\n- Media attachments\n- Reactions"
+    "summary": "The `line` channel plugin connects CoreBlow to **LINE Official Accounts** through the LINE Messaging API (`LINE_CHANNEL_ACCESS_TOKEN` and `LINE_CHANNEL_SECRET`), verifying `x-line-signature` headers on inbound webhook ev",
+    "content": "# LINE\n\nThe `line` channel plugin connects CoreBlow to **LINE Official Accounts** through the LINE Messaging API (`LINE_CHANNEL_ACCESS_TOKEN` and `LINE_CHANNEL_SECRET`), verifying `x-line-signature` headers on inbound webhook events and dispatching rich text/flex replies.\n\n## Prerequisites\n\n1. Create a **Messaging API** channel in the LINE Developers Console.\n2. Issue a long-lived **Channel access token** (`LINE_CHANNEL_ACCESS_TOKEN`) and copy the **Channel secret** (`LINE_CHANNEL_SECRET`).\n3. Set the LINE Webhook URL to your Gateway HTTPS endpoint (for example `https://gateway.example.com/line/webhook`) and enable **Use webhook**.\n\n## Quick Setup\n\n### Environment Variables & Configuration (`coreblow.json`)\n\n```bash\nexport LINE_CHANNEL_ACCESS_TOKEN=\"<channel-access-token>\"\nexport LINE_CHANNEL_SECRET=\"<channel-secret>\"\n```\n\n```json5\n{\n  channels: {\n    line: {\n      enabled: true,\n      channelAccessToken: { source: \"env\", provider: \"default\", id: \"LINE_CHANNEL_ACCESS_TOKEN\" },\n      channelSecret: { source: \"env\", provider: \"default\", id: \"LINE_CHANNEL_SECRET\" },\n      dmPolicy: \"pairing\",\n    },\n  },\n}\n```\n\n## Pairing & Security\n\n- Inbound LINE events are cryptographically checked against `LINE_CHANNEL_SECRET` before entering the agent loop.\n- First-time 1:1 senders are gated by `dmPolicy: \"pairing\"` (`coreblow pairing approve line <CODE>`).\n\n## Related Pages\n\n- [Webhook Patterns](/channels/webhook-patterns) — Signed HTTPS webhook routing\n- [Channel Security](/channels/channel-security) — DM pairing & allowlist management"
   },
   {
-    "title": "Matrix Advanced",
-    "route": "/channels/matrix-advanced",
-    "path": "docs/channels/matrix-advanced.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Matrix Advanced\n\n## Advanced Configuration\n\n## Webhooks\n\n## Media Handling\n\n## Rate Limiting\n\n## Error Handling"
-  },
-  {
-    "title": "Matrix API Reference",
-    "route": "/channels/matrix-api",
-    "path": "docs/channels/matrix-api.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Matrix API Reference\n\n## Send Message\n## Receive Message\n## Edit Message\n## Delete Message\n## Reactions\n## Media"
-  },
-  {
-    "title": "Matrix Setup Guide",
-    "route": "/channels/matrix-setup",
-    "path": "docs/channels/matrix-setup.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Matrix Setup Guide\n\n## Prerequisites\n\n## Step 1: Create Account\n\n## Step 2: Generate Token\n\n## Step 3: Configure CoreBlow\n```env\nMATRIX_TOKEN=your-token\n```\n\n## Step 4: Test\n```bash\ncoreblow test-channel matrix\n```"
-  },
-  {
-    "title": "Matrix Channel",
+    "title": "Matrix",
     "route": "/channels/matrix",
     "path": "docs/channels/matrix.md",
     "section": "channels",
-    "summary": "Deploy CoreBlow to matrix.",
-    "content": "# Matrix Channel\n\nDeploy CoreBlow to matrix.\n\n## Setup\n1. Create a matrix bot/account\n2. Get API tokens\n3. Configure in `.env`\n\n## Features\n- Send/receive messages\n- Rich formatting\n- Media attachments\n- Reactions"
+    "summary": "The `matrix` channel plugin connects CoreBlow to federated Matrix homeservers, supporting access-token or password authentication, device persistence (`MATRIX_DEVICE_ID` / `MATRIX_DEVICE_NAME`), room allowlists, encrypte",
+    "content": "# Matrix\n\nThe `matrix` channel plugin connects CoreBlow to federated Matrix homeservers, supporting access-token or password authentication, device persistence (`MATRIX_DEVICE_ID` / `MATRIX_DEVICE_NAME`), room allowlists, encrypted rooms, and automatic thread bindings.\n\n## Environment Variables (`channelEnvVars`)\n\n`extensions/matrix/coreblow.plugin.json` declares first-class environment variables for default and `ops` accounts:\n\n| Variable | Purpose |\n| --- | --- |\n| `MATRIX_HOMESERVER` | Homeserver base URL (for example `https://matrix.example.org`) |\n| `MATRIX_USER_ID` | Bot Matrix ID (`@coreblow:example.org`) |\n| `MATRIX_ACCESS_TOKEN` | Long-lived Matrix access token (or use `MATRIX_PASSWORD` on initial login) |\n| `MATRIX_DEVICE_ID` / `MATRIX_DEVICE_NAME` | Device identifier and human-readable device label |\n| `MATRIX_OPS_HOMESERVER` / `MATRIX_OPS_ACCESS_TOKEN` | Named `ops` account environment overrides |\n\n## Quick Setup\n\n### CLI Registration\n\n```bash\ncoreblow channels add \\\n  --channel matrix \\\n  --homeserver \"https://matrix.example.org\" \\\n  --user-id \"@coreblow:example.org\" \\\n  --access-token \"$MATRIX_ACCESS_TOKEN\" \\\n  --device-name \"CoreBlow Gateway\"\n```\n\n### Configuration (`coreblow.json`)\n\n```json5\n{\n  channels: {\n    matrix: {\n      enabled: true,\n      homeserver: \"https://matrix.example.org\",\n      userId: \"@coreblow:example.org\",\n      accessToken: { source: \"env\", provider: \"default\", id: \"MATRIX_ACCESS_TOKEN\" },\n      dmPolicy: \"pairing\",\n      threadBindings: {\n        enabled: true,\n        spawnSubagentSessions: true,\n      },\n    },\n  },\n}\n```\n\n## Thread Bindings & Matrix CLI Commands\n\nAlongside Discord, Matrix supports automatic thread creation on subagent/ACP spawn (`supportsAutomaticThreadBindingSpawn(\"matrix\") === true`). The `matrix` plugin also registers command aliases (`onCommands: [\"matrix\"]`) so plugin-specific management subcommands load lazily when invoked.\n\n## Related Pages\n\n- [Channel Threading](/channels/channel-threading) — Thread binding timeouts and spawn policy\n- [Channel Security](/channels/channel-security) — DM pairing and room allowlists\n- [Multi-Channel Routing](/channels/multi-channel-routing) — Binding Matrix rooms (`peer`) and accounts"
   },
   {
-    "title": "Mattermost API Reference",
-    "route": "/channels/mattermost-api",
-    "path": "docs/channels/mattermost-api.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Mattermost API Reference\n\n## Send Message\n## Receive Message\n## Edit Message\n## Delete Message\n## Reactions\n## Media"
-  },
-  {
-    "title": "Mattermost Setup Guide",
-    "route": "/channels/mattermost-setup",
-    "path": "docs/channels/mattermost-setup.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Mattermost Setup Guide\n\n## Prerequisites\n\n## Step 1: Create Account\n\n## Step 2: Generate Token\n\n## Step 3: Configure CoreBlow\n```env\nMATTERMOST_TOKEN=your-token\n```\n\n## Step 4: Test\n```bash\ncoreblow test-channel mattermost\n```"
-  },
-  {
-    "title": "Mattermost Channel",
+    "title": "Mattermost",
     "route": "/channels/mattermost",
     "path": "docs/channels/mattermost.md",
     "section": "channels",
-    "summary": "Deploy CoreBlow to mattermost.",
-    "content": "# Mattermost Channel\n\nDeploy CoreBlow to mattermost.\n\n## Setup\n1. Create a mattermost bot/account\n2. Get API tokens\n3. Configure in `.env`\n\n## Features\n- Send/receive messages\n- Rich formatting\n- Media attachments\n- Reactions"
+    "summary": "The `mattermost` channel plugin connects CoreBlow to self-hosted or cloud **Mattermost** servers using a Bot Account access token and WebSocket event stream.",
+    "content": "# Mattermost\n\nThe `mattermost` channel plugin connects CoreBlow to self-hosted or cloud **Mattermost** servers using a Bot Account access token and WebSocket event stream.\n\n## Prerequisites\n\n1. Enable **Bot Account Creation** in Mattermost System Console (**Integrations → Bot Accounts**).\n2. Create a bot account, assign **post:all** / channel permissions as needed, and copy the Bot Access Token (`MATTERMOST_BOT_TOKEN`).\n3. Note your server base URL (`MATTERMOST_URL`, for example `https://chat.example.org`).\n\n## Quick Setup\n\n### Environment Variables & CLI\n\n```bash\nexport MATTERMOST_URL=\"https://chat.example.org\"\nexport MATTERMOST_BOT_TOKEN=\"<bot-token>\"\n\ncoreblow channels add \\\n  --channel mattermost \\\n  --url \"$MATTERMOST_URL\" \\\n  --token \"$MATTERMOST_BOT_TOKEN\"\ncoreblow channels status --probe\n```\n\n### Configuration (`coreblow.json`)\n\n```json5\n{\n  channels: {\n    mattermost: {\n      enabled: true,\n      baseUrl: \"https://chat.example.org\",\n      botToken: { source: \"env\", provider: \"default\", id: \"MATTERMOST_BOT_TOKEN\" },\n      dmPolicy: \"pairing\",\n    },\n  },\n}\n```\n\n## Pairing & Thread Behavior\n\n- Direct messages from unapproved Mattermost users trigger `dmPolicy: \"pairing\"` (`coreblow pairing approve mattermost <CODE>`).\n- Replies in Mattermost channel threads preserve `root_id` via `MessageThreadId` so discussions remain threaded.\n\n## Related Pages\n\n- [Multi-Channel Routing](/channels/multi-channel-routing) — Route specific Mattermost channels or accounts to specialized agents\n- [Channel Threading](/channels/channel-threading) — Threaded conversation handling"
   },
   {
-    "title": "Mqtt API Reference",
-    "route": "/channels/mqtt-api",
-    "path": "docs/channels/mqtt-api.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Mqtt API Reference\n\n## Send Message\n## Receive Message\n## Edit Message\n## Delete Message\n## Reactions\n## Media"
-  },
-  {
-    "title": "Mqtt Setup Guide",
-    "route": "/channels/mqtt-setup",
-    "path": "docs/channels/mqtt-setup.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Mqtt Setup Guide\n\n## Prerequisites\n\n## Step 1: Create Account\n\n## Step 2: Generate Token\n\n## Step 3: Configure CoreBlow\n```env\nMQTT_TOKEN=your-token\n```\n\n## Step 4: Test\n```bash\ncoreblow test-channel mqtt\n```"
-  },
-  {
-    "title": "Mqtt Channel",
+    "title": "MQTT (IoT Messaging Extension)",
     "route": "/channels/mqtt",
     "path": "docs/channels/mqtt.md",
     "section": "channels",
-    "summary": "Deploy CoreBlow to mqtt.",
-    "content": "# Mqtt Channel\n\nDeploy CoreBlow to mqtt.\n\n## Setup\n1. Create a mqtt bot/account\n2. Get API tokens\n3. Configure in `.env`\n\n## Features\n- Send/receive messages\n- Rich formatting\n- Media attachments\n- Reactions"
+    "summary": "The `mqtt` extension (`extensions/mqtt/coreblow.plugin.json`, `extensions/mqtt/src/`) provides a workspace plugin scaffold (`id: \"mqtt\"`) for bridging MQTT pub/sub IoT broker topics into CoreBlow workflows.",
+    "content": "# MQTT (IoT Messaging Extension)\n\nThe `mqtt` extension (`extensions/mqtt/coreblow.plugin.json`, `extensions/mqtt/src/`) provides a workspace plugin scaffold (`id: \"mqtt\"`) for bridging MQTT pub/sub IoT broker topics into CoreBlow workflows.\n\n## Architecture Overview (`extensions/mqtt/src/`)\n\n| Component | Source File | Role |\n| --- | --- | --- |\n| **Extension Entry** | `extensions/mqtt/src/index.ts` | Registers the MQTT extension entry point (`MqttIndex`) |\n| **Channel Adapter** | `extensions/mqtt/src/channel.ts` | Lightweight IoT payload handler (`MqttChannel.handle`) |\n| **Media Helper** | `extensions/mqtt/src/media.ts` | Handles binary/telemetry attachments on IoT payloads |\n| **Webhook Bridge** | `extensions/mqtt/src/webhook.ts` | Forwards broker webhook relays into the Gateway |\n\n## Recommended IoT Automation Pattern\n\nWhen connecting sensors, Home Assistant, or external MQTT brokers to CoreBlow today:\n\n1. Terminate MQTT broker credentials on a dedicated local bridge (such as Mosquitto or Home Assistant automation).\n2. Forward validated JSON events to a signed [TaskFlow Webhook route](/channels/webhook-patterns) (`extensions/webhooks`) targeting a dedicated `sessionKey` or `agentId`.\n3. Deliver operator alerts back out via [Telegram](/channels/telegram), [Signal](/channels/signal), or [Discord](/channels/discord).\n\n## Related Pages\n\n- [Webhook Patterns](/channels/webhook-patterns) — Event ingress via authenticated TaskFlow webhooks\n- [Event-Driven Automation](/automation/event-driven) — Heartbeat and autonomous monitoring hooks"
   },
   {
-    "title": "Msteams API Reference",
-    "route": "/channels/msteams-api",
-    "path": "docs/channels/msteams-api.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Msteams API Reference\n\n## Send Message\n## Receive Message\n## Edit Message\n## Delete Message\n## Reactions\n## Media"
-  },
-  {
-    "title": "Msteams Setup Guide",
-    "route": "/channels/msteams-setup",
-    "path": "docs/channels/msteams-setup.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Msteams Setup Guide\n\n## Prerequisites\n\n## Step 1: Create Account\n\n## Step 2: Generate Token\n\n## Step 3: Configure CoreBlow\n```env\nMSTEAMS_TOKEN=your-token\n```\n\n## Step 4: Test\n```bash\ncoreblow test-channel msteams\n```"
-  },
-  {
-    "title": "Msteams Channel",
+    "title": "Microsoft Teams",
     "route": "/channels/msteams",
     "path": "docs/channels/msteams.md",
     "section": "channels",
-    "summary": "Deploy CoreBlow to msteams.",
-    "content": "# Msteams Channel\n\nDeploy CoreBlow to msteams.\n\n## Setup\n1. Create a msteams bot/account\n2. Get API tokens\n3. Configure in `.env`\n\n## Features\n- Send/receive messages\n- Rich formatting\n- Media attachments\n- Reactions"
+    "summary": "The `msteams` channel plugin integrates CoreBlow into Microsoft Teams chats and channels using Azure Bot credentials (`MSTEAMS_APP_ID`, `MSTEAMS_APP_PASSWORD`, `MSTEAMS_TENANT_ID`) and an authenticated HTTP Bot Framework",
+    "content": "# Microsoft Teams\n\nThe `msteams` channel plugin integrates CoreBlow into Microsoft Teams chats and channels using Azure Bot credentials (`MSTEAMS_APP_ID`, `MSTEAMS_APP_PASSWORD`, `MSTEAMS_TENANT_ID`) and an authenticated HTTP Bot Framework webhook endpoint.\n\n## Prerequisites\n\n1. Register an **Azure Bot** resource in Azure Portal (Single Tenant or Multi-Tenant as required by your organization).\n2. Copy the **Microsoft App ID** (`MSTEAMS_APP_ID`), **Directory (Tenant) ID** (`MSTEAMS_TENANT_ID`), and create a client secret (`MSTEAMS_APP_PASSWORD`).\n3. Set the bot's **Messaging endpoint** to your Gateway's public HTTPS URL (for example `https://gateway.example.com/api/messages` or configured `--webhook-path`).\n\n## Quick Setup\n\n### Environment Variables\n\n```bash\nexport MSTEAMS_APP_ID=\"<azure-app-id>\"\nexport MSTEAMS_APP_PASSWORD=\"<azure-client-secret>\"\nexport MSTEAMS_TENANT_ID=\"<azure-tenant-id>\"\n```\n\n### Configuration (`coreblow.json`)\n\n```json5\n{\n  channels: {\n    msteams: {\n      enabled: true,\n      appId: { source: \"env\", provider: \"default\", id: \"MSTEAMS_APP_ID\" },\n      appPassword: { source: \"env\", provider: \"default\", id: \"MSTEAMS_APP_PASSWORD\" },\n      tenantId: { source: \"env\", provider: \"default\", id: \"MSTEAMS_TENANT_ID\" },\n      dmPolicy: \"pairing\",\n    },\n  },\n}\n```\n\n## Capabilities & Limits\n\n- **Media upload limit**: `MSTEAMS_MAX_MEDIA_BYTES = 100 MiB` (`100 * 1024 * 1024`) enforced in `extensions/msteams/src/send.ts` unless overridden by `mediaMaxBytes`.\n- **Supported message reactions**: Teams restricts bot reactions (`MSTEAMS_REACTION_TYPES` in `extensions/msteams/src/channel.ts`) to `\"like\"`, `\"heart\"`, `\"laugh\"`, `\"surprised\"`, `\"sad\"`, and `\"angry\"`.\n- **Webhook timeouts**: `30s` request/inactivity timeout and `15s` header timeout (`extensions/msteams/src/webhook-timeouts.ts`).\n\n## Related Pages\n\n- [Webhook Patterns](/channels/webhook-patterns) — Webhook routing and reverse proxy TLS termination\n- [Channel Security](/channels/channel-security) — Tenant isolation and pairing rules\n- [Channel Media Handling](/channels/channel-media-handling) — Attachment validation and limits"
   },
   {
-    "title": "Multi Channel Routing",
+    "title": "Multi-Channel Routing (`resolve-route.ts`)",
     "route": "/channels/multi-channel-routing",
     "path": "docs/channels/multi-channel-routing.md",
     "section": "channels",
-    "summary": "",
-    "content": "# Multi Channel Routing\n\n## Advanced Configuration\n\n## Webhooks\n\n## Media Handling\n\n## Rate Limiting\n\n## Error Handling"
+    "summary": "CoreBlow routes every inbound channel message deterministically to an agent ID and isolated `sessionKey` via `resolveAgentRoute` (`src/routing/resolve-route.ts`), evaluating bindings from highest specificity down to defa",
+    "content": "# Multi-Channel Routing (`resolve-route.ts`)\n\nCoreBlow routes every inbound channel message deterministically to an agent ID and isolated `sessionKey` via `resolveAgentRoute` (`src/routing/resolve-route.ts`), evaluating bindings from highest specificity down to default fallback.\n\n## Deterministic Binding Precedence (`matchedBy`)\n\n`resolveAgentRoute` evaluates configured `bindings[]` in strict top-down priority:\n\n1. `binding.peer`: Exact match on `{ channel, peer: { kind, id } }` (specific DM user, group chat, or channel ID).\n2. `binding.peer.parent`: Matches parent channel binding when resolving forked threads cleanly (`parentPeer`).\n3. `binding.guild+roles`: Discord `guildId` paired with matching `memberRoleIds`.\n4. `binding.guild`: Channel `guildId` match cleanly scoped across a server.\n5. `binding.team`: Slack / Microsoft Teams `teamId` match.\n6. `binding.account`: Account-scoped binding (`accountId`) for multi-bot channels.\n7. `binding.channel`: Platform-wide channel fallback (`channel`).\n8. `default`: Routes to `resolveDefaultAgentId(cfg)` when no explicit binding matches.\n\n## Conversation Bindings & Thread Persistence\n\nDynamic runtime bindings created by plugins or interactive sessions (`src/bindings/records.ts`) bind specific threads (`SessionBindingRecord`) to dedicated session keys cleanly via `createConversationBindingRecord` and `resolveConversationBindingRecord`.\n\n## Related Documentation\n\n- [Session Management](/concepts/sessions)\n- [Tutorial: Multi-Channel Agents](/start/multi-channel)\n- [Channel Abstraction Design](/design/channel-abstraction)"
   },
   {
-    "title": "Nextcloud-Talk API Reference",
-    "route": "/channels/nextcloud-talk-api",
-    "path": "docs/channels/nextcloud-talk-api.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Nextcloud-Talk API Reference\n\n## Send Message\n## Receive Message\n## Edit Message\n## Delete Message\n## Reactions\n## Media"
-  },
-  {
-    "title": "Nextcloud-Talk Setup Guide",
-    "route": "/channels/nextcloud-talk-setup",
-    "path": "docs/channels/nextcloud-talk-setup.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Nextcloud-Talk Setup Guide\n\n## Prerequisites\n\n## Step 1: Create Account\n\n## Step 2: Generate Token\n\n## Step 3: Configure CoreBlow\n```env\nNEXTCLOUD_TALK_TOKEN=your-token\n```\n\n## Step 4: Test\n```bash\ncoreblow test-channel nextcloud-talk\n```"
-  },
-  {
-    "title": "Nextcloud Talk Channel",
+    "title": "Nextcloud Talk",
     "route": "/channels/nextcloud-talk",
     "path": "docs/channels/nextcloud-talk.md",
     "section": "channels",
-    "summary": "Deploy CoreBlow to nextcloud-talk.",
-    "content": "# Nextcloud Talk Channel\n\nDeploy CoreBlow to nextcloud-talk.\n\n## Setup\n1. Create a nextcloud-talk bot/account\n2. Get API tokens\n3. Configure in `.env`\n\n## Features\n- Send/receive messages\n- Rich formatting\n- Media attachments\n- Reactions"
+    "summary": "The `nextcloud-talk` channel plugin bridges CoreBlow to **Nextcloud Talk** (`spreed`) bot webhooks, enabling private self-hosted team rooms and direct conversations authenticated via HMAC shared secret.",
+    "content": "# Nextcloud Talk\n\nThe `nextcloud-talk` channel plugin bridges CoreBlow to **Nextcloud Talk** (`spreed`) bot webhooks, enabling private self-hosted team rooms and direct conversations authenticated via HMAC shared secret.\n\n## Prerequisites\n\n1. On your Nextcloud instance, register a Nextcloud Talk bot with `occ talk:bot:install` pointing at your Gateway webhook URL and sharing a high-entropy bot secret (`NEXTCLOUD_TALK_BOT_SECRET`).\n2. Add the registered bot to one or more Nextcloud Talk conversations (`occ talk:bot:setup`).\n\n## Quick Setup\n\n### Environment Variable & Configuration (`coreblow.json`)\n\n```bash\nexport NEXTCLOUD_TALK_BOT_SECRET=\"<shared-bot-secret>\"\n```\n\n```json5\n{\n  channels: {\n    \"nextcloud-talk\": {\n      enabled: true,\n      baseUrl: \"https://cloud.example.org\",\n      botSecret: { source: \"env\", provider: \"default\", id: \"NEXTCLOUD_TALK_BOT_SECRET\" },\n      dmPolicy: \"pairing\",\n    },\n  },\n}\n```\n\n> **Note:** Setting `COREBLOW_DEBUG_NEXTCLOUD_TALK_ACCOUNTS=1` enables verbose account resolution logging when troubleshooting multi-instance setups.\n\n## Related Pages\n\n- [Webhook Patterns](/channels/webhook-patterns) — Signed webhook routing and reverse proxies\n- [Channel Security](/channels/channel-security) — DM pairing & room access control"
   },
   {
-    "title": "Nostr API Reference",
-    "route": "/channels/nostr-api",
-    "path": "docs/channels/nostr-api.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Nostr API Reference\n\n## Send Message\n## Receive Message\n## Edit Message\n## Delete Message\n## Reactions\n## Media"
-  },
-  {
-    "title": "Nostr Setup Guide",
-    "route": "/channels/nostr-setup",
-    "path": "docs/channels/nostr-setup.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Nostr Setup Guide\n\n## Prerequisites\n\n## Step 1: Create Account\n\n## Step 2: Generate Token\n\n## Step 3: Configure CoreBlow\n```env\nNOSTR_TOKEN=your-token\n```\n\n## Step 4: Test\n```bash\ncoreblow test-channel nostr\n```"
-  },
-  {
-    "title": "Nostr Channel",
+    "title": "Nostr",
     "route": "/channels/nostr",
     "path": "docs/channels/nostr.md",
     "section": "channels",
-    "summary": "Deploy CoreBlow to nostr.",
-    "content": "# Nostr Channel\n\nDeploy CoreBlow to nostr.\n\n## Setup\n1. Create a nostr bot/account\n2. Get API tokens\n3. Configure in `.env`\n\n## Features\n- Send/receive messages\n- Rich formatting\n- Media attachments\n- Reactions"
+    "summary": "The `nostr` channel plugin connects CoreBlow directly to decentralized **Nostr** relays (`relayUrls`) with an identity private key (`NOSTR_PRIVATE_KEY` or `privateKey` SecretRef), enabling sovereign encrypted direct mess",
+    "content": "# Nostr\n\nThe `nostr` channel plugin connects CoreBlow directly to decentralized **Nostr** relays (`relayUrls`) with an identity private key (`NOSTR_PRIVATE_KEY` or `privateKey` SecretRef), enabling sovereign encrypted direct messages with [DM Pairing Guard](/channels/channel-security).\n\n## Quick Setup\n\n### CLI Registration\n\n```bash\ncoreblow channels add \\\n  --channel nostr \\\n  --private-key \"$NOSTR_PRIVATE_KEY\" \\\n  --relay-urls \"wss://relay.damus.io,wss://nos.lol\"\ncoreblow channels status --probe\n```\n\n### Configuration (`coreblow.json`)\n\n```json5\n{\n  channels: {\n    nostr: {\n      enabled: true,\n      privateKey: { source: \"env\", provider: \"default\", id: \"NOSTR_PRIVATE_KEY\" },\n      relayUrls: [\"wss://relay.damus.io\", \"wss://nos.lol\"],\n      dmPolicy: \"pairing\",\n    },\n  },\n}\n```\n\n## Access Control\n\n- Never expose agent tools on public relays without authentication: keep `dmPolicy: \"pairing\"` or `\"allowlist\"` (keyed by sender `npub` / hex pubkey).\n- Approve pending DM requests from the CLI:\n\n```bash\ncoreblow pairing list --channel nostr\ncoreblow pairing approve nostr ABCD2345\n```\n\n## Related Pages\n\n- [Channel Security](/channels/channel-security) — Pairing Store & sender allowlists\n- [Multi-Channel Routing](/channels/multi-channel-routing) — Binding specific pubkeys or Nostr accounts"
   },
   {
-    "title": "Signal API Reference",
-    "route": "/channels/signal-api",
-    "path": "docs/channels/signal-api.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Signal API Reference\n\n## Send Message\n## Receive Message\n## Edit Message\n## Delete Message\n## Reactions\n## Media"
-  },
-  {
-    "title": "Signal Setup Guide",
-    "route": "/channels/signal-setup",
-    "path": "docs/channels/signal-setup.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Signal Setup Guide\n\n## Prerequisites\n\n## Step 1: Create Account\n\n## Step 2: Generate Token\n\n## Step 3: Configure CoreBlow\n```env\nSIGNAL_TOKEN=your-token\n```\n\n## Step 4: Test\n```bash\ncoreblow test-channel signal\n```"
-  },
-  {
-    "title": "Signal Channel",
+    "title": "Signal",
     "route": "/channels/signal",
     "path": "docs/channels/signal.md",
     "section": "channels",
-    "summary": "Deploy CoreBlow to signal.",
-    "content": "# Signal Channel\n\nDeploy CoreBlow to signal.\n\n## Setup\n1. Create a signal bot/account\n2. Get API tokens\n3. Configure in `.env`\n\n## Features\n- Send/receive messages\n- Rich formatting\n- Media attachments\n- Reactions"
+    "summary": "The `signal` channel plugin connects CoreBlow to Signal Messenger through `signal-cli`, supporting both **auto-started local daemon mode** (`cliPath`) and **external HTTP JSON-RPC container mode** (`httpUrl` / `httpHost`",
+    "content": "# Signal\n\nThe `signal` channel plugin connects CoreBlow to Signal Messenger through `signal-cli`, supporting both **auto-started local daemon mode** (`cliPath`) and **external HTTP JSON-RPC container mode** (`httpUrl` / `httpHost` / `httpPort`).\n\n## Prerequisites\n\n1. Register or link a dedicated Signal phone number (recommended rather than reusing your personal primary device) via `signal-cli`.\n2. Ensure `signal-cli` is installed locally (default binary name `\"signal-cli\"` or explicit `cliPath`), or run a `signal-cli` HTTP daemon container reachable at `httpUrl`.\n\n## Quick Setup\n\n### CLI Registration\n\n```bash\ncoreblow channels add \\\n  --channel signal \\\n  --signal-number \"+15550199\" \\\n  --cli-path \"/usr/local/bin/signal-cli\"\n```\n\nOr point to a running `signal-cli` REST/JSON-RPC server:\n\n```bash\ncoreblow channels add \\\n  --channel signal \\\n  --signal-number \"+15550199\" \\\n  --http-url \"http://127.0.0.1:8080\"\n```\n\n### Configuration (`coreblow.json`)\n\n```json5\n{\n  channels: {\n    signal: {\n      enabled: true,\n      signalNumber: \"+15550199\",\n      cliPath: \"signal-cli\",\n      dmPolicy: \"pairing\",\n      groupPolicy: \"allowlist\",\n    },\n  },\n}\n```\n\nWhen `httpUrl` is configured or running in container API mode, `autoStart` defaults to `false`; otherwise the channel monitor spawns and manages `signal-cli` automatically (`extensions/signal/src/monitor.ts`).\n\n## Pairing & Security\n\nUnknown Signal numbers attempting to DM the bot are held under `dmPolicy: \"pairing\"`:\n\n```bash\ncoreblow pairing list --channel signal\ncoreblow pairing approve signal ABCD2345\n```\n\n## Related Pages\n\n- [Channel Security](/channels/channel-security) — Pairing codes & E.164 sender allowlists\n- [Multi-Channel Routing](/channels/multi-channel-routing) — Binding Signal groups and peers to agents"
   },
   {
-    "title": "Slack Advanced",
-    "route": "/channels/slack-advanced",
-    "path": "docs/channels/slack-advanced.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Slack Advanced\n\n## Advanced Configuration\n\n## Webhooks\n\n## Media Handling\n\n## Rate Limiting\n\n## Error Handling"
-  },
-  {
-    "title": "Slack API Reference",
-    "route": "/channels/slack-api",
-    "path": "docs/channels/slack-api.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Slack API Reference\n\n## Send Message\n## Receive Message\n## Edit Message\n## Delete Message\n## Reactions\n## Media"
-  },
-  {
-    "title": "Slack Setup Guide",
-    "route": "/channels/slack-setup",
-    "path": "docs/channels/slack-setup.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Slack Setup Guide\n\n## Prerequisites\n\n## Step 1: Create Account\n\n## Step 2: Generate Token\n\n## Step 3: Configure CoreBlow\n```env\nSLACK_TOKEN=your-token\n```\n\n## Step 4: Test\n```bash\ncoreblow test-channel slack\n```"
-  },
-  {
-    "title": "Slack Channel",
+    "title": "Slack",
     "route": "/channels/slack",
     "path": "docs/channels/slack.md",
     "section": "channels",
-    "summary": "",
-    "content": "# Slack Channel\n\n## Setup\n1. Create a Slack app\n2. Add bot token\n3. Install to workspace"
+    "summary": "The `slack` channel plugin integrates CoreBlow into Slack workspaces using Bot and App tokens (`SLACK_BOT_TOKEN` + `SLACK_APP_TOKEN` for Socket Mode, or HTTP event webhooks), supporting threaded replies, reactions, user/",
+    "content": "# Slack\n\nThe `slack` channel plugin integrates CoreBlow into Slack workspaces using Bot and App tokens (`SLACK_BOT_TOKEN` + `SLACK_APP_TOKEN` for Socket Mode, or HTTP event webhooks), supporting threaded replies, reactions, user/channel resolution, and multi-workspace accounts.\n\n## Prerequisites\n\n1. Create a Slack App and install it to your workspace.\n2. Enable **Socket Mode** (recommended for self-hosted gateways without a public ingress URL) to generate an App-Level Token (`xapp-...`) with `connections:write`.\n3. Add Bot Token Scopes (`app_mentions:read`, `channels:history`, `channels:read`, `chat:write`, `im:history`, `im:read`, `im:write`, `reactions:read`, `reactions:write`, `files:read`, `files:write`) and copy the Bot User OAuth Token (`xoxb-...`).\n4. Subscribe to bot events (`app_mention`, `message.im`, `message.channels`, `message.groups`).\n\n## Quick Setup\n\n### CLI Registration\n\n```bash\ncoreblow channels add \\\n  --channel slack \\\n  --bot-token \"$SLACK_BOT_TOKEN\" \\\n  --app-token \"$SLACK_APP_TOKEN\"\ncoreblow channels status --probe\n```\n\n### Configuration (`coreblow.json`)\n\n```json5\n{\n  channels: {\n    slack: {\n      enabled: true,\n      botToken: { source: \"env\", provider: \"default\", id: \"SLACK_BOT_TOKEN\" },\n      appToken: { source: \"env\", provider: \"default\", id: \"SLACK_APP_TOKEN\" },\n      dmPolicy: \"pairing\",\n    },\n  },\n}\n```\n\nFor webhook-based Slack deployments instead of Socket Mode, configure `--webhook-path` / `webhookPath` behind an HTTPS reverse proxy and route traffic into the Gateway HTTP listener.\n\n## Pairing & Workspace Routing\n\n- Approve unknown DM senders interactively via Pairing Guard:\n\n```bash\ncoreblow pairing list --channel slack\ncoreblow pairing approve slack ABCD2345\n```\n\n- Route specific Slack workspaces (`teamId`), channels (`peer`), or named accounts (`accounts.<id>`) to dedicated agents via [Multi-Channel Routing](/channels/multi-channel-routing).\n- Slack turns automatically preserve thread timestamps (`thread_ts` mapped onto `MessageThreadId`) so responses stay inside the originating thread.\n\n## Related Pages\n\n- [Channels Overview](/channels) — Channel setup and diagnostics\n- [Channel Security](/channels/channel-security) — DM pairing and command gating\n- [Webhook Patterns](/channels/webhook-patterns) — Webhook ingress options"
   },
   {
-    "title": "Sms API Reference",
-    "route": "/channels/sms-api",
-    "path": "docs/channels/sms-api.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Sms API Reference\n\n## Send Message\n## Receive Message\n## Edit Message\n## Delete Message\n## Reactions\n## Media"
-  },
-  {
-    "title": "Sms Setup Guide",
-    "route": "/channels/sms-setup",
-    "path": "docs/channels/sms-setup.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Sms Setup Guide\n\n## Prerequisites\n\n## Step 1: Create Account\n\n## Step 2: Generate Token\n\n## Step 3: Configure CoreBlow\n```env\nSMS_TOKEN=your-token\n```\n\n## Step 4: Test\n```bash\ncoreblow test-channel sms\n```"
-  },
-  {
-    "title": "Sms Channel",
-    "route": "/channels/sms",
-    "path": "docs/channels/sms.md",
-    "section": "channels",
-    "summary": "Deploy CoreBlow to sms.",
-    "content": "# Sms Channel\n\nDeploy CoreBlow to sms.\n\n## Setup\n1. Create a sms bot/account\n2. Get API tokens\n3. Configure in `.env`\n\n## Features\n- Send/receive messages\n- Rich formatting\n- Media attachments\n- Reactions"
-  },
-  {
-    "title": "Synology-Chat API Reference",
-    "route": "/channels/synology-chat-api",
-    "path": "docs/channels/synology-chat-api.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Synology-Chat API Reference\n\n## Send Message\n## Receive Message\n## Edit Message\n## Delete Message\n## Reactions\n## Media"
-  },
-  {
-    "title": "Synology-Chat Setup Guide",
-    "route": "/channels/synology-chat-setup",
-    "path": "docs/channels/synology-chat-setup.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Synology-Chat Setup Guide\n\n## Prerequisites\n\n## Step 1: Create Account\n\n## Step 2: Generate Token\n\n## Step 3: Configure CoreBlow\n```env\nSYNOLOGY_CHAT_TOKEN=your-token\n```\n\n## Step 4: Test\n```bash\ncoreblow test-channel synology-chat\n```"
-  },
-  {
-    "title": "Synology Chat Channel",
+    "title": "Synology Chat",
     "route": "/channels/synology-chat",
     "path": "docs/channels/synology-chat.md",
     "section": "channels",
-    "summary": "Deploy CoreBlow to synology-chat.",
-    "content": "# Synology Chat Channel\n\nDeploy CoreBlow to synology-chat.\n\n## Setup\n1. Create a synology-chat bot/account\n2. Get API tokens\n3. Configure in `.env`\n\n## Features\n- Send/receive messages\n- Rich formatting\n- Media attachments\n- Reactions"
+    "summary": "The `synology-chat` channel plugin integrates CoreBlow with **Synology Chat** on Synology NAS devices using bot webhook tokens, incoming webhook URLs, user allowlists, and configurable rate limits.",
+    "content": "# Synology Chat\n\nThe `synology-chat` channel plugin integrates CoreBlow with **Synology Chat** on Synology NAS devices using bot webhook tokens, incoming webhook URLs, user allowlists, and configurable rate limits.\n\n## Environment Variables (`extensions/synology-chat/src/accounts.ts`)\n\n| Variable | Description |\n| --- | --- |\n| `SYNOLOGY_CHAT_TOKEN` | Outgoing webhook verification token from Synology Chat |\n| `SYNOLOGY_CHAT_INCOMING_URL` | Incoming webhook URL generated by Synology Chat for posting replies |\n| `SYNOLOGY_NAS_HOST` | NAS hostname or IP (defaults to `\"localhost\"`) |\n| `SYNOLOGY_ALLOWED_USER_IDS` | Comma-separated list of authorized Synology user IDs |\n| `SYNOLOGY_RATE_LIMIT` | Per-minute rate limit override (`parseRateLimitPerMinute`) |\n| `COREBLOW_BOT_NAME` | Display name override (defaults to `\"CoreBlow\"`) |\n\n## Configuration (`coreblow.json`)\n\n```json5\n{\n  channels: {\n    \"synology-chat\": {\n      enabled: true,\n      token: { source: \"env\", provider: \"default\", id: \"SYNOLOGY_CHAT_TOKEN\" },\n      incomingUrl: { source: \"env\", provider: \"default\", id: \"SYNOLOGY_CHAT_INCOMING_URL\" },\n      dmPolicy: \"pairing\",\n    },\n  },\n}\n```\n\nPoint your Synology Chat **Bot** or **Outgoing Webhook** integration at your Gateway's `/synology-chat` webhook listener over HTTPS or tailnet.\n\n## Related Pages\n\n- [Webhook Patterns](/channels/webhook-patterns) — Securing inbound webhook endpoints\n- [Channel Security](/channels/channel-security) — Allowlists and DM pairing"
   },
   {
-    "title": "Telegram Advanced",
-    "route": "/channels/telegram-advanced",
-    "path": "docs/channels/telegram-advanced.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Telegram Advanced\n\n## Advanced Configuration\n\n## Webhooks\n\n## Media Handling\n\n## Rate Limiting\n\n## Error Handling"
-  },
-  {
-    "title": "Telegram API Reference",
-    "route": "/channels/telegram-api",
-    "path": "docs/channels/telegram-api.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Telegram API Reference\n\n## Send Message\n## Receive Message\n## Edit Message\n## Delete Message\n## Reactions\n## Media"
-  },
-  {
-    "title": "Telegram Setup Guide",
-    "route": "/channels/telegram-setup",
-    "path": "docs/channels/telegram-setup.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Telegram Setup Guide\n\n## Prerequisites\n\n## Step 1: Create Account\n\n## Step 2: Generate Token\n\n## Step 3: Configure CoreBlow\n```env\nTELEGRAM_TOKEN=your-token\n```\n\n## Step 4: Test\n```bash\ncoreblow test-channel telegram\n```"
-  },
-  {
-    "title": "Telegram Channel",
+    "title": "Telegram",
     "route": "/channels/telegram",
     "path": "docs/channels/telegram.md",
     "section": "channels",
-    "summary": "",
-    "content": "# Telegram Channel\n\n## Setup\n1. Create bot via @BotFather\n2. Add token to config"
+    "summary": "The `telegram` channel plugin connects CoreBlow to Telegram bots using `@BotFather` credentials (`TELEGRAM_BOT_TOKEN`, `botToken`, or `tokenFile`), supporting 1:1 DMs, supergroup forum topics, inline replies, progressive",
+    "content": "# Telegram\n\nThe `telegram` channel plugin connects CoreBlow to Telegram bots using `@BotFather` credentials (`TELEGRAM_BOT_TOKEN`, `botToken`, or `tokenFile`), supporting 1:1 DMs, supergroup forum topics, inline replies, progressive draft streaming, media attachments, and custom webhooks.\n\n## Prerequisites\n\n1. Message `@BotFather` on Telegram and run `/newbot` to obtain your bot token.\n2. Optionally adjust `/setprivacy` if the bot needs visibility into non-command messages inside group chats.\n\n## Quick Setup\n\n### CLI Registration\n\n```bash\ncoreblow channels add --channel telegram --token \"$TELEGRAM_BOT_TOKEN\"\ncoreblow channels status --probe\n```\n\n### Configuration (`coreblow.json`)\n\n```json5\n{\n  channels: {\n    telegram: {\n      enabled: true,\n      botToken: { source: \"env\", provider: \"default\", id: \"TELEGRAM_BOT_TOKEN\" },\n      dmPolicy: \"pairing\",\n      groupPolicy: \"allowlist\",\n    },\n  },\n}\n```\n\nYou can also store the token in a dedicated file (`tokenFile`) or define multiple bot identities under `channels.telegram.accounts.<accountId>`.\n\n## DM Pairing & Forum Topics\n\n- By default (`dmPolicy: \"pairing\"`), first-time DM users receive an 8-character code before the agent executes any turn:\n\n```bash\ncoreblow pairing list --channel telegram\ncoreblow pairing approve telegram ABCD2345\n```\n\n- In Telegram supergroups with **Topics** enabled, CoreBlow preserves the forum topic ID on `MessageThreadId` and permits `/thread here` in-place (`requiresNativeThreadContextForThreadHere(\"telegram\") === false`).\n\n## Long Polling vs. Webhooks\n\n- **Long polling** (default): requires no inbound firewall ports and starts automatically with the Gateway.\n- **Webhooks**: supply `--webhook-url` and `--webhook-path` (with `webhookSecret` recommended) when running behind an HTTPS domain.\n\n## Related Pages\n\n- [Channel Security](/channels/channel-security) — Pairing store & allowlists\n- [Channel Media Handling](/channels/channel-media-handling) — Image, voice, video, and PDF bounds\n- [Channel Threading](/channels/channel-threading) — Topic and thread binding semantics"
   },
   {
-    "title": "Tlon API Reference",
-    "route": "/channels/tlon-api",
-    "path": "docs/channels/tlon-api.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Tlon API Reference\n\n## Send Message\n## Receive Message\n## Edit Message\n## Delete Message\n## Reactions\n## Media"
-  },
-  {
-    "title": "Tlon Setup Guide",
-    "route": "/channels/tlon-setup",
-    "path": "docs/channels/tlon-setup.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Tlon Setup Guide\n\n## Prerequisites\n\n## Step 1: Create Account\n\n## Step 2: Generate Token\n\n## Step 3: Configure CoreBlow\n```env\nTLON_TOKEN=your-token\n```\n\n## Step 4: Test\n```bash\ncoreblow test-channel tlon\n```"
-  },
-  {
-    "title": "Tlon Channel",
+    "title": "Tlon (Urbit)",
     "route": "/channels/tlon",
     "path": "docs/channels/tlon.md",
     "section": "channels",
-    "summary": "Deploy CoreBlow to tlon.",
-    "content": "# Tlon Channel\n\nDeploy CoreBlow to tlon.\n\n## Setup\n1. Create a tlon bot/account\n2. Get API tokens\n3. Configure in `.env`\n\n## Features\n- Send/receive messages\n- Rich formatting\n- Media attachments\n- Reactions"
+    "summary": "The `tlon` channel plugin connects CoreBlow to **Urbit / Tlon** ships, DMs, and group channels (`extensions/tlon/src/setup-surface.ts`), including URL validation (`validateUrbitBaseUrl`), optional private-network opt-in,",
+    "content": "# Tlon (Urbit)\n\nThe `tlon` channel plugin connects CoreBlow to **Urbit / Tlon** ships, DMs, and group channels (`extensions/tlon/src/setup-surface.ts`), including URL validation (`validateUrbitBaseUrl`), optional private-network opt-in, manual or auto-discovered group channels, and DM ship allowlists.\n\n## Quick Setup\n\n### CLI Registration\n\n```bash\ncoreblow channels add \\\n  --channel tlon \\\n  --ship \"~sampel-palnet\" \\\n  --url \"https://sampel-palnet.example.com\" \\\n  --code \"$TLON_SHIP_CODE\" \\\n  --group-channels \"chat/~host-ship/general\" \\\n  --dm-allowlist \"~zod,~nec\" \\\n  --auto-discover-channels\n```\n\n### Configuration (`coreblow.json`)\n\n```json5\n{\n  channels: {\n    tlon: {\n      enabled: true,\n      ship: \"~sampel-palnet\",\n      url: \"https://sampel-palnet.example.com\",\n      code: { source: \"env\", provider: \"default\", id: \"TLON_SHIP_CODE\" },\n      allowPrivateNetwork: false,\n      groupChannels: [\"chat/~host-ship/general\"],\n      dmAllowlist: [\"~zod\", \"~nec\"],\n    },\n  },\n}\n```\n\n## Security Notes (`extensions/tlon/src/setup-surface.ts`)\n\n- If your ship `url` resolves to a private or internal hostname (`isBlockedUrbitHostname`), Tlon blocks access by default unless `allowPrivateNetwork: true` is explicitly approved.\n- Restrict DMs using `dmAllowlist` with Urbit `@p` ship names (`normalizeShip`).\n\n## Related Pages\n\n- [Channel Security](/channels/channel-security) — Allowlists and SSRF protections\n- [Channels Overview](/channels) — Bundled channel plugins"
   },
   {
-    "title": "Twitch API Reference",
-    "route": "/channels/twitch-api",
-    "path": "docs/channels/twitch-api.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Twitch API Reference\n\n## Send Message\n## Receive Message\n## Edit Message\n## Delete Message\n## Reactions\n## Media"
-  },
-  {
-    "title": "Twitch Setup Guide",
-    "route": "/channels/twitch-setup",
-    "path": "docs/channels/twitch-setup.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Twitch Setup Guide\n\n## Prerequisites\n\n## Step 1: Create Account\n\n## Step 2: Generate Token\n\n## Step 3: Configure CoreBlow\n```env\nTWITCH_TOKEN=your-token\n```\n\n## Step 4: Test\n```bash\ncoreblow test-channel twitch\n```"
-  },
-  {
-    "title": "Twitch Channel",
+    "title": "Twitch",
     "route": "/channels/twitch",
     "path": "docs/channels/twitch.md",
     "section": "channels",
-    "summary": "Deploy CoreBlow to twitch.",
-    "content": "# Twitch Channel\n\nDeploy CoreBlow to twitch.\n\n## Setup\n1. Create a twitch bot/account\n2. Get API tokens\n3. Configure in `.env`\n\n## Features\n- Send/receive messages\n- Rich formatting\n- Media attachments\n- Reactions"
+    "summary": "The `twitch` channel plugin connects CoreBlow to **Twitch** channel chat using OAuth credentials (`COREBLOW_TWITCH_ACCESS_TOKEN` or per-account SecretRefs) with configurable sender allowlists and mention/command gating f",
+    "content": "# Twitch\n\nThe `twitch` channel plugin connects CoreBlow to **Twitch** channel chat using OAuth credentials (`COREBLOW_TWITCH_ACCESS_TOKEN` or per-account SecretRefs) with configurable sender allowlists and mention/command gating for high-velocity streams.\n\n## Quick Setup\n\n### Environment Variable & Configuration (`coreblow.json`)\n\n```bash\nexport COREBLOW_TWITCH_ACCESS_TOKEN=\"oauth:xxxxxxxxxxxxxxxxxxxxxxxx\"\n```\n\n```json5\n{\n  channels: {\n    twitch: {\n      enabled: true,\n      accessToken: { source: \"env\", provider: \"default\", id: \"COREBLOW_TWITCH_ACCESS_TOKEN\" },\n      dmPolicy: \"allowlist\",\n    },\n  },\n}\n```\n\n## Stream Chat Safety Recommendations\n\n- Require explicit `@mention` or restricted broadcaster/moderator allowlists so public viewers in busy live streams cannot spam agent turns or invoke control commands.\n- Combine `ChannelSecurityGuard` rate limiting (`rateLimitMax` / `spamWindowMs`) with [Command Gating](/channels/bot-framework#control-command-authorization).\n\n## Related Pages\n\n- [Channel Rate Limiting](/channels/channel-rate-limiting) — Sliding-window limits and duplicate spam suppression\n- [Channel Security](/channels/channel-security) — Allowlists & command authorizers"
   },
   {
-    "title": "Voice API Reference",
-    "route": "/channels/voice-api",
-    "path": "docs/channels/voice-api.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Voice API Reference\n\n## Send Message\n## Receive Message\n## Edit Message\n## Delete Message\n## Reactions\n## Media"
-  },
-  {
-    "title": "Voice Setup Guide",
-    "route": "/channels/voice-setup",
-    "path": "docs/channels/voice-setup.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Voice Setup Guide\n\n## Prerequisites\n\n## Step 1: Create Account\n\n## Step 2: Generate Token\n\n## Step 3: Configure CoreBlow\n```env\nVOICE_TOKEN=your-token\n```\n\n## Step 4: Test\n```bash\ncoreblow test-channel voice\n```"
-  },
-  {
-    "title": "Voice Channel",
+    "title": "Voice Call (Twilio & Telnyx)",
     "route": "/channels/voice",
     "path": "docs/channels/voice.md",
     "section": "channels",
-    "summary": "Deploy CoreBlow to voice.",
-    "content": "# Voice Channel\n\nDeploy CoreBlow to voice.\n\n## Setup\n1. Create a voice bot/account\n2. Get API tokens\n3. Configure in `.env`\n\n## Features\n- Send/receive messages\n- Rich formatting\n- Media attachments\n- Reactions"
+    "summary": "The bundled `voice-call` plugin (`extensions/voice-call`) lets CoreBlow place outbound phone calls and answer inbound calls using **Twilio**, **Telnyx**, or a local **`mock`** provider for offline development (`extension",
+    "content": "# Voice Call (Twilio & Telnyx)\n\nThe bundled `voice-call` plugin (`extensions/voice-call`) lets CoreBlow place outbound phone calls and answer inbound calls using **Twilio**, **Telnyx**, or a local **`mock`** provider for offline development (`extensions/voice-call/coreblow.plugin.json`).\n\n## Supported Providers & Configuration Schema\n\nConfigure `plugins.entries[\"voice-call\"]`:\n\n```json5\n{\n  plugins: {\n    entries: {\n      \"voice-call\": {\n        enabled: true,\n        provider: \"twilio\", // \"twilio\" | \"telnyx\" | \"mock\"\n        fromNumber: \"+15550001234\",\n        toNumber: \"+15550005678\",\n        inboundPolicy: \"allowlist\",\n        allowFrom: [\"+15550005678\"],\n        inboundGreeting: \"Hello, CoreBlow assistant speaking.\",\n        twilio: {\n          accountSid: \"ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\n          authToken: { source: \"env\", provider: \"default\", id: \"TWILIO_AUTH_TOKEN\" },\n        },\n        serve: {\n          bind: \"127.0.0.1\",\n          port: 3334,\n          path: \"/voice/webhook\",\n        },\n      },\n    },\n  },\n}\n```\n\n### Telnyx Provider Settings\n\nWhen `provider: \"telnyx\"`, configure `telnyx.apiKey`, `telnyx.connectionId`, and `telnyx.publicKey`.\n\n## Realtime Streaming, Tunneling & TTS Overrides\n\nFrom `extensions/voice-call/coreblow.plugin.json`:\n\n- **Outbound Call Modes (`outbound`)**: `defaultMode` and `notifyHangupDelaySec`.\n- **Webhooks & Tunnels (`serve`, `tailscale`, `tunnel`)**: bind an internal webhook port and expose it via **Tailscale Funnel/Serve** (`tailscale.mode`, `tailscale.path`) or **ngrok** (`tunnel.provider`, `tunnel.ngrokAuthToken`, `tunnel.ngrokDomain`).\n- **Realtime Audio Streaming (`streaming`)**: `streaming.enabled`, `streaming.openaiApiKey`, `streaming.sttModel`, and `streaming.streamPath`.\n- **Voice Synthesis Overrides (`tts`)**: deep-merges with Gateway TTS settings across `elevenlabs`, `openai`, and `edge` voices (`voiceId`, `modelId`, `speed`, `timeoutMs`).\n- **LLM Response Settings**: `responseModel`, `responseSystemPrompt`, and `responseTimeoutMs`.\n\n## Related Pages\n\n- [Channels Overview](/channels) — Bundled communication extensions\n- [Webhook Patterns](/channels/webhook-patterns) — Tunneling & signed webhook delivery"
   },
   {
-    "title": "Web API Reference",
-    "route": "/channels/web-api",
-    "path": "docs/channels/web-api.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Web API Reference\n\n## Send Message\n## Receive Message\n## Edit Message\n## Delete Message\n## Reactions\n## Media"
-  },
-  {
-    "title": "Web Setup Guide",
-    "route": "/channels/web-setup",
-    "path": "docs/channels/web-setup.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Web Setup Guide\n\n## Prerequisites\n\n## Step 1: Create Account\n\n## Step 2: Generate Token\n\n## Step 3: Configure CoreBlow\n```env\nWEB_TOKEN=your-token\n```\n\n## Step 4: Test\n```bash\ncoreblow test-channel web\n```"
-  },
-  {
-    "title": "Web Channel",
-    "route": "/channels/web",
-    "path": "docs/channels/web.md",
-    "section": "channels",
-    "summary": "Deploy CoreBlow to web.",
-    "content": "# Web Channel\n\nDeploy CoreBlow to web.\n\n## Setup\n1. Create a web bot/account\n2. Get API tokens\n3. Configure in `.env`\n\n## Features\n- Send/receive messages\n- Rich formatting\n- Media attachments\n- Reactions"
-  },
-  {
-    "title": "Webhook Patterns",
+    "title": "Webhook Patterns for Channels & Integrations",
     "route": "/channels/webhook-patterns",
     "path": "docs/channels/webhook-patterns.md",
     "section": "channels",
-    "summary": "",
-    "content": "# Webhook Patterns\n\n## Advanced Configuration\n\n## Webhooks\n\n## Media Handling\n\n## Rate Limiting\n\n## Error Handling"
+    "summary": "CoreBlow supports three complementary webhook integration patterns depending on whether you are connecting a custom messaging bridge, triggering stateful [TaskFlows](/automation/workflows), or streaming Gmail push notifi",
+    "content": "# Webhook Patterns for Channels & Integrations\n\nCoreBlow supports three complementary webhook integration patterns depending on whether you are connecting a custom messaging bridge, triggering stateful [TaskFlows](/automation/workflows), or streaming Gmail push notifications.\n\n## 1. TaskFlow Webhooks Plugin (`extensions/webhooks`)\n\nThe bundled `webhooks` plugin (`extensions/webhooks/index.ts`) activates on Gateway startup and exposes exact-match authenticated HTTP routes (`auth: \"plugin\"`) bound directly to persistent CoreBlow `sessionKey` TaskFlows:\n\n```json5\n{\n  plugins: {\n    entries: {\n      webhooks: {\n        enabled: true,\n        routes: {\n          \"github-ci\": {\n            path: \"/webhooks/github-ci\",\n            sessionKey: \"agent:main:main\",\n            secret: { source: \"env\", provider: \"default\", id: \"GITHUB_WEBHOOK_SECRET\" },\n            controllerId: \"ci-triage\",\n          },\n        },\n      },\n    },\n  },\n}\n```\n\nIncoming requests are verified against `secret` (SecretRef supported) and dispatched into the bound `managedFlows` session controller (`route.controllerId`).\n\n## 2. Generic Webhook Adapter (`src/channels/webhook-adapter.ts`)\n\nFor custom internal chat tools or notification bridges that cannot speak native bot APIs, `WebhookAdapter` normalizes HTTP POST bodies into `WebhookInboundMessage` (`id`, `senderId`, `senderName`, `channelId`, `text`, `timestamp`, `metadata`) and dispatches replies to `outboundUrl`:\n\n- **HMAC Signature Verification** — Validates incoming payloads when `secret` and `signatureHeader` are configured, throwing `Invalid webhook signature` on mismatch.\n- **Custom Payload Transforms** — Accepts `inboundTransform(payload)` to adapt arbitrary third-party JSON payloads.\n\n## 3. Gmail Pub/Sub Push Webhooks (`coreblow webhooks gmail`)\n\nThe `coreblow webhooks` CLI (`src/cli/webhooks-cli.ts`) provides first-class Gmail push integration via Google Cloud Pub/Sub (`gog` watcher + Gateway webhook hook):\n\n```bash\n# Configure Pub/Sub topic, subscription, and watch on the mailbox\ncoreblow webhooks gmail setup --account ops@example.com --project my-gcp-project\n\n# Run the local Gmail Pub/Sub relay targeting the Gateway hook\ncoreblow webhooks gmail run\n```\n\nCommon flags on `coreblow webhooks gmail setup` and `run` include `--label` (default `INBOX`), `--topic` (`coreblow-gmail-watch`), `--subscription` (`coreblow-gmail-watch-push`), `--hook-url`, `--hook-token`, and `--push-endpoint`.\n\n## 4. Platform-Native Webhook Transports\n\nSeveral bundled channel plugins natively support webhook ingress instead of or alongside WebSocket/long-polling listeners (configurable via `coreblow channels add --webhook-path <path> --webhook-url <url>`), including **Telegram**, **Slack**, **Google Chat**, **Feishu**, **LINE**, **Microsoft Teams**, and **Synology Chat**.\n\n## Related Pages\n\n- [Webhooks Automation](/automation/webhooks-auto) — Event-driven automation pipelines and security best practices\n- [Gateway HTTP & Tool Endpoints](/gateway/api) — Built-in Gateway `/tools/invoke`, OpenAI-compatible routes, and webhooks\n- [Channel Security](/channels/channel-security) — Inbound authentication, allowlists, and rate limits"
   },
   {
-    "title": "Whatsapp Advanced",
-    "route": "/channels/whatsapp-advanced",
-    "path": "docs/channels/whatsapp-advanced.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Whatsapp Advanced\n\n## Advanced Configuration\n\n## Webhooks\n\n## Media Handling\n\n## Rate Limiting\n\n## Error Handling"
-  },
-  {
-    "title": "Whatsapp API Reference",
-    "route": "/channels/whatsapp-api",
-    "path": "docs/channels/whatsapp-api.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Whatsapp API Reference\n\n## Send Message\n## Receive Message\n## Edit Message\n## Delete Message\n## Reactions\n## Media"
-  },
-  {
-    "title": "Whatsapp Setup Guide",
-    "route": "/channels/whatsapp-setup",
-    "path": "docs/channels/whatsapp-setup.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Whatsapp Setup Guide\n\n## Prerequisites\n\n## Step 1: Create Account\n\n## Step 2: Generate Token\n\n## Step 3: Configure CoreBlow\n```env\nWHATSAPP_TOKEN=your-token\n```\n\n## Step 4: Test\n```bash\ncoreblow test-channel whatsapp\n```"
-  },
-  {
-    "title": "WhatsApp Channel",
+    "title": "WhatsApp",
     "route": "/channels/whatsapp",
     "path": "docs/channels/whatsapp.md",
     "section": "channels",
-    "summary": "",
-    "content": "# WhatsApp Channel\n\n## Setup\nRequires WhatsApp Business API access."
+    "summary": "The `whatsapp` channel plugin bridges CoreBlow to WhatsApp via WhatsApp Web multi-device linked sessions (`authDir` storing `creds.json` and LID/JID mappings), supporting interactive QR login, DM Pairing Guard, voice/ima",
+    "content": "# WhatsApp\n\nThe `whatsapp` channel plugin bridges CoreBlow to WhatsApp via WhatsApp Web multi-device linked sessions (`authDir` storing `creds.json` and LID/JID mappings), supporting interactive QR login, DM Pairing Guard, voice/image attachments, and WhatsApp-specific ack reactions.\n\n## Quick Setup\n\n### 1. Link Your WhatsApp Device\n\nRun interactive login to display a terminal QR code and scan it from **WhatsApp → Linked Devices → Link a Device**:\n\n```bash\ncoreblow channels login --channel whatsapp\ncoreblow channels status --probe\n```\n\nSession credentials (`creds.json` and `creds.json.bak`) are saved inside the resolved `authDir` (or custom `--auth-dir <path>` for secondary accounts). Use `coreblow channels logout --channel whatsapp` to unlink and remove credentials cleanly.\n\n### 2. Configuration (`coreblow.json`)\n\n```json5\n{\n  channels: {\n    whatsapp: {\n      enabled: true,\n      dmPolicy: \"pairing\",\n      groupPolicy: \"allowlist\",\n    },\n  },\n}\n```\n\n## Access Control & Pairing\n\n- Because WhatsApp connects to a real phone number or business account, **keep `dmPolicy: \"pairing\"` or `\"allowlist\"` enabled** so unknown contacts cannot trigger agent turns.\n- Approve pending DM pairing requests via CLI:\n\n```bash\ncoreblow pairing list --channel whatsapp\ncoreblow pairing approve whatsapp ABCD2345\n```\n\n## Ack Reactions on WhatsApp\n\nUnlike generic scopes alone, WhatsApp reaction gating (`shouldAckReactionForWhatsApp` in `src/channels/ack-reactions.ts`) differentiates:\n\n- **Direct messages**: controlled by `directEnabled` + non-empty `emoji`.\n- **Group chats**: controlled by `WhatsAppAckReactionMode` (`\"always\"`, `\"mentions\"`, or `\"never\"`).\n\n## Related Pages\n\n- [Channel Security](/channels/channel-security) — Pairing Guard and `allowFrom` stores\n- [Channel Reactions](/channels/channel-reactions) — Ack and status reaction controls\n- [Channel Media Handling](/channels/channel-media-handling) — Audio, image, and document limits"
   },
   {
-    "title": "Zalo API Reference",
-    "route": "/channels/zalo-api",
-    "path": "docs/channels/zalo-api.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Zalo API Reference\n\n## Send Message\n## Receive Message\n## Edit Message\n## Delete Message\n## Reactions\n## Media"
-  },
-  {
-    "title": "Zalo Setup Guide",
-    "route": "/channels/zalo-setup",
-    "path": "docs/channels/zalo-setup.md",
-    "section": "channels",
-    "summary": "",
-    "content": "# Zalo Setup Guide\n\n## Prerequisites\n\n## Step 1: Create Account\n\n## Step 2: Generate Token\n\n## Step 3: Configure CoreBlow\n```env\nZALO_TOKEN=your-token\n```\n\n## Step 4: Test\n```bash\ncoreblow test-channel zalo\n```"
-  },
-  {
-    "title": "Zalo Channel",
+    "title": "Zalo & Zalo User",
     "route": "/channels/zalo",
     "path": "docs/channels/zalo.md",
     "section": "channels",
-    "summary": "Deploy CoreBlow to zalo.",
-    "content": "# Zalo Channel\n\nDeploy CoreBlow to zalo.\n\n## Setup\n1. Create a zalo bot/account\n2. Get API tokens\n3. Configure in `.env`\n\n## Features\n- Send/receive messages\n- Rich formatting\n- Media attachments\n- Reactions"
+    "summary": "CoreBlow provides two bundled Zalo extensions:",
+    "content": "# Zalo & Zalo User\n\nCoreBlow provides two bundled Zalo extensions:\n\n- **`zalo` (`extensions/zalo`)** — Official Bot / OA API integration via `token`, `webhookUrl`, and webhook verification (`ZaloConfig`).\n- **`zalouser` (`extensions/zalouser`)** — Personal Zalo session integration for operators automating personal Zalo chats (`coreblow channels login --channel zalouser`).\n\n## Zalo Bot Configuration (`channels.zalo`)\n\n`extensions/zalo/src/config.ts` validates `enabled`, `token`, `webhookUrl`, and `debug` for official Zalo integrations:\n\n```json5\n{\n  channels: {\n    zalo: {\n      enabled: true,\n      token: { source: \"env\", provider: \"default\", id: \"ZALO_BOT_TOKEN\" },\n      webhookUrl: \"https://gateway.example.com/zalo/webhook\",\n      dmPolicy: \"pairing\",\n    },\n  },\n}\n```\n\nOr add from the CLI:\n\n```bash\ncoreblow channels add --channel zalo --token \"$ZALO_BOT_TOKEN\" --webhook-url \"https://gateway.example.com/zalo/webhook\"\n```\n\n## Personal Session Mode (`zalouser`)\n\nWhen connecting a personal account rather than an Official Account bot, authenticate via `coreblow channels login --channel zalouser` and keep `dmPolicy: \"pairing\"` or `\"allowlist\"` enabled.\n\n## Related Pages\n\n- [Channel Security](/channels/channel-security) — Pairing Guard & `allowFrom` allowlists\n- [Webhook Patterns](/channels/webhook-patterns) — Webhook routing behind HTTPS proxies"
   },
   {
     "title": "CI",
@@ -1617,12 +1113,12 @@ export const DOCS = [
     "content": "# Reasoning & Chain of Thought\n\nCoreBlow gives operators granular control over extended reasoning across CLI, Interactive TUI, Web Control UI, and external messaging channels — separating private deliberation from user-facing output.\n\n## Controlling Reasoning Effort\n\nAdjust model reasoning budgets cleanly per turn or per agent configuration:\n\n- **Slash command (`/think` / `/reasoning`)**: Set reasoning depth interactively (for example `off`, `low`, `medium`, `high`) without restarting the Gateway.\n- **3-Tier Auto-Bypass synergy**: Question-only turns and small non-sensitive edits route via Tier 0 (`auto_bypass_single_agent`), avoiding heavy deliberation latency when fast answers suffice.\n\n## Streaming Rendering & External Egress Safety\n\n- **Interactive Web UI & TUI**: Dedicated collapsible `<think>` blocks in Web ChatView let operators inspect step-by-step reasoning during development without cluttering transcripts.\n- **Messaging channels**: Channel adapters strip internal `<think>` tags before dispatching messages to external users on Slack, Discord, Telegram, or WhatsApp, ensuring private reasoning chains and intermediate tool chatter never leak externally.\n\n## Related Documentation\n\n- [Web Chat Interface](/web/chat-interface)\n- [Message Pipeline](/design/message-pipeline)\n- [Prompt Engineering](/concepts/prompt-engineering)"
   },
   {
-    "title": "Channels",
+    "title": "Channels Concept",
     "route": "/concepts/channels",
     "path": "docs/concepts/channels.md",
     "section": "concepts",
-    "summary": "Channels is a core concept in CoreBlow.",
-    "content": "# Channels\n\nChannels is a core concept in CoreBlow.\n\n## Overview\n\n## How it works\n\n## Configuration\n\n## Examples"
+    "summary": "Every CoreBlow messaging integration translates platform-specific events (Discord gateways, Slack Socket Mode, Telegram polling/webhooks, WhatsApp Web sessions, Signal CLI, Matrix sync) into normalized agent turns cleanl",
+    "content": "# Channels Concept\n\nEvery CoreBlow messaging integration translates platform-specific events (Discord gateways, Slack Socket Mode, Telegram polling/webhooks, WhatsApp Web sessions, Signal CLI, Matrix sync) into normalized agent turns cleanly separated from local files and privileged controls.\n\n## Trust Zone & Session Isolation (`dmScope`)\n\n- **Default `dmScope: \"per-channel-peer\"`**: Direct messages isolate each sender cleanly per channel so external peers never share memory, transcripts, or secrets (`per-account-channel-peer` further isolates multiple bot accounts on the same platform).\n- **Group & Channel Gating (`mention-gating.ts` / `command-gating.ts`)**: Public rooms remain passive until mentioned (`@bot` or reply) or explicitly allowlisted; untrusted group senders run inside Zone `0` boundaries without mutating private Cory `USER.md` / `MEMORY.md`.\n\n## Pairing Guard (`src/pairing/pairing-store.ts`)\n\nWhen DM policy defaults to `\"pairing\"`, unknown senders receive a deterministic **8-character code** (`ABCDEFGHJKLMNPQRSTUVWXYZ23456789`, `1`-hour TTL, capped at `3` concurrent pending requests per channel) that an operator must explicitly approve via `coreblow pairing approve <channel> <code>` before agent turns execute.\n\n## Related Documentation\n\n- [Channels Overview](/channels/index)\n- [Multi-Channel Routing](/channels/multi-channel-routing)\n- [Channel Debugging](/debug/channel-debug)"
   },
   {
     "title": "Context Window Management",
@@ -2025,12 +1521,12 @@ export const DOCS = [
     "content": "# Agent Debugging\n\nInspect turn classification, prompt hydration, tool execution policy, deterministic CoreFlow PR gate failures, and multi-turn trajectories cleanly using CoreBlow diagnostics.\n\n## Inspecting Turn & Gate Behavior\n\nRun single-turn test probes directly from CLI with verbose logs:\n\n```bash\n# Run an isolated turn with verbose logging\ncoreblow agent --message \"Explain current workspace files\" --verbose\n\n# Inspect recent Gateway & coordinator events\ncoreblow logs --follow --level debug\n```\n\nCheck `CognitiveCoordinator` telemetry counters (`turnsTotal`, `memoryInjected`, `skillsInjected`, `warroomEscalated`, `degradedErrors`) when troubleshooting skipped skills or fallback routes.\n\n## Exporting Sanitized Turn Trajectories (`coreblow export-trajectory`)\n\nCapture a portable, secret-redacted bundle containing session events, system prompt hashes, and tool calls (`src/trajectory/export.ts`, supporting up to `250,000` events and `50 MB` session logs):\n\n```bash\n# Export trajectory bundle for bug analysis or EvoLoop inspection\ncoreblow export-trajectory --session <sessionId> --output ./trajectory-bundle\n```\n\n## Troubleshooting Stuck Loops & Gate Failures\n\n- If `runDeterministicPrGates` reports `circuit_breaker_tripped`, inspect the failing gate output (`typecheck`, `lint`, `unit_tests`, `security`, or `diff_auditor`) and resolve root compile/secret issues manually rather than retrying blind edits.\n- If a standing `/goal` loop stalls, check `/goal status` (`GoalContractStore`) or cancel with `/goal cancel`.\n\n## Related Documentation\n\n- [Agent Lifecycle Design](/design/agent-lifecycle)\n- [CoreFlow Orchestration](/concepts/war-room)\n- [Memory Debugging](/debug/memory-debug)"
   },
   {
-    "title": "Debug: Channel Debug",
+    "title": "Channel Debugging",
     "route": "/debug/channel-debug",
     "path": "docs/debug/channel-debug.md",
     "section": "debug",
-    "summary": "Debugging guide for channel debug.",
-    "content": "# Debug: Channel Debug\n\nDebugging guide for channel debug."
+    "summary": "Troubleshoot offline channel adapters, unreceived DMs, dropped group mentions, and session-routing mismatches across CoreBlow messaging integrations.",
+    "content": "# Channel Debugging\n\nTroubleshoot offline channel adapters, unreceived DMs, dropped group mentions, and session-routing mismatches across CoreBlow messaging integrations.\n\n## CLI Diagnostic Suite\n\n```bash\n# Probe live connectivity and credentials across all configured channels\ncoreblow channels status --probe\n\n# Inspect quick bot online/pairing/offline status and loop protection\ncoreblow bots\n\n# View pending DM pairing codes waiting for operator approval\ncoreblow pairing list\n\n# Stream channel-specific gateway logs live\ncoreblow logs --follow --level debug\n```\n\n## Common Failure Causes & Fixes\n\n- **DM sender ignored**: DM policy defaults to `\"pairing\"`; inspect `coreblow pairing list` (pending codes expire after `1` hour) and approve via `coreblow pairing approve <channel> <code>`.\n- **Group messages ignored**: Verify mention gating / room allowlist configuration under `channels.<id>.groups` in `~/.coreblow/coreblow.json`.\n- **Wrong agent answering**: Inspect binding precedence via `resolveAgentRoute` (`binding.peer` overrides `guild`, `account`, and `channel` rules).\n- **Account logged out**: Clear corrupted session creds with `coreblow channels logout` or `channels.logout` RPC and re-link cleanly.\n\n## Related Documentation\n\n- [Channels Overview](/channels/index)\n- [Multi-Channel Routing](/channels/multi-channel-routing)\n- [Gateway Debugging](/debug/gateway-debug)"
   },
   {
     "title": "Extension & Plugin Debugging",
@@ -2113,12 +1609,12 @@ export const DOCS = [
     "content": "# Microkernel Design Architecture\n\nCoreBlow separates side-effecting infrastructure cleanly from deterministic inference and orchestration logic using a **Hybrid Object-Oriented Programming (OOP) + Data-Oriented Programming (DOP)** microkernel (`src/gateway/microkernel-services.ts` and `src/gateway/service-registry.ts`).\n\n## Hybrid OOP + DOP Boundary\n\n- **OOP GatewayServices (`GatewayService`)**: Own mutable handles, SQLite connections, filesystem locks, timers, and lifecycle hooks (`start()`, `stop()`, `health()`).\n- **Pure DOP Functions**: Transform immutable data contracts (such as `distillTrajectoryToSkillCandidate`, `classifyExecutionTier`, `unifiedHybridRecall`, and `prepareZeroStallCompaction`) with zero global side effects, making hot-path logic straightforward to test and reason about.\n\n## Deterministic Topological Boot & Shutdown\n\n`ServiceRegistry.topologicalOrder()` computes a deterministic acyclic boot order across all `12` registered kernel services before any HTTP or WebSocket traffic is accepted:\n\n1. **Level 0 (Root authorities)**: `provider-runtime`, `voice-runtime`, `extension-tier-policy`.\n2. **Level 1 (Runtime & local memory)**: `rag-runtime`, `tool-runtime`, `cory-memory` (depends strictly on `provider-runtime`, never CoreHub), `corehub-app-store`.\n3. **Level 2 (Execution & evolution)**: `browser-runtime`, `cory-skill-synthesizer`.\n4. **Level 3 (Orchestration & wiki)**: `war-room-orchestrator`, `cory-knowledge-scribe`.\n5. **Level 4 (Deterministic workflow gates)**: `pr-workflow-orchestrator`.\n\nShutdown iterates in reverse topological order so dependent orchestrators drain cleanly before underlying memory stores or provider pools close.\n\n## Kernel Sovereignty Guarantee\n\n`cory-memory`, `cory-skill-synthesizer`, and `cory-knowledge-scribe` initialize offline with zero API keys, Docker containers, or CoreHub storefront dependencies. Disabling external plugins never compromises local memory, skill recall, or workspace safety.\n\n## Related Documentation\n\n- [Architecture Overview](/architecture)\n- [Agent Lifecycle Design](/design/agent-lifecycle)\n- [Memory Architecture Design](/design/memory-architecture)"
   },
   {
-    "title": "Design: Channel Abstraction",
+    "title": "Channel Abstraction Design",
     "route": "/design/channel-abstraction",
     "path": "docs/design/channel-abstraction.md",
     "section": "design",
-    "summary": "Architecture and design of channel abstraction.",
-    "content": "# Design: Channel Abstraction\n\nArchitecture and design of channel abstraction."
+    "summary": "CoreBlow isolates vendor messaging SDKs inside independent workspace extensions (`extensions/*`) built strictly above `coreblow/plugin-sdk/channel-*`, normalizing every platform onto shared core pipelines (`src/channels/",
+    "content": "# Channel Abstraction Design\n\nCoreBlow isolates vendor messaging SDKs inside independent workspace extensions (`extensions/*`) built strictly above `coreblow/plugin-sdk/channel-*`, normalizing every platform onto shared core pipelines (`src/channels/`).\n\n## Normalized Adapter Responsibilities (`ChannelPlugin`)\n\n| Subsystem | Source Module | Behavior |\n| :--- | :--- | :--- |\n| Config & account snapshot | `account-inspection.ts`, `channel-config.ts` | Read-only credential inspection, default accounts, enabled state |\n| Identity & conversation labels | `sender-identity.ts`, `conversation-label.ts` | Validates sender IDs against `MsgContext` and labels threads |\n| Gating & debouncing | `command-gating.ts`, `mention-gating.ts`, `inbound-debounce-policy.ts` | Coalesces rapid bursts and blocks unauthenticated commands |\n| Streaming & UX lifecycle | `typing-lifecycle.ts`, `draft-stream-loop.ts`, `ack-reactions.ts` | Shows typing indicators, interim draft edits, and final status reactions |\n| Conversation bindings | `src/bindings/records.ts` | Persists runtime channel-to-session bindings (`createConversationBindingRecord`) |\n\n## Clean Egress Delivery Rules\n\nChannel adapters strip private `<think>` reasoning traces automatically and deliver strictly finalized payloads (`hasOutboundReplyContent`) rather than partial tool chatter to external chat surfaces.\n\n## Related Documentation\n\n- [Extension API Reference](/reference/extension-api)\n- [Message Pipeline Design](/design/message-pipeline)\n- [Message Format Reference](/reference/message-format)"
   },
   {
     "title": "Data Flow Architecture",
@@ -4105,12 +3601,12 @@ export const DOCS = [
     "content": "# Tutorial: Your First Agent\n\nBuild and run a specialized CoreBlow agent in minutes — complete with its own workspace, curated persona templates (`AGENTS.md`, `SOUL.md`, `IDENTITY.md`), offline-first Cory memory, and least-privilege tool rules.\n\n## 1. Initialize Workspace & Gateway\n\nStart CoreBlow onboarding if you have not already configured a default agent and model provider:\n\n```bash\n# Interactive setup wizard\ncoreblow onboard\n\n# Verify Gateway health\ncoreblow gateway status\n```\n\n## 2. Create a Scoped Agent & Identity Files\n\nProvision a dedicated agent profile (for example `reviewer`) using `coreblow agents`:\n\n```bash\n# Create or inspect configured agents\ncoreblow agents list\ncoreblow agents add reviewer --workspace ~/workspaces/reviewer\n```\n\nAdd `AGENTS.md` (repository workflow conventions) and `CONSTRAINTS.md` (hard guardrails) inside that workspace directory so every session starts cleanly with verified boundaries.\n\n## 3. Run Your First Turn\n\nSend a test turn over CLI or open Interactive TUI / Web Control UI (`http://127.0.0.1:18789`):\n\n```bash\ncoreblow agent --agent reviewer --message \"Summarize repository layout and active checks.\"\n```\n\n## Next Steps\n\n- [Agents](/concepts/agents)\n- [Tutorial: Your First Skill](/start/first-skill)\n- [Workspace Templates](/reference/templates/AGENTS)"
   },
   {
-    "title": "Tutorial: First Channel",
+    "title": "Tutorial: Your First Channel",
     "route": "/start/first-channel",
     "path": "docs/start/first-channel.md",
     "section": "start",
-    "summary": "",
-    "content": "# Tutorial: First Channel\n\n## Goal\n\n## Steps\n\n### Step 1\n\n### Step 2\n\n### Step 3\n\n## Summary"
+    "summary": "Connect a chat platform (such as Telegram, Discord, Slack, or WhatsApp) to your running CoreBlow Gateway in three quick steps.",
+    "content": "# Tutorial: Your First Channel\n\nConnect a chat platform (such as Telegram, Discord, Slack, or WhatsApp) to your running CoreBlow Gateway in three quick steps.\n\n## 1. Configure Credentials With `coreblow channels add`\n\nRun the interactive channel wizard or add credentials safely under `~/.coreblow/coreblow.json` using `${ENV_VAR}` placeholders:\n\n```bash\n# Guided setup for supported channels\ncoreblow channels add\n```\n\n## 2. Start Gateway & Verify Probe Health\n\n```bash\ncoreblow gateway status\ncoreblow channels status --probe\n```\n\nConfirm your target channel reports configured and online (or scan QR cleanly via `coreblow channels login --channel whatsapp` for WhatsApp Web).\n\n## 3. Approve Your First DM Pairing Request\n\nSend `hello` to your bot from your personal account. By default, CoreBlow responds with an 8-character Pairing Guard code rather than allowing arbitrary strangers access:\n\n```bash\ncoreblow pairing list\ncoreblow pairing approve <channel> <8-CHAR-CODE>\n```\n\nSend another message — your agent now replies cleanly inside its isolated `per-channel-peer` session!\n\n## Related Documentation\n\n- [Channels Overview](/channels/index)\n- [Tutorial: Multi-Channel Agents](/start/multi-channel)\n- [Channel Security & Pairing Guard](/channels/channel-security)"
   },
   {
     "title": "Tutorial: Your First Extension",
@@ -4161,12 +3657,12 @@ export const DOCS = [
     "content": "# Tutorial: Monitoring Setup\n\n## Goal\n\n## Steps\n\n### Step 1\n\n### Step 2\n\n### Step 3\n\n## Summary"
   },
   {
-    "title": "Tutorial: Multi Channel",
+    "title": "Tutorial: Multi-Channel Agents",
     "route": "/start/multi-channel",
     "path": "docs/start/multi-channel.md",
     "section": "start",
-    "summary": "",
-    "content": "# Tutorial: Multi Channel\n\n## Goal\n\n## Steps\n\n### Step 1\n\n### Step 2\n\n### Step 3\n\n## Summary"
+    "summary": "Run multiple messaging channels (for example Slack for engineering, Telegram for mobile alerts, and Discord for community triage) cleanly from one CoreBlow Gateway using deterministic bindings and scoped isolation.",
+    "content": "# Tutorial: Multi-Channel Agents\n\nRun multiple messaging channels (for example Slack for engineering, Telegram for mobile alerts, and Discord for community triage) cleanly from one CoreBlow Gateway using deterministic bindings and scoped isolation.\n\n## 1. Verify `per-channel-peer` DM Isolation\n\nKeep `session.dmScope: \"per-channel-peer\"` (or `\"per-account-channel-peer\"` for multi-bot configs) active inside `~/.coreblow/coreblow.json` so senders on Slack and Telegram stay strictly partitioned:\n\n```json5\n{\n  session: {\n    dmScope: \"per-channel-peer\"\n  }\n}\n```\n\n## 2. Bind Specific Channels or Guilds to Dedicated Agents\n\nRoute work channels to dedicated workspace agents (`coding`, `support`, `ops`) via `bindings`:\n\n```json5\n{\n  bindings: [\n    { agentId: \"ops\", match: { channel: \"slack\" } },\n    { agentId: \"support\", match: { channel: \"discord\", guildId: \"1234567890\" } }\n  ]\n}\n```\n\n## 3. Verify Live Channel Health\n\nRun `coreblow channels status --probe` and `coreblow bots` to confirm every connected channel shows online with loop protection active.\n\n## Related Documentation\n\n- [Multi-Channel Routing](/channels/multi-channel-routing)\n- [Session Management](/concepts/sessions)\n- [Bot Framework & CLI](/channels/bot-framework)"
   },
   {
     "title": "Tutorial: Performance Tuning",

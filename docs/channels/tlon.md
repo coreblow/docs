@@ -1,18 +1,51 @@
 ---
-title: Tlon Channel
+title: Tlon (Urbit)
+description: Connect CoreBlow to Urbit Tlon ships, DMs, and group channels via ship name, ship URL, and login code
 ---
 
-# Tlon Channel
+# Tlon (Urbit)
 
-Deploy CoreBlow to tlon.
+The `tlon` channel plugin connects CoreBlow to **Urbit / Tlon** ships, DMs, and group channels (`extensions/tlon/src/setup-surface.ts`), including URL validation (`validateUrbitBaseUrl`), optional private-network opt-in, manual or auto-discovered group channels, and DM ship allowlists.
 
-## Setup
-1. Create a tlon bot/account
-2. Get API tokens
-3. Configure in `.env`
+## Quick Setup
 
-## Features
-- Send/receive messages
-- Rich formatting
-- Media attachments
-- Reactions
+### CLI Registration
+
+```bash
+coreblow channels add \
+  --channel tlon \
+  --ship "~sampel-palnet" \
+  --url "https://sampel-palnet.example.com" \
+  --code "$TLON_SHIP_CODE" \
+  --group-channels "chat/~host-ship/general" \
+  --dm-allowlist "~zod,~nec" \
+  --auto-discover-channels
+```
+
+### Configuration (`coreblow.json`)
+
+```json5
+{
+  channels: {
+    tlon: {
+      enabled: true,
+      ship: "~sampel-palnet",
+      url: "https://sampel-palnet.example.com",
+      code: { source: "env", provider: "default", id: "TLON_SHIP_CODE" },
+      allowPrivateNetwork: false,
+      groupChannels: ["chat/~host-ship/general"],
+      dmAllowlist: ["~zod", "~nec"],
+    },
+  },
+}
+```
+
+## Security Notes (`extensions/tlon/src/setup-surface.ts`)
+
+- If your ship `url` resolves to a private or internal hostname (`isBlockedUrbitHostname`), Tlon blocks access by default unless `allowPrivateNetwork: true` is explicitly approved.
+- Restrict DMs using `dmAllowlist` with Urbit `@p` ship names (`normalizeShip`).
+
+## Related Pages
+
+- [Channel Security](/channels/channel-security) — Allowlists and SSRF protections
+- [Channels Overview](/channels) — Bundled channel plugins
