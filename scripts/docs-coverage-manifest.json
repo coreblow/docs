@@ -10,7 +10,7 @@
     {
       "id": "cli-tui",
       "name": "CLI & Interactive TUI",
-      "status": "in_progress",
+      "status": "enforced",
       "sourceOfTruth": [
         "cliCommands",
         "slashCommands"

@@ -1529,12 +1529,12 @@ export const DOCS = [
     "content": "# coreblow system\n\nEnqueue Gateway system events, control periodic heartbeat execution, and inspect live system presence entries.\n\n## Usage\n\n```bash\ncoreblow system [options] [command]\ncoreblow system --help\n```\n\n## Subcommands\n\n| Subcommand | Description |\n| --- | --- |\n| `event` | Enqueue a system event and optionally trigger a heartbeat turn |\n| `heartbeat` | Inspect or control Gateway heartbeat execution |\n| `presence` | List active system presence entries |\n\n## Examples\n\n```bash\n# Inspect active system presence entries\ncoreblow system presence\n\n# Inspect heartbeat controls\ncoreblow system heartbeat --help\n\n# Enqueue a system event\ncoreblow system event --help\n```\n\n## Related\n\n- [coreblow gateway](/cli/gateway)\n- [coreblow cron](/cli/cron)\n- [coreblow flows](/cli/flows)"
   },
   {
-    "title": "coreblow tui",
+    "title": "coreblow tui (Interactive Terminal UI)",
     "route": "/cli/tui",
     "path": "docs/cli/tui.md",
     "section": "cli",
-    "summary": "Open a terminal UI connected to the Gateway.",
-    "content": "# coreblow tui\n\nOpen a terminal UI connected to the Gateway.\n\n## Usage\n\n```bash\ncoreblow tui [options]\ncoreblow tui --help\n```\n\n## Source Checkout\n\n```bash\npnpm coreblow tui --help\n```\n\n## Related\n\n- [CLI guide](/cli)\n- [CLI commands reference](/cli/commands)"
+    "summary": "Open CoreBlow's full-screen **Ink Terminal UI (TUI)**. Bare `coreblow` and `coreblow chat` launch the exact same unified Ink TUI in an interactive terminal, while `coreblow tui` adds direct Gateway connection overrides a",
+    "content": "# coreblow tui (Interactive Terminal UI)\n\nOpen CoreBlow's full-screen **Ink Terminal UI (TUI)**. Bare `coreblow` and `coreblow chat` launch the exact same unified Ink TUI in an interactive terminal, while `coreblow tui` adds direct Gateway connection overrides and `--local` mode.\n\n## Usage\n\n```bash\ncoreblow tui [options]\ncoreblow tui --help\n```\n\n## Options\n\n| Flag | Description |\n| --- | --- |\n| `--local` | Run directly with local `EmbeddedTuiBackend` without probing a Gateway (default: `false`) |\n| `--url <url>` | Gateway WebSocket URL (defaults to `gateway.remote.url` or `ws://127.0.0.1:18789`) |\n| `--token <token>` | Gateway credential (if required) |\n| `--password <password>` | Gateway passphrase (if required) |\n| `--session <key>` | Session key (`\"main\"`, or `\"global\"` when scope is global) |\n| `--thinking <level>` | Override initial reasoning effort level |\n| `--message <text>` | Send an initial message immediately after connecting |\n| `--history-limit <n>` | Maximum history entries to load (default: `\"200\"`) |\n| `--timeout-ms <ms>` | Agent turn timeout in ms (defaults to `agents.defaults.timeoutSeconds`) |\n| `--deliver` | Deliver assistant replies to configured channel targets (default: `false`) |\n| `--go` | Launch the lightweight Go companion (`corechat`) instead of Node TUI (default: `false`) |\n\n## Automatic Gateway vs `EmbeddedTuiBackend` Fallback\n\nAt startup (`resolveTuiBackend` in `src/tui/tui-backend.ts`):\n\n1. If `--local` is passed, the TUI immediately initializes `EmbeddedTuiBackend` in-process with zero Gateway requirement.\n2. Otherwise, it resolves your Gateway WebSocket URL and probes `/healthz` with an `800 ms` timeout.\n3. If the Gateway responds (`status < 500`), the TUI connects over `GatewayChatClient` (displaying `Gateway :18789 [...]` or `Remote Node [...]` in the status bar).\n4. If the Gateway is offline or unreachable, the TUI automatically falls back to `EmbeddedTuiBackend` so local interactive workflows never block.\n\n## Complete Keyboard Shortcuts\n\n| Shortcut | Action |\n| --- | --- |\n| `↑` / `↓` | Navigate slash-command autocomplete suggestions or modal lists |\n| `Tab` | Complete the highlighted `/command` into the composer |\n| `Enter` | Submit prompt, or run the highlighted slash command when autocomplete is open |\n| `Esc` | Dismiss slash popup; step back or close active modal; abort active run if busy |\n| `Esc×2` | Double-press `Esc` within `800 ms` on an empty composer to open Rewind (`/rewind`) |\n| `Shift+Tab` | Cycle permission mode: `manual` -> `acceptEdits` -> `plan` -> `auto` |\n| `Ctrl+L` | Open the interactive Model Picker modal (`/model`) |\n| `Ctrl+P` | Open the Session Picker modal (`/sessions`) |\n| `Ctrl+O` | Toggle tool execution output expand/collapse |\n| `Ctrl+S` | Push non-empty composer text onto the Draft Stash stack, or pop when empty |\n| `Ctrl+J` (or `\\` + `Enter`) | Insert a literal newline for multi-line prompts |\n| `Ctrl+C` | Close active modal -> clear non-empty composer -> exit on second press within `1.5 s` |\n| `Ctrl+D` | Exit the TUI immediately |\n\nLarge multi-line pastes (`> 3` lines or `> 800` chars) automatically collapse into `[Pasted #N +M lines]` chips in the composer and expand cleanly upon submission.\n\n## Composer Input Prefixes\n\n| Prefix | Behavior |\n| --- | --- |\n| `/` | Opens live autocomplete across all canonical slash commands and installed skills. |\n| `!command` | Runs a local shell command directly in `cwd` with zero LLM tokens (routed through the active execution backend / sandbox when enabled; blocks catastrophic patterns such as `rm -rf /`, `mkfs`, or raw block-device writes). |\n| `@file:<path>` / `@file:<path>:<start>-<end>` / `@<path>` | Injects file contents (or a line range) directly into prompt context. Automatically blocks sensitive files (`.env*`, `*.pem`, `*.key`, `id_rsa*`, `.ssh/`, `.aws/`, `.coreblow/.env`), skips binary files, and refuses expansions exceeding 50% of the active context window. |\n| `@folder:<dir>` | Injects a directory tree listing (up to 200 entries, excluding `node_modules`, `.git`, and `dist`). |\n| `@diff` | Injects current uncommitted `git diff` output. |\n| `@staged` | Injects currently staged `git diff --cached` output. |\n| `@git:<N>` | Injects recent commit history (`git log -n N --oneline`, clamped between `1` and `10`). |\n| `@lead`, `@coder`, `@researcher`, `@auditor`, `@verifier`, `@all` | Routes the prompt to a **CoreFlow** War Room specialist (or broadcasts to `@all`), preferring Gateway `/api/corehub/warroom/delegate` with automatic local coordinator fallback. |\n\n## All 13 Interactive TUI Modals\n\n| # | Modal | Trigger | Purpose & Esc/Back Behavior |\n| :---: | :--- | :--- | :--- |\n| 1 | `ModelPickerModal` | `/model` or `Ctrl+L` | Adaptive provider -> model picker (`←/→` reasoning effort, `s` session-only, `Enter` save default). `Esc` clears filter -> returns to provider group list -> closes modal. |\n| 2 | `FirstRunWizard` | `/setup` (or unconfigured first run) | 4-stage setup wizard (`mode_theme` -> `provider` -> `credentials` -> `model`). `Esc` steps back stage-by-stage before cancelling. |\n| 3 | `HelpModal` | `/help` | Full searchable list of canonical slash commands and installed skills (`Esc`, `q`, or `Enter` closes). |\n| 4 | `DiffView` | `/diff` | Inspects uncommitted workspace `git diff` (`Esc`, `q`, or `Enter` closes). |\n| 5 | `RewindModal` | `/rewind` or `Esc×2` | Rewind file/chat state to a recorded checkpoint (`Enter` both, `c` code only, `m` chat only, `Esc` cancel). |\n| 6 | `ApprovalModal` | Tool execution guard | Interactive allow/deny/steering approval prompt (`Esc` or `d` denies). |\n| 7 | `SessionPickerModal` | `/sessions`, `/resume`, or `Ctrl+P` | Browse and resume saved SQLite WAL / unified sessions (`Esc` closes). |\n| 8 | `PoolModal` | `/pool` | Inspect and manage provider credential pool and failover state (`Esc` closes). |\n| 9 | `MemoryModal` | `/memory` | Review **Cory** dialectic user model and pending memory proposals (`Esc` closes). |\n| 10 | `SandboxModal` | `/sandbox` | Switch OS-level shell sandbox mode and persist to config (`Esc` closes). |\n| 11 | `CronModal` | `/cron` or `/schedule` | Create, pause/resume, run, inspect logs, or delete scheduled CoreFlow jobs (`Esc` steps back from sub-views to jobs list, then closes). |\n| 12 | `BotsModal` | `/bots` or `/channels` | Enable/disable channels, pair (`p`), test (`t`), and toggle Gateway channel mode (`g`) (`Esc` closes). |\n| 13 | `BackendModal` | `/backend` | Switch execution backend target (`local`, `sandbox`, or remote node) (`Esc` closes). |\n\n## Examples\n\n```bash\n# Launch TUI with automatic Gateway probe + EmbeddedTuiBackend fallback\ncoreblow tui\n\n# Force local embedded backend (skip Gateway probe)\ncoreblow tui --local\n\n# Launch TUI on a specific session and send an initial prompt\ncoreblow tui --session release-audit --message \"Summarize @diff\"\n```\n\n## Related\n\n- [Slash Commands](/tools/slash-commands)\n- [coreblow chat](/cli/chat)\n- [coreblow model](/cli/model)\n- [coreblow desktop](/cli/desktop)"
   },
   {
     "title": "coreblow uninstall",
@@ -4805,8 +4805,8 @@ export const DOCS = [
     "route": "/tools/slash-commands",
     "path": "docs/tools/slash-commands.md",
     "section": "tools",
-    "summary": "CoreBlow supports these text command aliases in chat channels:",
-    "content": "# Slash Commands\n\nCoreBlow supports these text command aliases in chat channels:\n\n`/help` `/commands` `/tools` `/skill` `/status` `/allowlist` `/approve` `/context` `/btw` `/export-session` `/export` `/tts` `/whoami` `/id` `/session` `/subagents` `/acp` `/focus` `/unfocus` `/agents` `/kill` `/steer` `/tell` `/config` `/mcp` `/plugins` `/plugin` `/debug` `/usage` `/stop` `/restart` `/activation` `/send` `/reset` `/new` `/compact` `/think` `/thinking` `/t` `/verbose` `/v` `/fast` `/reasoning` `/reason` `/elevated` `/elev` `/exec` `/model` `/models` `/queue` `/bash`"
+    "summary": "CoreBlow defines **36 canonical slash commands** in `src/tui/slash-registry.ts` (`COREBLOW_SLASH_COMMANDS`) shared across the Ink TUI (`tui`), Web Control UI (`web`), and Gateway `commands.list` (`gateway`). Typing `/` i",
+    "content": "# Slash Commands\n\nCoreBlow defines **36 canonical slash commands** in `src/tui/slash-registry.ts` (`COREBLOW_SLASH_COMMANDS`) shared across the Ink TUI (`tui`), Web Control UI (`web`), and Gateway `commands.list` (`gateway`). Typing `/` in the TUI composer opens live autocomplete across all canonical commands and installed skills.\n\n## Session Commands (10)\n\n| Command | Aliases | Arguments | Surfaces | Description |\n| --- | --- | --- | --- | --- |\n| `/new` | `/reset` | `[session]` | `tui`, `web`, `gateway` | Start a fresh session with empty transcript |\n| `/clear` | — | — | `tui`, `web`, `gateway` | Clear transcript and reset active session |\n| `/resume` | `/sessions` | `[id\\|query]` | `tui`, `web` | Resume or browse saved sessions |\n| `/rewind` | — | `[step]` | `tui` | Open checkpoint rewind modal |\n| `/rollback` | — | `[checkpoint]` | `tui`, `gateway` | Undo last file edit checkpoint |\n| `/diff` | — | — | `tui` | View uncommitted workspace git diff |\n| `/copy` | — | — | `tui` | Copy last assistant reply to clipboard |\n| `/export` | — | `[md\\|json] [path]` | `tui` | Export current session transcript to Markdown or JSON |\n| `/btw` | — | `<question>` | `tui`, `web`, `gateway` | Ask a side question without interrupting active context |\n| `/exit` | `/quit` | — | `tui` | Exit CoreBlow TUI |\n\n## Model & Runtime Control Commands (11)\n\n| Command | Aliases | Arguments | Surfaces | Description |\n| --- | --- | --- | --- | --- |\n| `/model` | `/models` | `[provider/model]` | `tui`, `web`, `gateway` | Switch active model or open live model picker |\n| `/effort` | `/reasoning` | `<off\\|low\\|medium\\|high\\|max>` | `tui`, `web`, `gateway` | Set model reasoning effort level |\n| `/setup` | — | — | `tui` | Run provider and UI setup wizard |\n| `/status` | — | — | `tui`, `web`, `gateway` | Show active model, backend, session, and gateway status |\n| `/context` | — | — | `tui`, `web`, `gateway` | Inspect current context window utilization |\n| `/compact` | — | `[focus]` | `tui`, `web`, `gateway` | Compact conversation history while keeping rules |\n| `/usage` | `/cost` | — | `tui`, `web`, `gateway` | View session token usage and estimated cost |\n| `/mode` | — | `[basic\\|pro]` | `tui` | Switch between Basic and Pro UI mode |\n| `/sandbox` | — | — | `tui` | Configure OS-level shell sandbox mode |\n| `/backend` | — | — | `tui` | Switch shell and tool execution backend |\n| `/pool` | — | — | `tui` | Manage credential pool and failover |\n\n## CoreFlow Orchestration Commands (5)\n\n| Command | Aliases | Arguments | Surfaces | Description |\n| --- | --- | --- | --- | --- |\n| `/goal` | — | `[objective\\|status\\|draft\\|clear]` | `tui`, `web`, `gateway` | Set or inspect persistent CoreFlow `/goal` contract |\n| `/plan` | — | `[objective]` | `tui`, `web` | Create a structured implementation plan before editing |\n| `/agent` | — | `[id]` | `tui`, `gateway` | Inspect or route CoreFlow War Room squad roles |\n| `/kanban` | — | `[status\\|board]` | `tui`, `web`, `gateway` | Inspect active CoreFlow Kanban board tasks |\n| `/cron` | `/schedule` | — | `tui` | Manage scheduled CoreFlow jobs |\n\n## Tools, Memory, Channels & Extensibility Commands (6)\n\n| Command | Aliases | Arguments | Surfaces | Description |\n| --- | --- | --- | --- | --- |\n| `/bots` | `/channels` | — | `tui` | Manage connected messaging channel plugins |\n| `/memory` | — | — | `tui`, `web` | Review Cory dialectic memory and proposals |\n| `/skills` | — | `[filter]` | `tui`, `web`, `gateway` | List installed bundled and workspace skills |\n| `/curator` | — | `[status\\|run]` | `tui`, `web` | Inspect or run automated skill curator lifecycle |\n| `/mcp` | — | — | `tui`, `web` | List configured MCP servers and transports |\n| `/plugins` | — | — | `tui` | Inspect enabled and bundled CoreBlow plugins |\n\n## System Commands (4)\n\n| Command | Aliases | Arguments | Surfaces | Description |\n| --- | --- | --- | --- | --- |\n| `/doctor` | — | — | `tui`, `web` | Run configuration, model, and workspace diagnostics |\n| `/desktop` | — | — | `tui` | Launch CoreBlow Studio desktop |\n| `/version` | — | — | `tui`, `web`, `gateway` | Show running CoreBlow version and runtime |\n| `/help` | — | `[filter]` | `tui`, `web`, `gateway` | Show available slash commands and skills |\n\n## Dynamic Installed Skills (`53` Bundled + Workspace)\n\nBeyond the 36 canonical built-in commands, `loadInstalledSkillsMetadata` lazily scans `SKILL.md` frontmatter from CoreBlow's **53 bundled skills** plus active workspace directories (`skills/` and `.agents/skills/`, where workspace slugs override bundled slugs). Every discovered skill becomes directly invocable as `/<skill-name> [task]` with `[skill]` badges in autocomplete.\n\n```bash\n# Filter installed skills inside the TUI\n/skills docker\n\n# Invoke an installed skill directly with task context\n/github-pr Summarize open review comments on the current branch\n```\n\n## Gateway `commands.list` Sync & Legacy Extra Toggles\n\n- **Gateway Sync:** Gateway-enabled commands (`surfaces` including `\"gateway\"`) synchronize with the Web Control UI and Gateway `commands.list` RPC alongside chat commands.\n- **Additional Interactive Toggles (`src/tui/commands.ts`):** The TUI command parser also supports legacy quick toggles including `/commands`, `/agents`, `/session`, `/think <level>`, `/fast <status|on|off>`, `/verbose <on|off>`, `/elevated <on|off|ask|full>` (alias `/elev`), `/activation <mention|always>`, `/abort`, and `/settings`.\n\n## Related\n\n- [Interactive TUI](/cli/tui)\n- [CLI Guide](/cli)\n- [coreblow skills](/cli/skills)\n- [EvoLoop Skills](/concepts/skills)"
   },
   {
     "title": "Tool: Text To Speech",
@@ -5032,14 +5032,14 @@ export const DOCS_CONFIG = {
             "tab": "CLI",
             "groups": [
               {
-                "group": "CLI",
+                "group": "Getting Started & Setup",
                 "pages": [
                   {
-                    "label": "Overview",
+                    "label": "CLI Overview",
                     "page": "cli/index"
                   },
                   {
-                    "label": "Commands",
+                    "label": "All 59 Commands",
                     "page": "cli/commands"
                   },
                   {
@@ -5047,20 +5047,265 @@ export const DOCS_CONFIG = {
                     "page": "cli/setup"
                   },
                   {
+                    "label": "Onboard",
+                    "page": "cli/onboard"
+                  },
+                  {
                     "label": "Configure",
                     "page": "cli/configure"
+                  },
+                  {
+                    "label": "Config",
+                    "page": "cli/config"
+                  },
+                  {
+                    "label": "Auth",
+                    "page": "cli/auth"
+                  },
+                  {
+                    "label": "Crestodian",
+                    "page": "cli/crestodian"
+                  },
+                  {
+                    "label": "Migrate",
+                    "page": "cli/migrate"
+                  },
+                  {
+                    "label": "Completion",
+                    "page": "cli/completion"
+                  },
+                  {
+                    "label": "Docs Search",
+                    "page": "cli/docs"
+                  }
+                ]
+              },
+              {
+                "group": "Chat, TUI & Models",
+                "pages": [
+                  {
+                    "label": "Interactive TUI",
+                    "page": "cli/tui"
+                  },
+                  {
+                    "label": "Slash Commands",
+                    "page": "tools/slash-commands"
+                  },
+                  {
+                    "label": "Chat",
+                    "page": "cli/chat"
+                  },
+                  {
+                    "label": "Desktop",
+                    "page": "cli/desktop"
+                  },
+                  {
+                    "label": "Model Picker",
+                    "page": "cli/model"
+                  },
+                  {
+                    "label": "Models",
+                    "page": "cli/models"
+                  },
+                  {
+                    "label": "Agent",
+                    "page": "cli/agent"
+                  },
+                  {
+                    "label": "Agents",
+                    "page": "cli/agents"
+                  },
+                  {
+                    "label": "Sessions",
+                    "page": "cli/sessions"
+                  },
+                  {
+                    "label": "Memory",
+                    "page": "cli/memory"
+                  }
+                ]
+              },
+              {
+                "group": "Gateway & Operations",
+                "pages": [
+                  {
+                    "label": "Gateway",
+                    "page": "cli/gateway"
+                  },
+                  {
+                    "label": "Status",
+                    "page": "cli/status"
+                  },
+                  {
+                    "label": "Health",
+                    "page": "cli/health"
+                  },
+                  {
+                    "label": "Logs",
+                    "page": "cli/logs"
+                  },
+                  {
+                    "label": "Dashboard",
+                    "page": "cli/dashboard"
+                  },
+                  {
+                    "label": "System",
+                    "page": "cli/system"
                   },
                   {
                     "label": "Doctor",
                     "page": "cli/doctor"
                   },
                   {
+                    "label": "Backup",
+                    "page": "cli/backup"
+                  },
+                  {
+                    "label": "Update",
+                    "page": "cli/update"
+                  },
+                  {
+                    "label": "Reset",
+                    "page": "cli/reset"
+                  },
+                  {
+                    "label": "Uninstall",
+                    "page": "cli/uninstall"
+                  },
+                  {
+                    "label": "Daemon (Legacy)",
+                    "page": "cli/daemon"
+                  }
+                ]
+              },
+              {
+                "group": "CoreFlow & Automation",
+                "pages": [
+                  {
+                    "label": "CoreFlow TaskFlows",
+                    "page": "cli/flows"
+                  },
+                  {
+                    "label": "Kanban",
+                    "page": "cli/kanban"
+                  },
+                  {
+                    "label": "Commitments",
+                    "page": "cli/commitments"
+                  },
+                  {
+                    "label": "Cron",
+                    "page": "cli/cron"
+                  },
+                  {
+                    "label": "MCP",
+                    "page": "cli/mcp"
+                  },
+                  {
                     "label": "Plugins",
                     "page": "cli/plugins"
                   },
                   {
+                    "label": "Skills",
+                    "page": "cli/skills"
+                  },
+                  {
+                    "label": "Hooks",
+                    "page": "cli/hooks"
+                  },
+                  {
+                    "label": "Webhooks",
+                    "page": "cli/webhooks"
+                  },
+                  {
+                    "label": "ACP",
+                    "page": "cli/acp"
+                  },
+                  {
+                    "label": "Browser",
+                    "page": "cli/browser"
+                  }
+                ]
+              },
+              {
+                "group": "Security & Governance",
+                "pages": [
+                  {
+                    "label": "Security",
+                    "page": "cli/security"
+                  },
+                  {
+                    "label": "Secrets & Vault",
+                    "page": "cli/secrets"
+                  },
+                  {
+                    "label": "Approvals",
+                    "page": "cli/approvals"
+                  },
+                  {
+                    "label": "Sandbox",
+                    "page": "cli/sandbox"
+                  },
+                  {
+                    "label": "Export Trajectory",
+                    "page": "cli/export-trajectory"
+                  },
+                  {
+                    "label": "Pause (E-Stop)",
+                    "page": "cli/pause"
+                  },
+                  {
+                    "label": "Resume (E-Stop)",
+                    "page": "cli/resume"
+                  }
+                ]
+              },
+              {
+                "group": "Channels, Nodes & Maintenance",
+                "pages": [
+                  {
                     "label": "Channels",
                     "page": "cli/channels"
+                  },
+                  {
+                    "label": "Bots",
+                    "page": "cli/bots"
+                  },
+                  {
+                    "label": "Message",
+                    "page": "cli/message"
+                  },
+                  {
+                    "label": "Directory",
+                    "page": "cli/directory"
+                  },
+                  {
+                    "label": "Pairing",
+                    "page": "cli/pairing"
+                  },
+                  {
+                    "label": "Nodes",
+                    "page": "cli/nodes"
+                  },
+                  {
+                    "label": "Node Host",
+                    "page": "cli/node"
+                  },
+                  {
+                    "label": "Devices",
+                    "page": "cli/devices"
+                  },
+                  {
+                    "label": "QR Pairing",
+                    "page": "cli/qr"
+                  },
+                  {
+                    "label": "DNS",
+                    "page": "cli/dns"
+                  },
+                  {
+                    "label": "Corebot (Legacy)",
+                    "page": "cli/corebot"
                   }
                 ]
               }
@@ -5298,50 +5543,67 @@ export const DOCS_CONFIG = {
     "docs/install/windows.md",
     "docs/cli/index.md",
     "docs/cli/commands.md",
-    "docs/cli/setup.md",
-    "docs/cli/onboard.md",
-    "docs/cli/configure.md",
-    "docs/cli/config.md",
-    "docs/cli/completion.md",
-    "docs/cli/doctor.md",
-    "docs/cli/dashboard.md",
-    "docs/cli/backup.md",
-    "docs/cli/reset.md",
-    "docs/cli/uninstall.md",
-    "docs/cli/update.md",
-    "docs/cli/message.md",
+    "docs/cli/acp.md",
     "docs/cli/agent.md",
     "docs/cli/agents.md",
-    "docs/cli/acp.md",
-    "docs/cli/mcp.md",
-    "docs/cli/status.md",
-    "docs/cli/health.md",
-    "docs/cli/sessions.md",
-    "docs/cli/gateway.md",
-    "docs/cli/logs.md",
-    "docs/cli/system.md",
-    "docs/cli/models.md",
-    "docs/cli/directory.md",
-    "docs/cli/nodes.md",
-    "docs/cli/node.md",
-    "docs/cli/devices.md",
     "docs/cli/approvals.md",
-    "docs/cli/sandbox.md",
-    "docs/cli/tui.md",
+    "docs/cli/auth.md",
+    "docs/cli/backup.md",
+    "docs/cli/bots.md",
+    "docs/cli/browser.md",
+    "docs/cli/channels.md",
+    "docs/cli/chat.md",
+    "docs/cli/commitments.md",
+    "docs/cli/completion.md",
+    "docs/cli/config.md",
+    "docs/cli/configure.md",
+    "docs/cli/corebot.md",
+    "docs/cli/crestodian.md",
     "docs/cli/cron.md",
+    "docs/cli/daemon.md",
+    "docs/cli/dashboard.md",
+    "docs/cli/desktop.md",
+    "docs/cli/devices.md",
+    "docs/cli/directory.md",
     "docs/cli/dns.md",
     "docs/cli/docs.md",
+    "docs/cli/doctor.md",
+    "docs/cli/export-trajectory.md",
+    "docs/cli/flows.md",
+    "docs/cli/gateway.md",
+    "docs/cli/health.md",
     "docs/cli/hooks.md",
-    "docs/cli/webhooks.md",
+    "docs/cli/kanban.md",
+    "docs/cli/logs.md",
+    "docs/cli/mcp.md",
+    "docs/cli/memory.md",
+    "docs/cli/message.md",
+    "docs/cli/migrate.md",
+    "docs/cli/model.md",
+    "docs/cli/models.md",
+    "docs/cli/node.md",
+    "docs/cli/nodes.md",
+    "docs/cli/onboard.md",
     "docs/cli/pairing.md",
-    "docs/cli/qr.md",
+    "docs/cli/pause.md",
     "docs/cli/plugins.md",
-    "docs/cli/channels.md",
-    "docs/cli/security.md",
+    "docs/cli/qr.md",
+    "docs/cli/reset.md",
+    "docs/cli/resume.md",
+    "docs/cli/sandbox.md",
     "docs/cli/secrets.md",
+    "docs/cli/security.md",
+    "docs/cli/sessions.md",
+    "docs/cli/setup.md",
     "docs/cli/skills.md",
-    "docs/cli/daemon.md",
-    "docs/cli/corebot.md",
+    "docs/cli/status.md",
+    "docs/cli/system.md",
+    "docs/cli/tui.md",
+    "docs/cli/uninstall.md",
+    "docs/cli/update.md",
+    "docs/cli/webhooks.md",
+    "docs/tools/slash-commands.md",
+    "docs/reference/cli-reference.md",
     "docs/providers/index.md",
     "docs/providers/openai.md",
     "docs/providers/anthropic.md",
