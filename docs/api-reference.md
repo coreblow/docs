@@ -1,212 +1,108 @@
-# CoreBlow Gateway — API Reference
-
-## Base URL
-
-Default: `http://127.0.0.1:3577`
-
-## Authentication
-
-Include the token in the Authorization header:
-```
-Authorization: Bearer <your-token>
-```
-
+---
+title: Gateway API Reference
+description: Complete HTTP, OpenAI-compatible, WebSocket JSON-RPC, A2A, and CoreHub API reference for the CoreBlow Gateway.
 ---
 
-## Endpoints
+# Gateway API Reference
 
-### Health Check
+Complete reference for the CoreBlow Gateway HTTP and WebSocket control plane (`127.0.0.1:18789` by default; `19001` under `--dev`).
 
-```
-GET /health
-```
+## Base URLs & Authentication
 
-**Response:**
-```json
-{
-  "status": "healthy",
-  "version": "1.0.0",
-  "uptime": 3600,
-  "timestamp": "2026-04-05T19:00:00Z"
-}
+- **HTTP API Base:** `http://127.0.0.1:18789`
+- **WebSocket Control Plane:** `ws://127.0.0.1:18789`
+- **Authentication:** Supply your Gateway token via `Authorization: Bearer <token>` on HTTP calls (or `connect.params.auth.token` during the WebSocket `hello-ok` handshake). Unauthenticated calls to protected endpoints return `401 Unauthorized` (`{"error":{"message":"Unauthorized","type":"unauthorized"}}`).
+
+```bash
+curl -fsS http://127.0.0.1:18789/health
 ```
 
----
+## HTTP Endpoints
 
-### Chat Completions
+| Method & Path | Auth | Description |
+| --- | --- | --- |
+| `GET` / `HEAD /health`, `/healthz` | Public | Liveness probe returning `{"ok":true,"status":"live"}` |
+| `GET` / `HEAD /ready`, `/readyz` | Public (details require local or Bearer auth) | Readiness probe (`200` when ready, `503` when degraded) |
+| `POST /v1/chat/completions` | Bearer (`operator.write`) | OpenAI-compatible chat completions (non-streaming JSON or SSE `stream: true`) |
+| `POST /v1/responses` | Bearer (`operator.write`) | OpenResponses HTTP endpoint |
+| `GET /v1/models` | Bearer (`operator.read`) | OpenAI-compatible model catalog list |
+| `POST /v1/embeddings` | Bearer (`operator.write`) | OpenAI-compatible vector embeddings |
+| `POST /tools/invoke` | Bearer (`operator.write` / `agent`) | Direct Gateway tool invocation (`{"ok":true,"result":...}`) |
+| `GET /.well-known/agent.json` | Public | A2A Agent Card discovery metadata |
+| `POST /a2a` | Gateway Bearer (`trusted-operator`) | A2A JSON-RPC 2.0 (`tasks/send`, `tasks/get`, `tasks/cancel`) |
+| `POST /hooks/wake`, `/hooks/agent` | `X-CoreBlow-Token` or `Authorization: Bearer` | Inbound webhook dispatchers (query-string `?token=` rejected with `400`) |
+| `GET/POST/DELETE /api/corehub/*`, `/api/cory/*` | Scoped operator Bearer + Origin check | CoreHub Storefront, `/goal`, War Room, E-Stop, Cory memory, and nodes APIs |
 
+## OpenAI-Compatible Chat Completions (`POST /v1/chat/completions`)
+
+```bash
+curl -sS -X POST http://127.0.0.1:18789/v1/chat/completions \
+  -H "Authorization: Bearer $COREBLOW_GATEWAY_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "anthropic/claude-3-7-sonnet",
+    "messages": [
+      { "role": "system", "content": "You are a concise engineering assistant." },
+      { "role": "user", "content": "Verify gateway readiness." }
+    ],
+    "stream": false
+  }'
 ```
-POST /v1/chat/completions
-```
 
-**Request Body (validated by Zod):**
-```json
-{
-  "model": "anthropic/claude-sonnet-4-20250514",
-  "messages": [
-    { "role": "system", "content": "You are a helpful assistant." },
-    { "role": "user", "content": "Hello!" }
-  ],
-  "temperature": 0.7,
-  "max_tokens": 8192,
-  "stream": false,
-  "tools": []
-}
-```
+When `"stream": true` is supplied, the Gateway streams `text/event-stream` `chat.completion.chunk` frames terminated by `data: [DONE]`.
 
-**Response:**
-```json
-{
-  "id": "chatcmpl-abc123",
-  "object": "chat.completion",
-  "model": "anthropic/claude-sonnet-4-20250514",
-  "choices": [
-    {
-      "index": 0,
-      "message": { "role": "assistant", "content": "Hello! How can I help?" },
-      "finish_reason": "stop"
+## A2A Federation (`/.well-known/agent.json` & `POST /a2a`)
+
+```bash
+# Discover agent card
+curl -fsS http://127.0.0.1:18789/.well-known/agent.json
+
+# Dispatch an A2A task over JSON-RPC 2.0
+curl -sS -X POST http://127.0.0.1:18789/a2a \
+  -H "Authorization: Bearer $COREBLOW_GATEWAY_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "jsonrpc": "2.0",
+    "id": "req-1",
+    "method": "tasks/send",
+    "params": {
+      "id": "task-101",
+      "message": { "role": "user", "parts": [{ "type": "text", "text": "Run health summary" }] }
     }
-  ],
-  "usage": {
-    "prompt_tokens": 15,
-    "completion_tokens": 8,
-    "total_tokens": 23
-  }
-}
+  }'
 ```
 
----
+Outbound A2A calls enforce `assertSafeA2aUrl` (HTTPS-only outside tests, blocks localhost/loopback/private RFC1918/link-local IPv4 and IPv6 SSRF targets) and `redactA2aOutboundText`.
 
-### Sessions
+## WebSocket JSON-RPC Control Plane
 
-#### Create Session
-```
-POST /v1/sessions
-```
+Clients connect to `ws://127.0.0.1:18789`, receive `connect.challenge`, send `connect` (`minProtocol: 3`, `maxProtocol: 3`, client metadata, Ed25519 device signature, auth token), and receive `hello-ok` containing server version, `features.methods`, `features.events`, and snapshot state.
 
-**Request:**
-```json
-{
-  "model": "anthropic/claude-sonnet-4-20250514",
-  "workspace": "/path/to/workspace",
-  "systemPrompt": "You are a coding assistant.",
-  "metadata": {}
-}
-```
+| Method | Required Scope | Purpose |
+| --- | --- | --- |
+| `health`, `status` | `operator.read` | Live Gateway health cache/probe and channel status summary |
+| `models.list` | `operator.read` | Returns `{ models, defaultModel }` (`defaultModel` is `null` if unconfigured) |
+| `commands.list` | `operator.read` | Syncs slash commands and installed skills (`surface`: `tui` \| `web` \| `gateway`) |
+| `chat.history`, `chat.send`, `chat.abort` | `operator.read` / `operator.write` | Read transcript, start streaming run, or abort active run |
+| `workspace.files`, `workspace.read` | `operator.read` | Boundary-confined workspace file tree (`120` entries, depth `2`) and `64 KB` capped preview |
+| `goals.list`, `goals.get`, `goals.set`, `goals.cancel` | `operator.read` / `operator.write` | Manage persistent CoreFlow `/goal` contracts |
+| `kanban.list`, `kanban.create`, `kanban.claim`, `kanban.update`, `kanban.complete` | `operator.read` / `operator.write` | Multi-agent SQLite WAL Kanban operations |
+| `exec.approval.resolve`, `tools.approve` | `operator.approvals` | Resolve pending tool/exec approval prompts |
 
-#### Get Session
-```
-GET /v1/sessions/:id
-```
+## Error Codes
 
-#### List Sessions
-```
-GET /v1/sessions
-```
+| HTTP Status | `error.type` | Meaning |
+| :---: | :--- | :--- |
+| `400` | `invalid_request_error` | Malformed JSON or invalid request parameters |
+| `401` | `unauthorized` | Missing or invalid Bearer/Gateway credentials |
+| `403` | `forbidden` | Insufficient operator scope (`missing scope: <scope>`) or disallowed Origin |
+| `404` | — | Unknown route or resource |
+| `413` | `invalid_request_error` | Request body exceeds configured byte cap |
+| `429` | `rate_limited` | Auth failure rate limit exceeded (includes `Retry-After`) |
 
-#### Delete Session
-```
-DELETE /v1/sessions/:id
-```
+## Related
 
----
-
-### Exec Approval
-
-```
-POST /v1/exec-approval
-```
-
-**Request:**
-```json
-{
-  "sessionId": "session-123",
-  "command": "npm test",
-  "approved": true
-}
-```
-
----
-
-### Cron Jobs
-
-#### Create Cron
-```
-POST /v1/cron
-```
-
-**Request:**
-```json
-{
-  "name": "daily-summary",
-  "schedule": "0 9 * * *",
-  "prompt": "Summarize today's activity",
-  "active": true
-}
-```
-
-#### List Crons
-```
-GET /v1/cron
-```
-
-#### Delete Cron
-```
-DELETE /v1/cron/:id
-```
-
----
-
-## Error Handling
-
-All errors follow this format:
-```json
-{
-  "error": {
-    "type": "validation_error",
-    "message": "Invalid model parameter",
-    "details": [
-      { "path": "model", "message": "must be a non-empty string" }
-    ]
-  }
-}
-```
-
-**Error Types:**
-| Type | HTTP Code | Description |
-|------|-----------|-------------|
-| `validation_error` | 400 | Request body fails Zod validation |
-| `auth_error` | 401 | Missing or invalid authentication |
-| `forbidden` | 403 | Insufficient RBAC permissions |
-| `not_found` | 404 | Resource not found |
-| `rate_limited` | 429 | Token bucket exhausted |
-| `internal_error` | 500 | Unexpected server error |
-
-## WebSocket API
-
-```
-ws://127.0.0.1:3577/ws
-```
-
-### Events
-
-| Event | Direction | Description |
-|-------|-----------|-------------|
-| `message` | Client → Server | Send user message |
-| `response` | Server → Client | Assistant response chunk |
-| `tool_use` | Server → Client | Tool execution notification |
-| `tool_result` | Server → Client | Tool execution result |
-| `error` | Server → Client | Error event |
-| `heartbeat` | Both | Connection keepalive |
-
-### Message Format
-
-```json
-{
-  "type": "message",
-  "sessionId": "session-123",
-  "data": {
-    "content": "Hello, assistant!"
-  }
-}
-```
+- [Gateway Overview](/gateway)
+- [WebSocket API](/api/websocket-api)
+- [Gateway Authentication](/gateway/authentication-gw)
+- [Web Control UI](/web/web-ui)

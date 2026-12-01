@@ -47,8 +47,6 @@
         "docs/network.md",
         "docs/proxy-config.md",
         "docs/offline-mode.md",
-        "docs/reference/api-v1.md",
-        "docs/reference/api-v2.md",
         "docs/reference/event-format.md",
         "docs/reference/health-format.md",
         "docs/reference/log-format.md",

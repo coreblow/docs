@@ -97,15 +97,14 @@ test("fails closed (exit 1) when a file matches more than one pillar", (t) => {
 
 test("fails closed (exit 1) when baseline contains stale entry for completed file", (t) => {
   const tmpDir = createTempRepoFixture(t);
-  // Complete an existing stub without updating docs-stub-baseline.json
-  const target = path.join(tmpDir, "docs", "gateway", "index.md");
-  const richContent =
-    "---\ntitle: Gateway Overview\n---\n\n# Gateway Overview\n\n## Architecture\n\n" +
-    "Detailed gateway control plane documentation covering routing, authentication, and health checks. ".repeat(
-      6,
-    ) +
-    "\n";
-  fs.writeFileSync(target, richContent, "utf8");
+  // Add a known completed rich file as a stale entry in tmpDir's baseline
+  const baselinePath = path.join(tmpDir, "scripts", "docs-stub-baseline.json");
+  const baseline = JSON.parse(fs.readFileSync(baselinePath, "utf8"));
+  if (!baseline.includes("docs/gateway/index.md")) {
+    baseline.push("docs/gateway/index.md");
+    baseline.sort();
+  }
+  fs.writeFileSync(baselinePath, JSON.stringify(baseline, null, 2), "utf8");
 
   const res = runChecker(tmpDir);
   assert.notEqual(res.status, 0, "Expected non-zero exit for stale baseline entry");
