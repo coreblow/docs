@@ -450,6 +450,231 @@
             ]
           },
           {
+            "tab": "Providers",
+            "groups": [
+              {
+                "group": "Overview & Guides",
+                "pages": [
+                  {
+                    "label": "Providers Overview",
+                    "page": "providers/index"
+                  },
+                  {
+                    "label": "Model Selection Guide",
+                    "page": "providers/model-selection-guide"
+                  },
+                  {
+                    "label": "Provider Comparison",
+                    "page": "providers/provider-comparison"
+                  },
+                  {
+                    "label": "Reliability & Daybreak",
+                    "page": "providers/provider-reliability"
+                  },
+                  {
+                    "label": "Local Models Guide",
+                    "page": "providers/local-models-guide"
+                  },
+                  {
+                    "label": "Custom Models & Endpoints",
+                    "page": "custom-models"
+                  },
+                  {
+                    "label": "Custom Provider Tutorial",
+                    "page": "start/custom-provider"
+                  },
+                  {
+                    "label": "Embedding Providers",
+                    "page": "providers/embedding-providers"
+                  },
+                  {
+                    "label": "Audio & Speech Providers",
+                    "page": "providers/audio-providers"
+                  },
+                  {
+                    "label": "Vision Providers",
+                    "page": "providers/vision-providers"
+                  }
+                ]
+              },
+              {
+                "group": "Supported Model Providers",
+                "pages": [
+                  {
+                    "label": "Anthropic",
+                    "page": "providers/anthropic"
+                  },
+                  {
+                    "label": "OpenAI",
+                    "page": "providers/openai"
+                  },
+                  {
+                    "label": "Google Gemini",
+                    "page": "providers/google"
+                  },
+                  {
+                    "label": "Ollama (Local)",
+                    "page": "providers/ollama"
+                  },
+                  {
+                    "label": "DeepSeek",
+                    "page": "providers/deepseek"
+                  },
+                  {
+                    "label": "Groq",
+                    "page": "providers/groq"
+                  },
+                  {
+                    "label": "OpenRouter",
+                    "page": "providers/openrouter"
+                  },
+                  {
+                    "label": "Amazon Bedrock",
+                    "page": "providers/bedrock"
+                  },
+                  {
+                    "label": "Google Vertex AI",
+                    "page": "providers/vertex"
+                  },
+                  {
+                    "label": "Azure OpenAI (Foundry)",
+                    "page": "providers/azure-openai"
+                  },
+                  {
+                    "label": "Mistral",
+                    "page": "providers/mistral"
+                  },
+                  {
+                    "label": "xAI Grok",
+                    "page": "providers/xai-grok"
+                  },
+                  {
+                    "label": "MiniMax",
+                    "page": "providers/minimax"
+                  },
+                  {
+                    "label": "Qwen",
+                    "page": "providers/qwen-provider"
+                  },
+                  {
+                    "label": "Moonshot (Kimi)",
+                    "page": "providers/moonshot"
+                  },
+                  {
+                    "label": "Together AI",
+                    "page": "providers/together"
+                  },
+                  {
+                    "label": "Fireworks AI",
+                    "page": "providers/fireworks"
+                  },
+                  {
+                    "label": "Cerebras",
+                    "page": "providers/cerebras"
+                  },
+                  {
+                    "label": "Cloudflare AI Gateway",
+                    "page": "providers/cloudflare-ai"
+                  },
+                  {
+                    "label": "DeepInfra",
+                    "page": "providers/deepinfra"
+                  },
+                  {
+                    "label": "Hugging Face",
+                    "page": "providers/huggingface"
+                  },
+                  {
+                    "label": "LiteLLM",
+                    "page": "providers/litellm"
+                  },
+                  {
+                    "label": "NVIDIA NIM",
+                    "page": "providers/nvidia-nim"
+                  },
+                  {
+                    "label": "Perplexity Provider",
+                    "page": "providers/perplexity"
+                  },
+                  {
+                    "label": "StepFun",
+                    "page": "providers/stepfun"
+                  },
+                  {
+                    "label": "Zhipu AI (Z.AI)",
+                    "page": "providers/zhipu"
+                  }
+                ]
+              },
+              {
+                "group": "Search, Speech & Workflows",
+                "pages": [
+                  {
+                    "label": "Brave Search",
+                    "page": "brave-search"
+                  },
+                  {
+                    "label": "Perplexity Search",
+                    "page": "perplexity"
+                  },
+                  {
+                    "label": "OpenProse (/prose)",
+                    "page": "prose"
+                  },
+                  {
+                    "label": "Text-to-Speech (TTS)",
+                    "page": "tts"
+                  }
+                ]
+              },
+              {
+                "group": "Model Routing & Parameters",
+                "pages": [
+                  {
+                    "label": "Providers Architecture",
+                    "page": "concepts/providers"
+                  },
+                  {
+                    "label": "Provider Abstraction Design",
+                    "page": "design/provider-abstraction"
+                  },
+                  {
+                    "label": "Function Calling & Tool Search",
+                    "page": "concepts/function-calling"
+                  },
+                  {
+                    "label": "Streaming Architecture",
+                    "page": "concepts/streaming"
+                  },
+                  {
+                    "label": "Token Counting & Caching",
+                    "page": "concepts/token-counting"
+                  },
+                  {
+                    "label": "Fine-Tuning vs. Cory & EvoLoop",
+                    "page": "concepts/fine-tuning-concept"
+                  },
+                  {
+                    "label": "Temperature",
+                    "page": "concepts/temperature"
+                  },
+                  {
+                    "label": "Top-P",
+                    "page": "concepts/top-p"
+                  },
+                  {
+                    "label": "Frequency Penalty",
+                    "page": "concepts/frequency-penalty"
+                  },
+                  {
+                    "label": "Presence Penalty",
+                    "page": "concepts/presence-penalty"
+                  }
+                ]
+              }
+            ]
+          },
+          {
             "tab": "CoreHub",
             "groups": [
               {
@@ -925,6 +1150,27 @@
                     "page": "reference/error-format"
                   }
                 ]
+              },
+              {
+                "group": "Providers, Routing & Debugging",
+                "pages": [
+                  {
+                    "label": "Models Reference",
+                    "page": "reference/models-reference"
+                  },
+                  {
+                    "label": "Provider Format",
+                    "page": "reference/provider-format"
+                  },
+                  {
+                    "label": "Routing Reference",
+                    "page": "reference/routing-reference"
+                  },
+                  {
+                    "label": "Provider Debugging",
+                    "page": "debug/provider-debug"
+                  }
+                ]
               }
             ]
           },
@@ -1058,6 +1304,56 @@
     "docs/providers/anthropic.md",
     "docs/providers/google.md",
     "docs/providers/ollama.md",
+    "docs/providers/azure-openai.md",
+    "docs/providers/bedrock.md",
+    "docs/providers/cerebras.md",
+    "docs/providers/cloudflare-ai.md",
+    "docs/providers/deepinfra.md",
+    "docs/providers/deepseek.md",
+    "docs/providers/fireworks.md",
+    "docs/providers/groq.md",
+    "docs/providers/huggingface.md",
+    "docs/providers/litellm.md",
+    "docs/providers/minimax.md",
+    "docs/providers/mistral.md",
+    "docs/providers/moonshot.md",
+    "docs/providers/nvidia-nim.md",
+    "docs/providers/openrouter.md",
+    "docs/providers/perplexity.md",
+    "docs/providers/qwen-provider.md",
+    "docs/providers/stepfun.md",
+    "docs/providers/together.md",
+    "docs/providers/vertex.md",
+    "docs/providers/xai-grok.md",
+    "docs/providers/zhipu.md",
+    "docs/providers/audio-providers.md",
+    "docs/providers/embedding-providers.md",
+    "docs/providers/local-models-guide.md",
+    "docs/providers/model-selection-guide.md",
+    "docs/providers/provider-comparison.md",
+    "docs/providers/provider-reliability.md",
+    "docs/providers/vision-providers.md",
+    "docs/custom-models.md",
+    "docs/brave-search.md",
+    "docs/perplexity.md",
+    "docs/prose.md",
+    "docs/tts.md",
+    "docs/concepts/fine-tuning-concept.md",
+    "docs/concepts/frequency-penalty.md",
+    "docs/concepts/function-calling.md",
+    "docs/concepts/presence-penalty.md",
+    "docs/concepts/providers.md",
+    "docs/concepts/streaming.md",
+    "docs/concepts/temperature.md",
+    "docs/concepts/token-counting.md",
+    "docs/concepts/top-p.md",
+    "docs/design/provider-abstraction.md",
+    "docs/debug/provider-debug.md",
+    "docs/reference/models-reference.md",
+    "docs/reference/provider-api.md",
+    "docs/reference/provider-format.md",
+    "docs/reference/routing-reference.md",
+    "docs/start/custom-provider.md",
     "docs/channels/index.md",
     "docs/channels/discord.md",
     "docs/channels/slack.md",

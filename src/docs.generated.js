@@ -325,8 +325,8 @@ export const DOCS = [
     "route": "/brave-search",
     "path": "docs/brave-search.md",
     "section": "overview",
-    "summary": "Use Brave Search as a tool.",
-    "content": "# Brave Search Integration\n\nUse Brave Search as a tool."
+    "summary": "Connect CoreBlow's `web_search` tool (`src/web-search/runtime.ts` and `extensions/brave`) to the Brave Search API for fast, independent web results inside agent sessions and CoreFlow research tasks.",
+    "content": "# Brave Search Integration\n\nConnect CoreBlow's `web_search` tool (`src/web-search/runtime.ts` and `extensions/brave`) to the Brave Search API for fast, independent web results inside agent sessions and CoreFlow research tasks.\n\n## Configuration (`coreblow.json` & Environment)\n\nSet `BRAVE_API_KEY` cleanly in your environment or reference it in `coreblow.json`:\n\n```json5\n{\n  tools: {\n    web: {\n      search: {\n        enabled: true,\n        provider: \"brave\",\n        apiKey: \"${BRAVE_API_KEY}\"\n      }\n    }\n  }\n}\n```\n\nOr run `coreblow configure --section web` to bind your API key interactively and verify credential resolution (`src/web-search/credential-resolver.ts`).\n\n## Auto-Detection & Sandboxed Execution\n\n`sortWebSearchProvidersForAutoDetect` discovers configured search credentials automatically across Brave, Perplexity, Exa, Tavily, DuckDuckGo, and SearXNG (`extensions/*`). Inside sandboxed sessions (`resolveWebSearchEnabled`), web search honors configured policy allowlists and SSRF domain rules cleanly.\n\n## Related Documentation\n\n- [Perplexity Integration](/perplexity)\n- [Search API](/api/search-api)\n- [Environment Variables](/reference/env-vars)"
   },
   {
     "title": "Changelog Guide",
@@ -1665,28 +1665,28 @@ export const DOCS = [
     "content": "# Few-Shot & Trajectory Examples\n\nInstead of hardcoding brittle inline examples into global system prompts, CoreBlow turns concrete execution traces into scoped, reusable **EvoLoop skills** and reference examples loaded only when relevant.\n\n## Structured Few-Shot Conditioning via `SKILL.md`\n\nWhen an agent repeatedly solves a domain workflow (for example database migrations, release checks, or structured JSON transforms), EvoLoop (`distillTrajectoryToSkillCandidate`) extracts the exact tool sequence and formatting conventions into a versioned `~/.coreblow/skills/<slug>/SKILL.md` file:\n\n- Examples stay out of unrelated conversations, preserving context headroom.\n- Bayesian Wilson scoring (`z = 1.28`) tracks whether those examples actually improve real-world turn success rates before promoting candidates to `verified_active`.\n- User corrections pasted during interactive sessions guide `userCorrection` refinement cleanly.\n\n## Inline Formatting & Schema Contracts\n\nWhen instructing agents on deterministic JSON or report shapes, include `1`–`3` minimal counter-example + target-example pairs directly inside task briefs or `AGENTS.md` sections, keeping instructions concise and unambiguous.\n\n## Related Documentation\n\n- [EvoLoop & Cognitive Skills](/concepts/skills)\n- [Prompt Engineering](/concepts/prompt-engineering)\n- [Zero-Shot Workflows](/concepts/zero-shot)"
   },
   {
-    "title": "Fine Tuning Concept",
+    "title": "Fine-Tuning vs. Cory Memory & EvoLoop",
     "route": "/concepts/fine-tuning-concept",
     "path": "docs/concepts/fine-tuning-concept.md",
     "section": "concepts",
-    "summary": "",
-    "content": "# Fine Tuning Concept\n\n## Overview\n\n## How it works\n\n## Best Practices\n\n## Examples\n```python\n# Example usage\n```"
+    "summary": "CoreBlow does not require hosted fine-tuning loops to adapt agents to your repositories, APIs, or coding standards. Instead, CoreBlow achieves continuous specialization natively through three complementary mechanisms:",
+    "content": "# Fine-Tuning vs. Cory Memory & EvoLoop\n\nCoreBlow does not require hosted fine-tuning loops to adapt agents to your repositories, APIs, or coding standards. Instead, CoreBlow achieves continuous specialization natively through three complementary mechanisms:\n\n## 1. Procedural Adaptation via EvoLoop (`SKILL.md` V2)\n\nRecurring multi-step tool sequences distill automatically from successful trajectories into `~/.coreblow/skills/<slug>/SKILL.md` scored via Bayesian Wilson bounds (`z = 1.28`) — adapting agent behavior instantly across every model provider without retraining weights.\n\n## 2. Factual Grounding via Cory & `RAGPipeline`\n\nRepository architecture notes, team constraints (`CONSTRAINTS.md`), and indexed code docs load dynamically via SQLite `FTS5`/BM25 + RRF vector retrieval (`rag-runtime`), ensuring up-to-the-minute knowledge without stale model snapshots.\n\n## 3. Custom Fine-Tuned Weights via Custom Endpoints\n\nIf your team trains domain-specific LoRA or full-weight checkpoints externally (for example hosted on Ollama, vLLM, Fireworks, Together, or Amazon Bedrock), register them in seconds under `models.providers` in `~/.coreblow/coreblow.json` (`custom-models.md`).\n\n## Related Documentation\n\n- [EvoLoop & Cognitive Skills](/concepts/skills)\n- [RAG Pipeline Architecture](/concepts/rag)\n- [Custom Models & Endpoints](/custom-models)"
   },
   {
     "title": "Frequency Penalty",
     "route": "/concepts/frequency-penalty",
     "path": "docs/concepts/frequency-penalty.md",
     "section": "concepts",
-    "summary": "",
-    "content": "# Frequency Penalty\n\n## Overview\n\n## How it works\n\n## Best Practices\n\n## Examples\n```python\n# Example usage\n```"
+    "summary": "`frequency_penalty` (typically `-2.0` to `2.0`, default `0.0`) penalizes tokens proportionally to how many times they have already appeared in the completion so far — discouraging verbatim loops.",
+    "content": "# Frequency Penalty\n\n`frequency_penalty` (typically `-2.0` to `2.0`, default `0.0`) penalizes tokens proportionally to how many times they have already appeared in the completion so far — discouraging verbatim loops.\n\n## When to Enable (and When to Avoid)\n\n- **Long-form writing & summaries**: Mild positive penalties (`0.1`–`0.4`) reduce repetitive transitions.\n- **Code generation & structured JSON (`coding` tier)**: Keep `frequency_penalty: 0.0` so recurring syntax tokens (`}`, `const`, `return`, JSON field keys) are never penalized during long file edits.\n\n## Passing via OpenAI HTTP API\n\n```json\n{\n  \"model\": \"openai/gpt-4o\",\n  \"frequency_penalty\": 0.2,\n  \"messages\": [{ \"role\": \"user\", \"content\": \"Draft concise release highlights.\" }]\n}\n```\n\nProvider adapters automatically omit unsupported penalty parameters when targeting endpoints (such as Anthropic Messages or reasoning models) that do not expose frequency penalties.\n\n## Related Documentation\n\n- [Presence Penalty](/concepts/presence-penalty)\n- [Temperature Sampling](/concepts/temperature)\n- [OpenAI Compatibility](/gateway/openai-compat)"
   },
   {
-    "title": "Function Calling",
+    "title": "Function Calling & Cache-Preserving Tool Search",
     "route": "/concepts/function-calling",
     "path": "docs/concepts/function-calling.md",
     "section": "concepts",
-    "summary": "Function Calling is a core concept in CoreBlow.",
-    "content": "# Function Calling\n\nFunction Calling is a core concept in CoreBlow.\n\n## Overview\n\n## How it works\n\n## Configuration\n\n## Examples"
+    "summary": "CoreBlow exposes built-in tools, plugin extensions, and external MCP servers through JSON-schema function calling, pairing direct core tools with a **Cache-Preserving 3-Bridge Tool Search** (`src/agents/tool-search/`) wh",
+    "content": "# Function Calling & Cache-Preserving Tool Search\n\nCoreBlow exposes built-in tools, plugin extensions, and external MCP servers through JSON-schema function calling, pairing direct core tools with a **Cache-Preserving 3-Bridge Tool Search** (`src/agents/tool-search/`) when large tool catalogs would bloat prompt prefixes.\n\n## Cache-Preserving 3-Bridge Tool Search (`src/agents/tool-search/`)\n\nLoading dozens of deferred MCP or plugin tool schemas eagerly on every turn consumes thousands of tokens and breaks prompt KV caching whenever plugins load or unload. CoreBlow solves this with `DEFAULT_TOOL_SEARCH_CORE_TOOLS`:\n\n1. Keep compact core tools (`read`, `write`, `memory_search`) plus the 3 stateless bridge tools active (`TOOL_SEARCH_BRIDGE_NAMES`):\n   - `tool_search` (`query`, `limit` 1–25): Searches deferred tools by keyword and returns compact matching summaries across selectable listing tiers (`full`, `names`, `bare`).\n   - `tool_describe` (`names[]`): Hydrates exact parameter JSON schemas on demand only for tools the agent intends to call.\n   - `tool_call` (`name`, `arguments`): Dispatches the target tool cleanly after passing fail-closed policy checks.\n2. `buildStatelessToolCatalog` computes live policy-filtered catalogs deterministically without mutating static system prefixes across turns.\n\n## Fail-Closed RBAC Authorizer (`createToolSearchAuthorizer`)\n\nBefore `tool_call` executes any deferred tool, `createToolSearchAuthorizer` (`src/agents/tool-search/authorizer.ts`) enforces effective agent tool policies, group channel policies, subagent session restrictions, and `PersistentRbacStore` (`rbac.db`) bindings identically to eager tool invocation.\n\n## Related Documentation\n\n- [Tool API](/api/tool-api)\n- [Permissions Reference](/reference/permissions-reference)\n- [Token Counting](/concepts/token-counting)"
   },
   {
     "title": "Gateway Architecture Concept",
@@ -1757,8 +1757,8 @@ export const DOCS = [
     "route": "/concepts/presence-penalty",
     "path": "docs/concepts/presence-penalty.md",
     "section": "concepts",
-    "summary": "",
-    "content": "# Presence Penalty\n\n## Overview\n\n## How it works\n\n## Best Practices\n\n## Examples\n```python\n# Example usage\n```"
+    "summary": "`presence_penalty` (`-2.0` to `2.0`, default `0.0`) applies a flat penalty to any token that has appeared at least once in the generated output, nudging models toward unexplored concepts rather than repeating identical t",
+    "content": "# Presence Penalty\n\n`presence_penalty` (`-2.0` to `2.0`, default `0.0`) applies a flat penalty to any token that has appeared at least once in the generated output, nudging models toward unexplored concepts rather than repeating identical topics.\n\n## Practical Guidelines\n\n- **`0.0` (Default — recommended for tools & coding)**: Ensures predictable tool calls, exact identifiers, and faithful repetition of repository symbol names.\n- **`0.2` – `0.6` (Exploration & brainstorming)**: Useful when listing diverse test scenarios, edge cases, or architectural alternatives.\n\nPass `presence_penalty` cleanly on `/v1/chat/completions` payloads or custom provider configurations (`models.providers`) targeting OpenAI, DeepSeek, Groq, or vLLM backends:\n\n```json\n{\n  \"model\": \"deepseek/deepseek-chat\",\n  \"presence_penalty\": 0.3,\n  \"messages\": [{ \"role\": \"user\", \"content\": \"List orthogonal failure modes for queue workers.\" }]\n}\n```\n\n## Related Documentation\n\n- [Frequency Penalty](/concepts/frequency-penalty)\n- [Top-P (Nucleus) Sampling](/concepts/top-p)\n- [OpenAI Compatibility](/gateway/openai-compat)"
   },
   {
     "title": "Prompt Engineering in CoreBlow",
@@ -1769,12 +1769,12 @@ export const DOCS = [
     "content": "# Prompt Engineering in CoreBlow\n\nEffective prompting in CoreBlow replaces brittle mega-prompts with composable, version-controlled Markdown instructions verified continuously by EvoLoop metrics and CoreFlow gates.\n\n## Separation of Concerns\n\nSplit agent instructions cleanly across dedicated artifacts:\n\n- **`AGENTS.md` / `CONSTRAINTS.md`**: Repository conventions, coding standards, security rules, and immutable constraints injected across every turn.\n- **`SOUL.md` & `IDENTITY.md`**: Agent voice, persona boundaries, and role identity.\n- **`SKILL.md` V2 blueprints**: Procedural workflows synthesized or authored under `~/.coreblow/skills/<slug>/SKILL.md` and activated automatically only when task intents match.\n- **Standing `/goal` Contracts**: Iterative verification criteria (`done` / `continue` / `wait`) evaluated across multi-turn CoreFlow loops.\n\n## Verification-First Patterns\n\n1. State concrete verification commands (`pnpm check`, `pnpm test`, `tsgo --noEmit`) inside `/goal` objectives or `AGENTS.md` rather than asking models for subjective self-assessments.\n2. Isolate research, coding, auditing, and verification steps across distinct `WarRoomRole` personas (`ROLE_ALLOWED_TOOLSETS`) so prompts stay concise and tool surfaces stay tight.\n3. Lock battle-tested workflow skills (`locked: true` -> `SKILL_LOCKED`) once verified against regressions.\n\n## Related Documentation\n\n- [System Prompts](/concepts/system-prompts)\n- [EvoLoop & Cognitive Skills](/concepts/skills)\n- [Workspace Templates](/reference/templates/AGENTS)"
   },
   {
-    "title": "Providers",
+    "title": "Providers Concept",
     "route": "/concepts/providers",
     "path": "docs/concepts/providers.md",
     "section": "concepts",
-    "summary": "Providers is a core concept in CoreBlow.",
-    "content": "# Providers\n\nProviders is a core concept in CoreBlow.\n\n## Overview\n\n## How it works\n\n## Configuration\n\n## Examples"
+    "summary": "CoreBlow abstracts model APIs behind a unified `ProviderRegistry` (`src/providers/provider-registry.ts`), letting agents switch seamlessly between Anthropic, OpenAI, Google Gemini, DeepSeek, Groq, Ollama, vLLM, and OpenA",
+    "content": "# Providers Concept\n\nCoreBlow abstracts model APIs behind a unified `ProviderRegistry` (`src/providers/provider-registry.ts`), letting agents switch seamlessly between Anthropic, OpenAI, Google Gemini, DeepSeek, Groq, Ollama, vLLM, and OpenAI-compatible gateways without rewriting prompts or tools.\n\n## Model-Agnostic First-Run Posture\n\nCoreBlow never silently hardcodes a default third-party provider when unconfigured (`defaultModel` returns `null` until you choose a model via `coreblow model`, `coreblow onboard`, or `coreblow.json`). Combined with `COREBLOW_STATE_DIR`, multiple isolated projects or CI runs never collide over provider credentials.\n\n## Credential Pooling & Cooldown Rotation\n\nUnder `src/providers/credential-pool.ts`, operators can register multiple API keys or OAuth profiles per provider:\n\n- Rate-limited (`429`) profiles enter exponential cooldown automatically while healthy pool keys take over transparently.\n- Masking utilities (`maskApiKey`) ensure Control UI status views (`/api/corehub/providers/pools`) never leak plaintext keys.\n\n## Live Endpoint Probing & Failover\n\n`DefaultModelReadiness` and `probeLocalOllamaModels` verify active configuration continuously before running turns, failing over along `agents.defaults.model.fallbacks` or Daybreak quota windows when primary limits tighten.\n\n## Related Documentation\n\n- [Model Providers Overview](/providers/index)\n- [Provider Abstraction Design](/design/provider-abstraction)\n- [Provider Debugging](/debug/provider-debug)"
   },
   {
     "title": "RAG Pipeline Architecture",
@@ -1789,8 +1789,8 @@ export const DOCS = [
     "route": "/concepts/routing",
     "path": "docs/concepts/routing.md",
     "section": "concepts",
-    "summary": "CoreBlow's **Adaptive Decision Router** (`src/providers/`) routes model requests across **8 execution/provider backends** and **6 task tiers**, maintaining active sessions automatically when provider quotas or rate limit",
-    "content": "# Adaptive Decision Router & Daybreak Failover\n\nCoreBlow's **Adaptive Decision Router** (`src/providers/`) routes model requests across **8 execution/provider backends** and **6 task tiers**, maintaining active sessions automatically when provider quotas or rate limits tighten.\n\n## Task Tiers\n\nRequests are matched to configured provider models by capability tier:\n\n- `fast` — Low-latency classification, summaries, and lightweight tool steps.\n- `deep` — Complex multi-step reasoning and architectural planning.\n- `local` — Privacy-first local inference (e.g., Ollama) with zero external egress.\n- `coding` — Code generation, refactoring, and diff review.\n- `vision` — Image understanding and multimodal inspection.\n- `decision` — Structured routing, policy evaluation, and coordinator arbitration.\n\n## Daybreak Quota Failover\n\nWhen a primary cloud provider hits rate limits, quota caps, or transient outages:\n\n1. The credential pool marks the exhausted key/endpoint with cooldown backoff.\n2. **Daybreak failover** reroutes the turn to the next healthy fallback cloud model or local Ollama endpoint without dropping session context.\n3. Mid-session manual overrides remain available at any time via `/model` in the TUI, Desktop, or messaging channels.\n\n## Related\n\n- [Architecture Overview](/architecture)\n- [Providers](/providers)\n- [Configuration](/configuration)"
+    "summary": "CoreBlow's **Adaptive Decision Router** (`src/providers/decision-router.ts`) routes model requests across configured cloud and sovereign local backends using **6 task tiers** and automatic **Daybreak quota-window failove",
+    "content": "# Adaptive Decision Router & Daybreak Failover\n\nCoreBlow's **Adaptive Decision Router** (`src/providers/decision-router.ts`) routes model requests across configured cloud and sovereign local backends using **6 task tiers** and automatic **Daybreak quota-window failover** when 5h/24h token windows exhaust or hit rate-limit cooldowns.\n\n## Six Task Tiers (`SubagentRouteTier`)\n\nRequests classify cleanly into explicit capability tiers (`DEFAULT_TIER_ROUTES`):\n\n- `fast` — Low-latency classification, summaries, and lightweight tool steps.\n- `deep` — Multi-step architectural reasoning and deep debugging.\n- `local` — Privacy-first local inference (`ollama` / `vllm`) with zero external network egress.\n- `coding` — Code generation, refactoring, and diff analysis.\n- `vision` — Image inspection and multimodal screenshot analysis.\n- `decision` — Structured routing, policy evaluation, and coordinator arbitration.\n\n## Daybreak Quota Failover (`UsageWindowGauge`)\n\nWhen a primary cloud provider approaches its rolling 5h/24h usage window limit or enters `cooldownUntilMs`:\n\n1. **Daybreak Failover** switches the run seamlessly to the tier's configured `fallbackProviderId` / `fallbackModelId` (`daybreakSwitched: true`).\n2. If cloud fallbacks are unavailable or exhausted, Daybreak degrades safely to local `ollama` (`localModel`) or `vllm/default` rather than failing the user's session.\n3. Operators can override active models anytime mid-session via `/model` or `coreblow model`.\n\n## Related Documentation\n\n- [Routing Reference](/reference/routing-reference)\n- [Model Providers Overview](/providers/index)\n- [Provider Reliability](/providers/provider-reliability)"
   },
   {
     "title": "Semantic Search",
@@ -1817,12 +1817,12 @@ export const DOCS = [
     "content": "# Cory EvoLoop & Cognitive Skills\n\n**EvoLoop** (`src/learning/skill-synthesizer-service.ts` and `src/learning/dop-skill-distiller.ts`) is CoreBlow's self-improving cognitive skill framework. It turns successful agent trajectories into verified `SKILL.md` V2 blueprints under `~/.coreblow/skills/` while enforcing strict mathematical fitness scoring and zero-trust security boundaries.\n\n## Skill Lifecycle & Bayesian Wilson Scoring (`z = 1.28`)\n\nSkills progress safely through a 5-state machine (`candidate` -> `canary` -> `verified_active` -> `deprecated` / `quarantined`):\n\n- **Statistical promotion**: Candidate skills are evaluated using the Wilson lower bound with `z = 1.28` (`computeWilsonLowerBound`), ensuring noisy one-off luck never promotes brittle instructions.\n- **Automatic rollback circuit breaker**: `shouldAutoRollbackSkill` reverts a skill revision automatically if `consecutiveFailures >= 2` or `(invocations >= 3 && wilsonScore < 0.35)`.\n- **`SKILL_LOCKED` immutability**: Critical or human-certified skills locked via `locked: true` (`/api/corehub/skills/lock`) reject overwrite and automated rollback mutations with `SKILL_LOCKED`.\n\n## 3-Gate Zero-Trust Security Verification\n\nBefore any distilled or imported skill enters `learned/`, `CorySkillSynthesizerService` enforces three mandatory gates:\n\n1. **Public Trust Zone Quarantine**: Trajectories from Zone 0 public/group channels (`isZone0PublicTrajectory`) cannot promote untrusted instructions silently.\n2. **AST Static Security Guard (`scanSource` / `auditSkillSecurity`)**: Blocks critical threats (`dangerous-exec`, `dynamic-code-execution`, `crypto-mining`, `env-harvesting`, `secret-leak-detected`).\n3. **Raw Secret Redaction Guard (`RAW_SECRET_PATTERNS`)**: Rejects skills containing hardcoded API keys or tokens before disk persistence.\n\n## Opt-In Skill Curator (Archive-Only Safety)\n\nCoreBlow's background Skill Curator (`src/agents/skills/curator.ts`) is strictly opt-in and **never deletes skills** from disk — inactive non-pinned/non-locked entries transition safely from `active` to `stale` (`CURATOR_DEFAULT_STALE_AFTER_DAYS = 14`) and then `archived` (`CURATOR_DEFAULT_ARCHIVE_AFTER_DAYS = 30`) with backup snapshots preserved in `curator-state.json`.\n\n## Related Documentation\n\n- [Tutorial: Your First Skill](/start/first-skill)\n- [Skill Format Reference](/reference/skill-format)\n- [Skill Browser](/web/skill-browser)"
   },
   {
-    "title": "Streaming",
+    "title": "Streaming Architecture",
     "route": "/concepts/streaming",
     "path": "docs/concepts/streaming.md",
     "section": "concepts",
-    "summary": "Streaming is a core concept in CoreBlow.",
-    "content": "# Streaming\n\nStreaming is a core concept in CoreBlow.\n\n## Overview\n\n## How it works\n\n## Configuration\n\n## Examples"
+    "summary": "CoreBlow normalizes streaming token deltas, reasoning blocks, and tool calls across heterogeneous upstream SDKs (`src/providers/dop-openai-stream.ts`), delivering smooth low-latency output to CLI, Web Control UI, and HTT",
+    "content": "# Streaming Architecture\n\nCoreBlow normalizes streaming token deltas, reasoning blocks, and tool calls across heterogeneous upstream SDKs (`src/providers/dop-openai-stream.ts`), delivering smooth low-latency output to CLI, Web Control UI, and HTTP clients.\n\n## Upstream-to-Client Streaming Flow\n\n1. **Provider Adapter**: Reads SSE / HTTP chunks from Anthropic, OpenAI, Gemini, DeepSeek, Groq, or Ollama and emits typed text, `<think>`, tool-call, and usage frames.\n2. **Channel & UI Filtering**: Web Control UI (`chat` tab) renders live markdown + collapsible reasoning sections via WebSocket `chat` (`state: \"delta\"` -> `\"final\"`), whereas external messaging channels buffer safely and suppress raw reasoning leaks.\n3. **OpenAI HTTP Gateway**: `/v1/chat/completions` and `/v1/responses` flush SSE `chat.completion.chunk` frames directly and terminate cleanly with `data: [DONE]`.\n\n## Instant Abort Propagation (`chat.abort`)\n\nPressing Escape in TUI, clicking Stop in Web Chat, or invoking `chat.abort` propagates an `AbortSignal` all the way down to the active provider HTTP stream and in-flight sandbox tool processes cleanly.\n\n## Related Documentation\n\n- [Streaming API](/api/streaming-api)\n- [Stream Format Reference](/reference/stream-format)\n- [Gateway Streaming](/gateway/streaming-gw)"
   },
   {
     "title": "System Prompts",
@@ -1833,20 +1833,20 @@ export const DOCS = [
     "content": "# System Prompts\n\nCoreBlow constructs deterministic system prompts (`src/agents/system-prompt.ts`) from modular workspace files, curated Cory snapshots, enabled tool schemas, and active runtime context — keeping static prefixes stable for upstream KV prompt caching.\n\n## Standard System Prompt Structure\n\nA full agent turn prompt assembles sections in predictable order:\n\n1. **Identity & Soul**: Workspace `SOUL.md`, `IDENTITY.md`, and agent-specific instructions.\n2. **Repository & Tool Rules**: `AGENTS.md`, `TOOLS.md`, `CONSTRAINTS.md`, and effective tool policy schemas (`tools.effective`).\n3. **Runtime Timezone (`buildTimeSection`)**: Injects `## Current Date & Time` (`Time zone: <userTimezone>`) when configured so relative scheduling and logs stay accurate without shifting timestamps every second.\n4. **Startup Cory Snapshot & Matched Skills**: Stable identity/durable memory (`USER.md` / `MEMORY.md`) plus matched `verified_active` EvoLoop `SKILL.md` entries.\n\n## Prompt Cache Stability & Subagent Slimming\n\n- Mid-session memory writes flush immediately to SQLite WAL / Markdown files on disk without mutating the active turn's system prompt string.\n- Subagent sessions and minimal tool profiles omit redundant onboarding sections automatically so background CoreFlow workers stay fast and token-efficient.\n\n## Related Documentation\n\n- [Prompt Engineering](/concepts/prompt-engineering)\n- [Date & Time Handling](/date-time)\n- [Workspace Templates](/reference/templates/SOUL)"
   },
   {
-    "title": "Temperature",
+    "title": "Temperature Sampling",
     "route": "/concepts/temperature",
     "path": "docs/concepts/temperature.md",
     "section": "concepts",
-    "summary": "",
-    "content": "# Temperature\n\n## Overview\n\n## How it works\n\n## Best Practices\n\n## Examples\n```python\n# Example usage\n```"
+    "summary": "`temperature` controls the randomness of token sampling across model responses — trading off deterministic precision for creative diversity.",
+    "content": "# Temperature Sampling\n\n`temperature` controls the randomness of token sampling across model responses — trading off deterministic precision for creative diversity.\n\n## Configuring Temperature in CoreBlow\n\nSet default temperature in `~/.coreblow/coreblow.json` under `agents.defaults` or per request on `/v1/chat/completions`:\n\n```json5\n{\n  agents: {\n    defaults: {\n      temperature: 0.2\n    }\n  }\n}\n```\n\n## Recommended Ranges by Task Tier\n\n| Tier / Task | Suggested `temperature` | Rationale |\n| :--- | :--- | :--- |\n| `coding`, `decision`, tool JSON calls | `0.0` – `0.3` | Minimizes syntax drift, hallucinated tool arguments, and nondeterministic diffs |\n| General assistant & support Q&A | `0.5` – `0.7` | Balances clarity with natural conversational phrasing |\n| Brainstorming & prose drafting | `0.8` – `1.0` | Increases lexical variation when generating options |\n\nNote that reasoning models (such as `openai/o3-mini` and extended thinking adapters) ignore or restrict `temperature` automatically inside provider request builders.\n\n## Related Documentation\n\n- [Top-P Nucleus Sampling](/concepts/top-p)\n- [Configuration Reference](/reference/config-reference)\n- [Adaptive Decision Router](/concepts/routing)"
   },
   {
-    "title": "Token Counting",
+    "title": "Token Counting & Prompt Caching",
     "route": "/concepts/token-counting",
     "path": "docs/concepts/token-counting.md",
     "section": "concepts",
-    "summary": "",
-    "content": "# Token Counting\n\n## Overview\n\n## How it works\n\n## Best Practices\n\n## Examples\n```python\n# Example usage\n```"
+    "summary": "CoreBlow monitors prompt, completion, and cache-read token consumption across every model adapter and optimizes context layout proactively to minimize spend and latency.",
+    "content": "# Token Counting & Prompt Caching\n\nCoreBlow monitors prompt, completion, and cache-read token consumption across every model adapter and optimizes context layout proactively to minimize spend and latency.\n\n## Normalized Usage & Cost Telemetry\n\nProviders report slightly different billing counters (such as Anthropic cache creation/read tokens vs. OpenAI cached prompt tokens). CoreBlow normalizes counts into unified `inputTokens`, `outputTokens`, and `cacheReadTokens` counters exposed via:\n\n- `coreblow usage` CLI reports\n- WebSocket `usage.status` and `usage.cost` RPCs (`Usage` Control UI tab)\n- HTTP `/v1/chat/completions` normalized `usage` fields\n\n## Structural Token Reduction Features\n\n1. **Cache-Preserving 3-Bridge Tool Search (`estimateToolSchemaTokens`)**: Replaces massive upfront deferred tool JSON schemas (~`4` chars/token heuristic) with compact `tool_search`, `tool_describe`, and `tool_call` bridges (`~80%` schema token savings on tool-heavy deployments).\n2. **Startup Snapshot Memory Stability**: Persists Cory writes immediately on disk without shifting static system prompt prefixes mid-session, keeping KV prompt caches warm across turns.\n\n## Related Documentation\n\n- [Function Calling & Tool Search](/concepts/function-calling)\n- [Context Window Management](/concepts/context-window)\n- [Metrics Format Reference](/reference/metrics-format)"
   },
   {
     "title": "Tools",
@@ -1857,12 +1857,12 @@ export const DOCS = [
     "content": "# Tools\n\nTools extend agent capabilities with real-world actions."
   },
   {
-    "title": "Top P",
+    "title": "Top-P (Nucleus) Sampling",
     "route": "/concepts/top-p",
     "path": "docs/concepts/top-p.md",
     "section": "concepts",
-    "summary": "",
-    "content": "# Top P\n\n## Overview\n\n## How it works\n\n## Best Practices\n\n## Examples\n```python\n# Example usage\n```"
+    "summary": "`top_p` restricts token generation to the smallest cumulative probability set summing to `p` (for example `0.9` considers only tokens comprising the top `90%` probability mass).",
+    "content": "# Top-P (Nucleus) Sampling\n\n`top_p` restricts token generation to the smallest cumulative probability set summing to `p` (for example `0.9` considers only tokens comprising the top `90%` probability mass).\n\n## Usage with `temperature`\n\nMost CoreBlow deployments configure `temperature` **or** `top_p` rather than tuning both simultaneously, preventing overly constrained or unstable tails:\n\n```json\n{\n  \"model\": \"openai/gpt-4o\",\n  \"temperature\": 0.2,\n  \"top_p\": 1.0\n}\n```\n\nFor structured diff editing, SQL generation, or schema-bound JSON tool invocations (`tool_call`), keeping `top_p` at `1.0` with a low `temperature` (`0.0`–`0.2`) produces the most reliable formatting.\n\n## Provider Normalization\n\nAdapters in `src/providers/` pass `top_p` cleanly to providers that accept both sampling knobs (OpenAI, Ollama, vLLM, DeepSeek) while stripping unsupported combinations on providers that disallow setting `temperature` and `top_p` together.\n\n## Related Documentation\n\n- [Temperature Sampling](/concepts/temperature)\n- [Frequency Penalty](/concepts/frequency-penalty)\n- [OpenAI Compatibility](/gateway/openai-compat)"
   },
   {
     "title": "Vector Search",
@@ -1993,12 +1993,12 @@ export const DOCS = [
     "content": "# CoreHub Versions and Artifacts\n\nCoreHub versions tie a package release to a publisher before install clients fetch artifact storage.\n\n## Version Shape\n\nCatalog entries can include explicit versions:\n\n```json\n{\n  \"versions\": [\n    {\n      \"version\": \"0.1.0\",\n      \"tag\": \"latest\",\n      \"publishedAt\": \"2026-05-20\",\n      \"publisher\": {\n        \"handle\": \"coreblow\"\n      },\n      \"status\": \"available\",\n      \"artifact\": {\n        \"name\": \"plugin-lab-0.1.0.coreblow-plugin.tgz\",\n        \"mediaType\": \"application/vnd.coreblow.plugin-archive+gzip\",\n        \"size\": 433,\n        \"sha256\": \"d4cdd76bd21b2c6217f5738a0ca50f9a60bedd84e1a779ca360e63260fc3299b\",\n        \"downloadEnabled\": true,\n        \"storage\": {\n          \"provider\": \"github-raw\",\n          \"key\": \"artifacts/plugin-lab-0.1.0.coreblow-plugin.tgz\",\n          \"url\": \"https://raw.githubusercontent.com/coreblow/corehub/main/artifacts/plugin-lab-0.1.0.coreblow-plugin.tgz\"\n        },\n        \"provenance\": {\n          \"source\": \"https://github.com/coreblow/plugin-lab\",\n          \"reviewState\": \"verified\"\n        },\n        \"files\": [\n          {\n            \"path\": \"coreblow.plugin.json\",\n            \"size\": 147,\n            \"sha256\": \"8b238efe0bb0963196eeb08dda670272614a04f55b541642f8d2043c353ebefc\"\n          },\n          {\n            \"path\": \"index.js\",\n            \"size\": 78,\n            \"sha256\": \"c8c32710010c476a058bd11d43e81c773f6a96700684c3abccaba82cdcdb369d\"\n          },\n          {\n            \"path\": \"package.json\",\n            \"size\": 135,\n            \"sha256\": \"4d3cfb38ee00d15fa9f23cf0fc9bb72afd258c9c2b371c9d05a342f391eb9079\"\n          },\n          {\n            \"path\": \"README.md\",\n            \"size\": 101,\n            \"sha256\": \"6b4a496fecadafe2fedbb327fe0f1ab955ab40bacb311af7339e0bebb8314243\"\n          }\n        ]\n      }\n    }\n  ]\n}\n```\n\n## Status Values\n\n| Status | Meaning |\n| --- | --- |\n| `metadata-only` | The version has publisher and artifact metadata, but signed download redirects are not enabled. |\n| `available` | The version can be served by a storage-backed download flow. |\n| `deprecated` | The version remains visible but should not be selected for new installs. |\n| `blocked` | The version is blocked by moderation or security policy. |\n\n## API\n\nList package versions:\n\n```sh\ncurl https://coreblow.com/corehub/api/v1/packages/plugin-lab/versions\n```\n\nRead the artifact manifest:\n\n```sh\ncurl https://coreblow.com/corehub/api/v1/packages/plugin-lab/artifact\n```\n\nRead file metadata:\n\n```sh\ncurl https://coreblow.com/corehub/api/v1/packages/plugin-lab/files\n```\n\n## CLI\n\n```sh\nnpm run corehub -- package versions plugin-lab --registry https://coreblow.com/corehub\nnpm run corehub -- package artifact plugin-lab --registry https://coreblow.com/corehub\nnpm run corehub -- package files plugin-lab --registry https://coreblow.com/corehub\n```\n\n## Download Policy\n\nPublisher-owned versions make the trust chain explicit. Versions with `status: \"available\"`, `downloadEnabled: true`, and a storage locator can be served through the signed redirect endpoint.\n\nNext, read [Downloads](/corehub/downloads) for the signed redirect flow or [Trust Model](/corehub/trust-model) for the full verification chain."
   },
   {
-    "title": "Custom Models",
+    "title": "Custom Models & OpenAI-Compatible Endpoints",
     "route": "/custom-models",
     "path": "docs/custom-models.md",
     "section": "overview",
-    "summary": "",
-    "content": "# Custom Models\n\n## Overview"
+    "summary": "Connect any OpenAI-compatible or Anthropic-compatible inference server (`vLLM`, `LM Studio`, `SGLang`, `LiteLLM`, local GPU clusters, or enterprise gateways) cleanly via `models.providers` in `~/.coreblow/coreblow.json`.",
+    "content": "# Custom Models & OpenAI-Compatible Endpoints\n\nConnect any OpenAI-compatible or Anthropic-compatible inference server (`vLLM`, `LM Studio`, `SGLang`, `LiteLLM`, local GPU clusters, or enterprise gateways) cleanly via `models.providers` in `~/.coreblow/coreblow.json`.\n\n## Registering a Custom Provider Block\n\nDefine base URL, API dialect (`openai-completions`, `openai-responses`, or `anthropic-messages`), authentication header SecretRef, and discovered model descriptors:\n\n```json5\n{\n  models: {\n    providers: {\n      \"local-vllm\": {\n        baseUrl: \"http://127.0.0.1:8000/v1\",\n        apiKey: \"${VLLM_API_KEY}\",\n        api: \"openai-completions\",\n        models: [\n          {\n            id: \"qwen3-coder-32b\",\n            name: \"Qwen3 Coder 32B\",\n            contextWindow: 65536,\n            reasoning: false\n          }\n        ]\n      }\n    }\n  },\n  agents: {\n    defaults: {\n      model: {\n        primary: \"local-vllm/qwen3-coder-32b\"\n      }\n    }\n  }\n}\n```\n\n## Discovering & Switching Custom Models\n\nOnce saved, verify registration via `coreblow models status` or switch dynamically inside any conversation with `/model local-vllm/qwen3-coder-32b`. Custom endpoints also appear automatically in the Web Control UI `Models` tab (`models.list`).\n\n## Related Documentation\n\n- [Tutorial: Custom Provider Setup](/start/custom-provider)\n- [Local Models Guide](/providers/local-models-guide)\n- [Models Reference](/reference/models-reference)"
   },
   {
     "title": "Data Privacy & Retention",
@@ -2089,12 +2089,12 @@ export const DOCS = [
     "content": "# Debug: Performance Debug\n\nDebugging guide for performance debug."
   },
   {
-    "title": "Debug: Provider Debug",
+    "title": "Provider Debugging",
     "route": "/debug/provider-debug",
     "path": "docs/debug/provider-debug.md",
     "section": "debug",
-    "summary": "Debugging guide for provider debug.",
-    "content": "# Debug: Provider Debug\n\nDebugging guide for provider debug."
+    "summary": "Troubleshoot authentication failures, missing discovered models, unexpected fallback switches, and streaming disconnects across CoreBlow's `provider-runtime`.",
+    "content": "# Provider Debugging\n\nTroubleshoot authentication failures, missing discovered models, unexpected fallback switches, and streaming disconnects across CoreBlow's `provider-runtime`.\n\n## First-Line Model & Auth Diagnostics\n\n```bash\n# Check defaultModel readiness, configured auth profiles, and cooldowns\ncoreblow models status\n\n# Verify Ollama loopback discovery cleanly\ncurl -s http://127.0.0.1:11434/api/tags\n\n# Inspect provider-runtime and credential pool state from the Gateway\ncoreblow gateway call health --params '{\"probe\":true}'\n```\n\n## Common Failure Signatures\n\n- **`activeModel: null` (`not configured`)**: Expected on clean installs until `coreblow model` or `coreblow onboard` saves a configured primary model.\n- **Frequent Daybreak switches (`daybreakSwitched: true`)**: Inspect `GET /api/corehub/providers/pools` or `coreblow usage` to see which API key or 5h/24h quota window hit rate-limit cooldowns.\n- **Local Ollama models absent**: Verify `OLLAMA_HOST` / `OLLAMA_BASE_URL` matches your running daemon (`http://127.0.0.1:11434` default) and remember `probeLocalOllamaModels` caps health probes under `3s`.\n- **Reasoning/vision fields rejected**: Check exact `capabilities` in `~/.coreblow/coreblow.json` (`custom-models.md`) when bridging self-hosted models.\n\n## Related Documentation\n\n- [Providers Concept](/concepts/providers)\n- [Adaptive Decision Router](/concepts/routing)\n- [Models Reference](/reference/models-reference)"
   },
   {
     "title": "Agent Lifecycle Design",
@@ -2161,12 +2161,12 @@ export const DOCS = [
     "content": "# Design: Plugin System\n\nArchitecture and design of plugin system."
   },
   {
-    "title": "Design: Provider Abstraction",
+    "title": "Provider Abstraction Design",
     "route": "/design/provider-abstraction",
     "path": "docs/design/provider-abstraction.md",
     "section": "design",
-    "summary": "Architecture and design of provider abstraction.",
-    "content": "# Design: Provider Abstraction\n\nArchitecture and design of provider abstraction."
+    "summary": "CoreBlow isolates vendor-specific wire protocols (Anthropic Messages, OpenAI Chat/Responses, Google Gemini, AWS Bedrock Converse/Mantle, Ollama REST) behind a normalized `ProviderRegistry` and pure DOP transforms (`src/p",
+    "content": "# Provider Abstraction Design\n\nCoreBlow isolates vendor-specific wire protocols (Anthropic Messages, OpenAI Chat/Responses, Google Gemini, AWS Bedrock Converse/Mantle, Ollama REST) behind a normalized `ProviderRegistry` and pure DOP transforms (`src/providers/`).\n\n## Normalized Adapter & Streaming Contract\n\nEvery model adapter implements unified streaming chunks (`dop-openai-stream.ts`), tool-use delta assembly, usage token accounting (`inputTokens`, `outputTokens`, `cacheReadTokens`), and structured error taxonomy:\n\n- **Credential Pooling (`credential-pool.ts` & `key-rotation.ts`)**: Decouples API key selection from inference adapters so HTTP `429` cooldowns rotate profiles cleanly without aborting turns.\n- **Usage Windows (`UsageWindowGauge`)**: Feeds real-time 5h/24h quota gauges into `decision-router.ts` (`resolveAdaptiveModelRoute`).\n\n## Unconfigured Clean State & Daybreak Sovereign Fallback\n\nWhen no provider credentials exist (`DefaultModelReadiness`), CoreBlow avoids silent errors or hidden vendor lock-in by returning `activeModel: null` alongside `ACTIONABLE_MODEL_GUIDANCE`. Once configured, Daybreak ensures transient cloud exhaustion falls back deterministically to `fallbackProviderId` -> local `ollama` -> sovereign edge `vllm/default`.\n\n## Related Documentation\n\n- [Providers Concept](/concepts/providers)\n- [Adaptive Decision Router](/concepts/routing)\n- [Provider API Reference](/reference/provider-api)"
   },
   {
     "title": "Security Design Model",
@@ -2873,12 +2873,12 @@ export const DOCS = [
     "content": "# Offline Mode\n\nCoreBlow is built local-first: you can run full interactive TUI sessions, Web Control UI chat, Cory hybrid memory indexing, cron schedules, and tool workflows completely offline without cloud API access.\n\n## Enabling Sovereign Offline Mode\n\nCombine `--local` execution with local inference runtimes such as Ollama, LM Studio, or vLLM bound on loopback:\n\n```bash\n# Launch interactive TUI directly against embedded/local runtime without cloud calls\ncoreblow --local\n\n# Or run local inference behind the Gateway with offline model defaults\nollama serve\ncoreblow gateway --port 18789\n```\n\nConfigure local primary models and embeddings in `~/.coreblow/coreblow.json` so fallback chains never dial external APIs:\n\n```json5\n{\n  agents: {\n    defaults: {\n      model: {\n        primary: \"ollama/qwen3:32b\",\n        fallbacks: [\"ollama/llama3.3:70b\"]\n      }\n    }\n  }\n}\n```\n\n## Offline Capabilities Included Out of the Box\n\n- **Embedded TUI (`EmbeddedTuiBackend`) & Web Control UI**: Served cleanly from local Gateway assets (`dist/control-ui/`) with zero external CDN dependencies.\n- **Cory Memory & SQLite FTS5**: Indexes workspace Markdown and local vector stores on disk (`WAL` mode) — hybrid lexical + local embedding search stays fast offline.\n- **Air-gapped Web Tools**: When internet access is disabled or offline, external web fetch tools return structured offline/unreachable errors cleanly without crashing agent turns.\n\n## Related Documentation\n\n- [Network & TLS](/network)\n- [Provider API](/api/provider-api)\n- [Memory API](/api/memory-api)"
   },
   {
-    "title": "Perplexity Integration",
+    "title": "Perplexity Search & Provider Integration",
     "route": "/perplexity",
     "path": "docs/perplexity.md",
     "section": "overview",
-    "summary": "Use Perplexity for web research.",
-    "content": "# Perplexity Integration\n\nUse Perplexity for web research."
+    "summary": "CoreBlow integrates **Perplexity** (`extensions/perplexity`) both as a grounded real-time `web_search` provider (`src/web-search/runtime.ts`) and as an inference provider for Sonar search-grounded models.",
+    "content": "# Perplexity Search & Provider Integration\n\nCoreBlow integrates **Perplexity** (`extensions/perplexity`) both as a grounded real-time `web_search` provider (`src/web-search/runtime.ts`) and as an inference provider for Sonar search-grounded models.\n\n## Web Search Configuration (`web_search`)\n\nSet `PERPLEXITY_API_KEY` in your environment and enable Perplexity under `tools.web.search` in `~/.coreblow/coreblow.json`:\n\n```json5\n{\n  tools: {\n    web: {\n      search: {\n        enabled: true,\n        provider: \"perplexity\",\n        apiKey: \"${PERPLEXITY_API_KEY}\"\n      }\n    }\n  }\n}\n```\n\nWhen enabled, agent tool calls to `web_search` return cited Perplexity answers alongside source URLs bounded by workspace SSRF and Trust Zone protections.\n\n## Using Perplexity Sonar Models Directly\n\nConfigure Perplexity as a model backend (`perplexity/sonar-pro`, `perplexity/sonar-reasoning-pro`) via [Perplexity Provider Docs](/providers/perplexity) so `Adaptive Decision Router` can select Sonar models on research-heavy runs.\n\n## Related Documentation\n\n- [Brave Search Integration](/brave-search)\n- [Search API](/api/search-api)\n- [Perplexity Provider](/providers/perplexity)"
   },
   {
     "title": "Platform: Aws",
@@ -3145,308 +3145,140 @@ export const DOCS = [
     "content": "# Plugin Versioning\n\nPlugin system: versioning.\n\n## API\n\n## Example\n```typescript\nexport class MyPlugin {\n  // ...\n}\n```"
   },
   {
-    "title": "Prose Mode",
+    "title": "OpenProse (`/prose`) Workflow Runtime",
     "route": "/prose",
     "path": "docs/prose.md",
     "section": "overview",
-    "summary": "Long-form writing with CoreBlow.",
-    "content": "# Prose Mode\n\nLong-form writing with CoreBlow."
-  },
-  {
-    "title": "Adept Provider",
-    "route": "/providers/adept",
-    "path": "docs/providers/adept.md",
-    "section": "providers",
-    "summary": "",
-    "content": "# Adept Provider\n\n## Configuration\n```yaml\nprovider: adept\n```\n\n## Models\n| Model | Context |\n|-------|---------|\n| default | 128K |"
-  },
-  {
-    "title": "Ai21 Provider",
-    "route": "/providers/ai21",
-    "path": "docs/providers/ai21.md",
-    "section": "providers",
-    "summary": "",
-    "content": "# Ai21 Provider\n\n## Configuration\n```yaml\nprovider: ai21\n```\n\n## Models\n| Model | Context |\n|-------|---------|\n| default | 128K |"
-  },
-  {
-    "title": "Aleph Alpha Provider",
-    "route": "/providers/aleph-alpha",
-    "path": "docs/providers/aleph-alpha.md",
-    "section": "providers",
-    "summary": "",
-    "content": "# Aleph Alpha Provider\n\n## Configuration\n```yaml\nprovider: aleph-alpha\n```\n\n## Models\n| Model | Context |\n|-------|---------|\n| default | 128K |"
-  },
-  {
-    "title": "Anthropic Benchmark",
-    "route": "/providers/anthropic-benchmark",
-    "path": "docs/providers/anthropic-benchmark.md",
-    "section": "providers",
-    "summary": "",
-    "content": "# Anthropic Benchmark\n\n## Overview\n\n## Benchmarks\n| Model | Speed | Quality | Cost |\n|-------|-------|---------|------|\n\n## Recommendations\n\n## Configuration\n```yaml\nprovider: anthropic\n```"
+    "summary": "CoreBlow bundles **OpenProse** (`extensions/open-prose`, plugin ID `open-prose`) — an agentic workflow and skill pack registering the `/prose` slash command so teams can execute structured natural-language programs relia",
+    "content": "# OpenProse (`/prose`) Workflow Runtime\n\nCoreBlow bundles **OpenProse** (`extensions/open-prose`, plugin ID `open-prose`) — an agentic workflow and skill pack registering the `/prose` slash command so teams can execute structured natural-language programs reliably across any configured provider.\n\n## How `/prose` Works\n\nInstead of ad-hoc conversational prompting for repeatable multi-phase tasks, OpenProse runs declarative step blocks interpreted cleanly by the active model runtime (`CognitiveCoordinator` + `ToolExecutor`):\n\n```bash\n# Inspect registered plugin & slash command status\ncoreblow plugins list\ncoreblow commands --surface tui\n```\n\nInside Interactive TUI or Web Chat, type `/prose <program-or-workflow>` to start an OpenProse execution session with standard tool approvals, Cory memory grounding, and Daybreak model failover intact.\n\n## Model & Cost Compatibility\n\nBecause OpenProse runs above CoreBlow's `ProviderRegistry` and `Adaptive Decision Router`, teams can pair heavy synthesis steps with frontier `deep` models while executing fast verification steps on `fast` or `local` Ollama backends seamlessly.\n\n## Related Documentation\n\n- [Slash Commands](/tools/slash-commands)\n- [Model Providers Overview](/providers/index)\n- [Adaptive Decision Router](/concepts/routing)"
   },
   {
     "title": "Anthropic Provider",
     "route": "/providers/anthropic",
     "path": "docs/providers/anthropic.md",
     "section": "providers",
-    "summary": "",
-    "content": "# Anthropic Provider\n\n## Configuration\n```yaml\nprovider: anthropic\nmodel: claude-sonnet-4-20250514\napi_key: sk-ant-...\n```"
+    "summary": "CoreBlow includes first-class Anthropic Messages API support (`extensions/anthropic` and `src/providers/anthropic.ts`), including streaming responses, tool calling, vision inputs, and automatic prompt prefix caching.",
+    "content": "# Anthropic Provider\n\nCoreBlow includes first-class Anthropic Messages API support (`extensions/anthropic` and `src/providers/anthropic.ts`), including streaming responses, tool calling, vision inputs, and automatic prompt prefix caching.\n\n## Setup & Authentication\n\nExport `ANTHROPIC_API_KEY` (or authenticate via `ANTHROPIC_OAUTH_TOKEN` during `coreblow onboard`):\n\n```json5\n{\n  agents: {\n    defaults: {\n      model: {\n        primary: \"anthropic/claude-sonnet-4-6\",\n        fallbacks: [\"anthropic/claude-opus-4-6\"]\n      }\n    }\n  }\n}\n```\n\nVerify active discovery and readiness via CLI:\n\n```bash\nexport ANTHROPIC_API_KEY=\"sk-ant-...\"\ncoreblow models status\n```\n\n## Prompt Caching & Extended Thinking\n\nCoreBlow automatically marks static system prompts and tool schemas for Anthropic prompt caching — lowering input token costs significantly across multi-turn coding sessions — and renders thinking traces safely inside Web Control UI while suppressing raw `<think>` blocks on external channels.\n\n## Related Documentation\n\n- [Google Vertex AI (Anthropic Vertex)](/providers/vertex)\n- [Amazon Bedrock](/providers/bedrock)\n- [Model Providers Overview](/providers/index)"
   },
   {
-    "title": "Anyscale Provider",
-    "route": "/providers/anyscale",
-    "path": "docs/providers/anyscale.md",
-    "section": "providers",
-    "summary": "Configure anyscale as your LLM provider.",
-    "content": "# Anyscale Provider\n\nConfigure anyscale as your LLM provider.\n\n## Setup\n```yaml\nprovider: anyscale\nmodel: default\n```\n\n## Models\n| Model | Context | Pricing |\n|-------|---------|--------|\n| default | 128K | - |\n\n## Features\n- Streaming ✅\n- Function calling ✅\n- Vision ✅"
-  },
-  {
-    "title": "Audio Providers",
+    "title": "Audio & Speech Providers",
     "route": "/providers/audio-providers",
     "path": "docs/providers/audio-providers.md",
     "section": "providers",
-    "summary": "",
-    "content": "# Audio Providers\n\n## Overview\n\n## Benchmarks\n| Model | Speed | Quality | Cost |\n|-------|-------|---------|------|\n\n## Recommendations\n\n## Configuration\n```yaml\nprovider: audio\n```"
+    "summary": "CoreBlow separates speech synthesis (`src/tts/`) and audio transcription cleanly through modular speech providers (`extensions/*`) so voice channels, macOS companion apps, and CLI voice wake work across both cloud and of",
+    "content": "# Audio & Speech Providers\n\nCoreBlow separates speech synthesis (`src/tts/`) and audio transcription cleanly through modular speech providers (`extensions/*`) so voice channels, macOS companion apps, and CLI voice wake work across both cloud and offline runtimes.\n\n## Supported Speech & Audio Extensions\n\n- **Text-to-Speech (TTS)**:\n  - **Local Apple Silicon MLX (`extensions/tts-local-cli` / `MlxTtsBenchmarkGuard`)**: Monitors `RTF <= 0.40` across sliding `30`-sample windows and fails over to cloud/system `say` on thermal throttling or `3` consecutive slow samples.\n  - **Cloud Speech Engines**: `openai-compatible-speech-provider` (`openai`), `extensions/elevenlabs`, `extensions/azure-speech`, `extensions/gradium`, `extensions/inworld`, and `extensions/senseaudio`.\n- **Speech-to-Text (STT / Media Understanding)**: `extensions/deepgram`, `extensions/openai`, `extensions/google`, and `extensions/groq` audio transcription bridges.\n\n## Related Documentation\n\n- [Text-to-Speech (TTS) & Local MLX Voice](/tts)\n- [Channel API](/api/channel-api)\n- [Model Providers Overview](/providers/index)"
   },
   {
-    "title": "Azure Openai Provider",
+    "title": "Azure OpenAI (Microsoft Foundry) Provider",
     "route": "/providers/azure-openai",
     "path": "docs/providers/azure-openai.md",
     "section": "providers",
-    "summary": "Configure azure-openai as your LLM provider.",
-    "content": "# Azure Openai Provider\n\nConfigure azure-openai as your LLM provider.\n\n## Setup\n```yaml\nprovider: azure-openai\nmodel: default\n```\n\n## Models\n| Model | Context | Pricing |\n|-------|---------|--------|\n| default | 128K | - |\n\n## Features\n- Streaming ✅\n- Function calling ✅\n- Vision ✅"
+    "summary": "CoreBlow integrates enterprise Azure AI endpoints through `extensions/microsoft-foundry` alongside standard `openai-completions` custom endpoint configuration (`models.providers`).",
+    "content": "# Azure OpenAI (Microsoft Foundry) Provider\n\nCoreBlow integrates enterprise Azure AI endpoints through `extensions/microsoft-foundry` alongside standard `openai-completions` custom endpoint configuration (`models.providers`).\n\n## Setup via Microsoft Foundry or Custom Endpoints\n\nConfigure your Azure endpoint URL, API version / deployment name, and SecretRef via `coreblow onboard` or `~/.coreblow/coreblow.json`:\n\n```bash\ncoreblow onboard\ncoreblow models status\n```\n\nBecause workspace memory (`~/.coreblow/`) and Cory SQLite indexes remain strictly local, pairing Azure OpenAI / Microsoft Foundry endpoints keeps corporate prompt governance inside your Azure tenant cleanly.\n\n## Related Documentation\n\n- [OpenAI Provider](/providers/openai)\n- [Amazon Bedrock Provider](/providers/bedrock)\n- [Google Vertex AI Provider](/providers/vertex)"
   },
   {
-    "title": "Baichuan Provider",
-    "route": "/providers/baichuan",
-    "path": "docs/providers/baichuan.md",
-    "section": "providers",
-    "summary": "Configure baichuan as your LLM provider.",
-    "content": "# Baichuan Provider\n\nConfigure baichuan as your LLM provider.\n\n## Setup\n```yaml\nprovider: baichuan\nmodel: default\n```\n\n## Models\n| Model | Context | Pricing |\n|-------|---------|--------|\n| default | 128K | - |\n\n## Features\n- Streaming ✅\n- Function calling ✅\n- Vision ✅"
-  },
-  {
-    "title": "Bedrock Provider",
+    "title": "Amazon Bedrock Provider",
     "route": "/providers/bedrock",
     "path": "docs/providers/bedrock.md",
     "section": "providers",
-    "summary": "Configure bedrock as your LLM provider.",
-    "content": "# Bedrock Provider\n\nConfigure bedrock as your LLM provider.\n\n## Setup\n```yaml\nprovider: bedrock\nmodel: default\n```\n\n## Models\n| Model | Context | Pricing |\n|-------|---------|--------|\n| default | 128K | - |\n\n## Features\n- Streaming ✅\n- Function calling ✅\n- Vision ✅"
+    "summary": "CoreBlow includes dedicated AWS enterprise extensions (`extensions/amazon-bedrock` and `extensions/amazon-bedrock-mantle`) so teams can run Claude, Llama, and Bedrock-hosted foundation models inside governed AWS accounts",
+    "content": "# Amazon Bedrock Provider\n\nCoreBlow includes dedicated AWS enterprise extensions (`extensions/amazon-bedrock` and `extensions/amazon-bedrock-mantle`) so teams can run Claude, Llama, and Bedrock-hosted foundation models inside governed AWS accounts.\n\n## IAM & Region Setup\n\nConfigure standard AWS credentials (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`, or IAM instance profile / SSO credentials) cleanly in the Gateway environment and run:\n\n```bash\n# Discover configured Bedrock models & regions\ncoreblow models status\n```\n\nSpecify Bedrock targets in `~/.coreblow/coreblow.json`:\n\n```json5\n{\n  agents: {\n    defaults: {\n      model: {\n        primary: \"amazon-bedrock/us.anthropic.claude-sonnet-4-20250514-v1:0\"\n      }\n    }\n  }\n}\n```\n\n## Enterprise VPC & Privacy Posture\n\nCombine Amazon Bedrock VPC endpoints with CoreBlow's local Cory SQLite memory (`~/.coreblow/`) so both prompt traffic and persistent knowledge stay completely within enterprise boundaries.\n\n## Related Documentation\n\n- [Google Vertex AI](/providers/vertex)\n- [Azure OpenAI (Microsoft Foundry)](/providers/azure-openai)\n- [Data Privacy & Retention](/data-privacy)"
   },
   {
     "title": "Cerebras Provider",
     "route": "/providers/cerebras",
     "path": "docs/providers/cerebras.md",
     "section": "providers",
-    "summary": "",
-    "content": "# Cerebras Provider\n\n## Configuration\n```yaml\nprovider: cerebras\n```\n\n## Models\n| Model | Context |\n|-------|---------|\n| default | 128K |"
+    "summary": "CoreBlow supports **Cerebras** (`extensions/cerebras`) for high-throughput, wafer-scale token generation well suited to `fast` interactive coding edits and subagent synthesis.",
+    "content": "# Cerebras Provider\n\nCoreBlow supports **Cerebras** (`extensions/cerebras`) for high-throughput, wafer-scale token generation well suited to `fast` interactive coding edits and subagent synthesis.\n\n## Setup (`CEREBRAS_API_KEY`)\n\nExport `CEREBRAS_API_KEY` and configure Cerebras cleanly in `~/.coreblow/coreblow.json`:\n\n```json5\n{\n  agents: {\n    defaults: {\n      model: {\n        primary: \"cerebras/llama-3.3-70b\",\n        fallbacks: [\"groq/llama-3.3-70b-versatile\"]\n      }\n    }\n  }\n}\n```\n\nCombine Cerebras with CoreBlow's `Adaptive Decision Router` to keep `fast` and `decision` classification steps responsive while preserving `deep` or `coding` cloud fallbacks for complex reasoning turns.\n\n## Related Documentation\n\n- [Groq Provider](/providers/groq)\n- [Adaptive Decision Router](/concepts/routing)\n- [Model Providers Overview](/providers/index)"
   },
   {
-    "title": "Cloudflare Ai Provider",
+    "title": "Cloudflare AI Gateway Provider",
     "route": "/providers/cloudflare-ai",
     "path": "docs/providers/cloudflare-ai.md",
     "section": "providers",
-    "summary": "Configure cloudflare-ai as your LLM provider.",
-    "content": "# Cloudflare Ai Provider\n\nConfigure cloudflare-ai as your LLM provider.\n\n## Setup\n```yaml\nprovider: cloudflare-ai\nmodel: default\n```\n\n## Models\n| Model | Context | Pricing |\n|-------|---------|--------|\n| default | 128K | - |\n\n## Features\n- Streaming ✅\n- Function calling ✅\n- Vision ✅"
+    "summary": "Connect CoreBlow through **Cloudflare AI Gateway** (`extensions/cloudflare-ai-gateway`) when your deployment requires centralized upstream request logging, response caching, rate-limiting analytics, or unified gateway to",
+    "content": "# Cloudflare AI Gateway Provider\n\nConnect CoreBlow through **Cloudflare AI Gateway** (`extensions/cloudflare-ai-gateway`) when your deployment requires centralized upstream request logging, response caching, rate-limiting analytics, or unified gateway tokens.\n\n## Setup (`CLOUDFLARE_AI_GATEWAY_API_KEY`)\n\nConfigure Cloudflare AI Gateway credentials (`cloudflare-ai-gateway`) via `coreblow onboard` or under `models.providers` in `~/.coreblow/coreblow.json`:\n\n```bash\ncoreblow onboard\ncoreblow models status\n```\n\nPair Cloudflare AI Gateway with CoreBlow's local `usage.status` tracking and `SecretRedactor` output scrubbing for end-to-end auditability across team environments.\n\n## Related Documentation\n\n- [OpenRouter Provider](/providers/openrouter)\n- [LiteLLM Provider](/providers/litellm)\n- [Proxy Configuration](/proxy-config)"
   },
   {
-    "title": "Codestral Provider",
-    "route": "/providers/codestral",
-    "path": "docs/providers/codestral.md",
-    "section": "providers",
-    "summary": "",
-    "content": "# Codestral Provider\n\n## Configuration\n```yaml\nprovider: codestral\n```\n\n## Models\n| Model | Context |\n|-------|---------|\n| default | 128K |"
-  },
-  {
-    "title": "Cohere Benchmark",
-    "route": "/providers/cohere-benchmark",
-    "path": "docs/providers/cohere-benchmark.md",
-    "section": "providers",
-    "summary": "",
-    "content": "# Cohere Benchmark\n\n## Overview\n\n## Benchmarks\n| Model | Speed | Quality | Cost |\n|-------|-------|---------|------|\n\n## Recommendations\n\n## Configuration\n```yaml\nprovider: cohere\n```"
-  },
-  {
-    "title": "Cohere Provider",
-    "route": "/providers/cohere",
-    "path": "docs/providers/cohere.md",
-    "section": "providers",
-    "summary": "Configure cohere as your LLM provider.",
-    "content": "# Cohere Provider\n\nConfigure cohere as your LLM provider.\n\n## Setup\n```yaml\nprovider: cohere\nmodel: default\n```\n\n## Models\n| Model | Context | Pricing |\n|-------|---------|--------|\n| default | 128K | - |\n\n## Features\n- Streaming ✅\n- Function calling ✅\n- Vision ✅"
-  },
-  {
-    "title": "Command R Provider",
-    "route": "/providers/command-r",
-    "path": "docs/providers/command-r.md",
-    "section": "providers",
-    "summary": "",
-    "content": "# Command R Provider\n\n## Configuration\n```yaml\nprovider: command-r\n```\n\n## Models\n| Model | Context |\n|-------|---------|\n| default | 128K |"
-  },
-  {
-    "title": "Context Window Comparison",
-    "route": "/providers/context-window-comparison",
-    "path": "docs/providers/context-window-comparison.md",
-    "section": "providers",
-    "summary": "",
-    "content": "# Context Window Comparison\n\n## Overview\n\n## Benchmarks\n| Model | Speed | Quality | Cost |\n|-------|-------|---------|------|\n\n## Recommendations\n\n## Configuration\n```yaml\nprovider: context\n```"
-  },
-  {
-    "title": "Cost Optimization",
-    "route": "/providers/cost-optimization",
-    "path": "docs/providers/cost-optimization.md",
-    "section": "providers",
-    "summary": "",
-    "content": "# Cost Optimization\n\n## Overview\n\n## Benchmarks\n| Model | Speed | Quality | Cost |\n|-------|-------|---------|------|\n\n## Recommendations\n\n## Configuration\n```yaml\nprovider: cost\n```"
-  },
-  {
-    "title": "Deepinfra Provider",
+    "title": "DeepInfra Provider",
     "route": "/providers/deepinfra",
     "path": "docs/providers/deepinfra.md",
     "section": "providers",
-    "summary": "",
-    "content": "# Deepinfra Provider\n\n## Configuration\n```yaml\nprovider: deepinfra\n```\n\n## Models\n| Model | Context |\n|-------|---------|\n| default | 128K |"
+    "summary": "CoreBlow connects cleanly to **DeepInfra** (`extensions/deepinfra`) for cost-effective serverless inference on Llama, Qwen, DeepSeek, and embedding weights.",
+    "content": "# DeepInfra Provider\n\nCoreBlow connects cleanly to **DeepInfra** (`extensions/deepinfra`) for cost-effective serverless inference on Llama, Qwen, DeepSeek, and embedding weights.\n\n## Setup (`DEEPINFRA_API_KEY`)\n\nExport `DEEPINFRA_API_KEY` and configure DeepInfra under `agents.defaults.model` in `~/.coreblow/coreblow.json`:\n\n```json5\n{\n  agents: {\n    defaults: {\n      model: {\n        primary: \"deepinfra/meta-llama/Llama-3.3-70B-Instruct\",\n        fallbacks: [\"ollama/qwen3:32b\"]\n      }\n    }\n  }\n}\n```\n\nRun `coreblow models status` to confirm credentials, and adjust credential pools cleanly via `/api/corehub/providers/pools` when rotating team keys.\n\n## Related Documentation\n\n- [Hugging Face Provider](/providers/huggingface)\n- [Together AI Provider](/providers/together)\n- [Model Providers Overview](/providers/index)"
   },
   {
-    "title": "Deepseek Benchmark",
-    "route": "/providers/deepseek-benchmark",
-    "path": "docs/providers/deepseek-benchmark.md",
-    "section": "providers",
-    "summary": "",
-    "content": "# Deepseek Benchmark\n\n## Overview\n\n## Benchmarks\n| Model | Speed | Quality | Cost |\n|-------|-------|---------|------|\n\n## Recommendations\n\n## Configuration\n```yaml\nprovider: deepseek\n```"
-  },
-  {
-    "title": "Deepseek Provider",
+    "title": "DeepSeek Provider",
     "route": "/providers/deepseek",
     "path": "docs/providers/deepseek.md",
     "section": "providers",
-    "summary": "Configure deepseek as your LLM provider.",
-    "content": "# Deepseek Provider\n\nConfigure deepseek as your LLM provider.\n\n## Setup\n```yaml\nprovider: deepseek\nmodel: default\n```\n\n## Models\n| Model | Context | Pricing |\n|-------|---------|--------|\n| default | 128K | - |\n\n## Features\n- Streaming ✅\n- Function calling ✅\n- Vision ✅"
-  },
-  {
-    "title": "Doubao Provider",
-    "route": "/providers/doubao",
-    "path": "docs/providers/doubao.md",
-    "section": "providers",
-    "summary": "Configure doubao as your LLM provider.",
-    "content": "# Doubao Provider\n\nConfigure doubao as your LLM provider.\n\n## Setup\n```yaml\nprovider: doubao\nmodel: default\n```\n\n## Models\n| Model | Context | Pricing |\n|-------|---------|--------|\n| default | 128K | - |\n\n## Features\n- Streaming ✅\n- Function calling ✅\n- Vision ✅"
+    "summary": "CoreBlow bundles native **DeepSeek** integration (`extensions/deepseek`, `src/providers/deepseek.ts`) supporting both `deepseek/deepseek-chat` (`coding` default tier) and `deepseek/deepseek-reasoner` (`deep` reasoning de",
+    "content": "# DeepSeek Provider\n\nCoreBlow bundles native **DeepSeek** integration (`extensions/deepseek`, `src/providers/deepseek.ts`) supporting both `deepseek/deepseek-chat` (`coding` default tier) and `deepseek/deepseek-reasoner` (`deep` reasoning default tier).\n\n## Configuration\n\nExport `DEEPSEEK_API_KEY` cleanly in your environment or reference it in `~/.coreblow/coreblow.json`:\n\n```json5\n{\n  agents: {\n    defaults: {\n      model: {\n        primary: \"deepseek/deepseek-chat\",\n        fallbacks: [\"deepseek/deepseek-reasoner\", \"ollama/qwen2.5-coder\"]\n      }\n    }\n  }\n}\n```\n\nVerify key detection and tier defaults:\n\n```bash\ncoreblow models status\n```\n\n## Adaptive Routing Integration\n\nIn `DEFAULT_TIER_ROUTES` (`src/providers/decision-router.ts`), `coding` defaults to `deepseek/deepseek-chat` (falling back to `ollama/qwen2.5-coder`) and `deep` defaults to `deepseek/deepseek-reasoner` (falling back to `openai/o3-mini`).\n\n## Related Documentation\n\n- [Routing Reference](/reference/routing-reference)\n- [Reasoning & Chain of Thought](/concepts/chain-of-thought)\n- [Model Providers Overview](/providers/index)"
   },
   {
     "title": "Embedding Providers",
     "route": "/providers/embedding-providers",
     "path": "docs/providers/embedding-providers.md",
     "section": "providers",
-    "summary": "",
-    "content": "# Embedding Providers\n\n## Overview\n\n## Benchmarks\n| Model | Speed | Quality | Cost |\n|-------|-------|---------|------|\n\n## Recommendations\n\n## Configuration\n```yaml\nprovider: embedding\n```"
+    "summary": "CoreBlow generates dense `Float32Array` embeddings across both `CorySearchIndex` (`src/memory/embeddings.ts`) and `RAGPipeline` (`src/rag/rag-pipeline.ts`), pairing vector search cleanly with SQLite `FTS5` lexical matchi",
+    "content": "# Embedding Providers\n\nCoreBlow generates dense `Float32Array` embeddings across both `CorySearchIndex` (`src/memory/embeddings.ts`) and `RAGPipeline` (`src/rag/rag-pipeline.ts`), pairing vector search cleanly with SQLite `FTS5` lexical matching.\n\n## Supported Embedding Backends (`embeddingBackend`)\n\n| Backend | Network Required | Recommended Setup |\n| :--- | :--- | :--- |\n| `local` | None | Deterministic zero-config offline vector mode |\n| `ollama` | Localhost (`11434`) | Local semantic weights (`nomic-embed-text`, `bge-m3`) |\n| `openai` | HTTPS (`OPENAI_API_KEY`) | Cloud `/v1/embeddings` endpoint |\n\nGateway clients can also invoke `POST /v1/embeddings` directly through OpenAI-compatible HTTP routing (`src/gateway/server-http.ts`).\n\n## Fault Isolation & Re-Indexing\n\n`src/memory/embedding-circuit-breaker.ts` isolates slow or unreachable embedding providers cleanly so conversational turns degrade smoothly to pure SQLite `FTS5` / BM25 recall instead of blocking. Run `coreblow memory index --force` after changing active embedding models or dimensions.\n\n## Related Documentation\n\n- [Embeddings Concept](/concepts/embeddings)\n- [RAG Pipeline Architecture](/concepts/rag)\n- [Ollama Local Provider](/providers/ollama)"
   },
   {
-    "title": "Enterprise Providers",
-    "route": "/providers/enterprise-providers",
-    "path": "docs/providers/enterprise-providers.md",
-    "section": "providers",
-    "summary": "",
-    "content": "# Enterprise Providers\n\n## Overview\n\n## Benchmarks\n| Model | Speed | Quality | Cost |\n|-------|-------|---------|------|\n\n## Recommendations\n\n## Configuration\n```yaml\nprovider: enterprise\n```"
-  },
-  {
-    "title": "Fine Tuning Providers",
-    "route": "/providers/fine-tuning-providers",
-    "path": "docs/providers/fine-tuning-providers.md",
-    "section": "providers",
-    "summary": "",
-    "content": "# Fine Tuning Providers\n\n## Overview\n\n## Benchmarks\n| Model | Speed | Quality | Cost |\n|-------|-------|---------|------|\n\n## Recommendations\n\n## Configuration\n```yaml\nprovider: fine\n```"
-  },
-  {
-    "title": "Fireworks Provider",
+    "title": "Fireworks AI Provider",
     "route": "/providers/fireworks",
     "path": "docs/providers/fireworks.md",
     "section": "providers",
-    "summary": "Configure fireworks as your LLM provider.",
-    "content": "# Fireworks Provider\n\nConfigure fireworks as your LLM provider.\n\n## Setup\n```yaml\nprovider: fireworks\nmodel: default\n```\n\n## Models\n| Model | Context | Pricing |\n|-------|---------|--------|\n| default | 128K | - |\n\n## Features\n- Streaming ✅\n- Function calling ✅\n- Vision ✅"
+    "summary": "CoreBlow integrates with **Fireworks AI** (`extensions/fireworks`) for fast serverless open-weight inference, tool calling, and custom fine-tuned LoRA deployments.",
+    "content": "# Fireworks AI Provider\n\nCoreBlow integrates with **Fireworks AI** (`extensions/fireworks`) for fast serverless open-weight inference, tool calling, and custom fine-tuned LoRA deployments.\n\n## Setup (`FIREWORKS_API_KEY`)\n\nExport `FIREWORKS_API_KEY` and select your target Fireworks model under `~/.coreblow/coreblow.json`:\n\n```json5\n{\n  agents: {\n    defaults: {\n      model: {\n        primary: \"fireworks/accounts/fireworks/models/llama-v3p3-70b-instruct\",\n        fallbacks: [\"together/meta-llama/Llama-3.3-70B-Instruct-Turbo\"]\n      }\n    }\n  }\n}\n```\n\nVerify configuration and credential detection cleanly with `coreblow models status`.\n\n## Related Documentation\n\n- [Together AI Provider](/providers/together)\n- [Fine-Tuning vs. Cory & EvoLoop](/concepts/fine-tuning-concept)\n- [Model Providers Overview](/providers/index)"
   },
   {
-    "title": "Google Benchmark",
-    "route": "/providers/google-benchmark",
-    "path": "docs/providers/google-benchmark.md",
-    "section": "providers",
-    "summary": "",
-    "content": "# Google Benchmark\n\n## Overview\n\n## Benchmarks\n| Model | Speed | Quality | Cost |\n|-------|-------|---------|------|\n\n## Recommendations\n\n## Configuration\n```yaml\nprovider: google\n```"
-  },
-  {
-    "title": "Google Provider",
+    "title": "Google Gemini Provider",
     "route": "/providers/google",
     "path": "docs/providers/google.md",
     "section": "providers",
-    "summary": "",
-    "content": "# Google Provider\n\n## Configuration\n```yaml\nprovider: google\nmodel: gemini-2.0-flash\napi_key: AI...\n```"
+    "summary": "Connect CoreBlow to Gemini 2.5 Pro and Gemini 2.5 Flash models (`extensions/google`, `extensions/google-gemini-cli-auth`, `src/providers/gemini.ts`) with multimodal image/audio/document understanding and long context win",
+    "content": "# Google Gemini Provider\n\nConnect CoreBlow to Gemini 2.5 Pro and Gemini 2.5 Flash models (`extensions/google`, `extensions/google-gemini-cli-auth`, `src/providers/gemini.ts`) with multimodal image/audio/document understanding and long context windows.\n\n## Setup via API Key or Gemini CLI Auth\n\nExport `GEMINI_API_KEY` (or `GOOGLE_API_KEY`), or authenticate via `coreblow onboard` using Gemini CLI OAuth:\n\n```json5\n{\n  agents: {\n    defaults: {\n      model: {\n        primary: \"google/gemini-2.5-pro\",\n        fallbacks: [\"google/gemini-2.5-flash\"]\n      }\n    }\n  }\n}\n```\n\nVerify active Gemini registration:\n\n```bash\ncoreblow models status\n```\n\n## Enterprise Vertex Deployment\n\nFor Google Cloud billing, VPC controls, and IAM service accounts instead of Consumer AI Studio keys, see [Google Vertex AI](/providers/vertex).\n\n## Related Documentation\n\n- [Google Vertex AI](/providers/vertex)\n- [Vision Providers](/providers/vision-providers)\n- [Model Providers Overview](/providers/index)"
   },
   {
     "title": "Groq Provider",
     "route": "/providers/groq",
     "path": "docs/providers/groq.md",
     "section": "providers",
-    "summary": "Configure groq as your LLM provider.",
-    "content": "# Groq Provider\n\nConfigure groq as your LLM provider.\n\n## Setup\n```yaml\nprovider: groq\nmodel: default\n```\n\n## Models\n| Model | Context | Pricing |\n|-------|---------|--------|\n| default | 128K | - |\n\n## Features\n- Streaming ✅\n- Function calling ✅\n- Vision ✅"
+    "summary": "Connect CoreBlow to **Groq** (`extensions/groq`, `src/providers/groq.ts`) for sub-second LPU token throughput on `fast` classification, summarization, and `decision` routing turns.",
+    "content": "# Groq Provider\n\nConnect CoreBlow to **Groq** (`extensions/groq`, `src/providers/groq.ts`) for sub-second LPU token throughput on `fast` classification, summarization, and `decision` routing turns.\n\n## Setup (`GROQ_API_KEY`)\n\nExport `GROQ_API_KEY` or bind it via `coreblow onboard`:\n\n```json5\n{\n  agents: {\n    defaults: {\n      model: {\n        primary: \"groq/llama-3.3-70b-versatile\",\n        fallbacks: [\"openai/gpt-4o-mini\"]\n      }\n    }\n  }\n}\n```\n\n## Adaptive Decision Router Integration\n\nIn `DEFAULT_TIER_ROUTES` (`src/providers/decision-router.ts`), both `fast` and `decision` routing tiers use `groq/llama-3.3-70b-versatile` cleanly by default, falling back to `openai/gpt-4o-mini` automatically if Groq rate limits trigger Daybreak cooldowns.\n\n## Related Documentation\n\n- [Routing Reference](/reference/routing-reference)\n- [Provider Comparison](/providers/provider-comparison)\n- [API Keys & SecretRefs](/security/api-keys)"
   },
   {
-    "title": "Huggingface Provider",
+    "title": "Hugging Face Provider",
     "route": "/providers/huggingface",
     "path": "docs/providers/huggingface.md",
     "section": "providers",
-    "summary": "Configure huggingface as your LLM provider.",
-    "content": "# Huggingface Provider\n\nConfigure huggingface as your LLM provider.\n\n## Setup\n```yaml\nprovider: huggingface\nmodel: default\n```\n\n## Models\n| Model | Context | Pricing |\n|-------|---------|--------|\n| default | 128K | - |\n\n## Features\n- Streaming ✅\n- Function calling ✅\n- Vision ✅"
+    "summary": "Connect CoreBlow to **Hugging Face Inference** endpoints (`extensions/huggingface`) using your Hub token cleanly for open-weight chat completions and embeddings.",
+    "content": "# Hugging Face Provider\n\nConnect CoreBlow to **Hugging Face Inference** endpoints (`extensions/huggingface`) using your Hub token cleanly for open-weight chat completions and embeddings.\n\n## Setup (`HUGGINGFACE_HUB_TOKEN` / `HF_TOKEN`)\n\nExport `HF_TOKEN` (or `HUGGINGFACE_HUB_TOKEN`) and configure the target model cleanly in `~/.coreblow/coreblow.json`:\n\n```json5\n{\n  agents: {\n    defaults: {\n      model: {\n        primary: \"huggingface/Qwen/Qwen3-32B\",\n        fallbacks: [\"ollama/qwen3:32b\"]\n      }\n    }\n  }\n}\n```\n\nVerify model availability cleanly with `coreblow models status` or inspect capability profiles inside the Web Control UI `Models` tab.\n\n## Related Documentation\n\n- [DeepInfra Provider](/providers/deepinfra)\n- [Embedding Providers](/providers/embedding-providers)\n- [Model Providers Overview](/providers/index)"
   },
   {
-    "title": "Providers",
+    "title": "Model Providers Overview",
     "route": "/providers",
     "path": "docs/providers/index.md",
     "section": "providers",
-    "summary": "CoreBlow supports 30+ LLM providers.",
-    "content": "# Providers\n\nCoreBlow supports 30+ LLM providers.\n\n## Supported Providers\n- OpenAI (GPT-4, GPT-4o, o1, o3)\n- Anthropic (Claude 3.5, Claude 4)\n- Google (Gemini 2)\n- Ollama (local models)\n- And many more..."
+    "summary": "CoreBlow is completely **model-agnostic**. On a fresh install with no configured provider credentials, the default active model intentionally resolves to `null` (`not configured`) rather than guessing an unauthenticated ",
+    "content": "# Model Providers Overview\n\nCoreBlow is completely **model-agnostic**. On a fresh install with no configured provider credentials, the default active model intentionally resolves to `null` (`not configured`) rather than guessing an unauthenticated upstream endpoint — guiding users clearly to run `coreblow model` or `coreblow onboard` (`ACTIONABLE_MODEL_GUIDANCE` in `src/agents/live-model-discovery.ts`).\n\n## Live Model Discovery & Config Isolation\n\nWhen you run `coreblow onboard`, `coreblow model`, or open the Web Control UI `Models` tab:\n\n- **Cloud API discovery (`CLOUD_PROVIDER_ENV_KEYS`)**: Automatically detects active keys (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `GROQ_API_KEY`, `DEEPSEEK_API_KEY`, `MISTRAL_API_KEY`, `XAI_API_KEY`) and auth profiles.\n- **Local Ollama auto-probe (`probeLocalOllamaModels`)**: Probes `http://127.0.0.1:11434/api/tags` (`OLLAMA_HOST` / `OLLAMA_BASE_URL`) within a bounded timeout so pulled local weights appear immediately.\n- **Profile isolation (`COREBLOW_STATE_DIR`)**: Setting `COREBLOW_STATE_DIR` isolates provider catalogs, `auth-profiles.json`, and `coreblow.json` cleanly per environment.\n\n## Primary Cloud & Sovereign Providers\n\nCoreBlow bundles native and extension adapters (`extensions/*`) for:\n\n- **Frontier Cloud**: [Anthropic](/providers/anthropic), [OpenAI](/providers/openai), [Google Gemini](/providers/google), [xAI Grok](/providers/xai-grok), [Mistral](/providers/mistral), [DeepSeek](/providers/deepseek), [MiniMax](/providers/minimax), [Qwen](/providers/qwen-provider), [Moonshot](/providers/moonshot), [StepFun](/providers/stepfun), [Zhipu (Z.AI)](/providers/zhipu).\n- **Enterprise & Gateways**: [Amazon Bedrock](/providers/bedrock), [Google Vertex AI](/providers/vertex), [Azure OpenAI (Foundry)](/providers/azure-openai), [OpenRouter](/providers/openrouter), [Cloudflare AI Gateway](/providers/cloudflare-ai), [LiteLLM](/providers/litellm).\n- **Fast Inference & Hosting**: [Groq](/providers/groq), [Cerebras](/providers/cerebras), [Fireworks AI](/providers/fireworks), [Together AI](/providers/together), [DeepInfra](/providers/deepinfra), [Hugging Face](/providers/huggingface), [NVIDIA NIM](/providers/nvidia-nim).\n- **Local Sovereign**: [Ollama](/providers/ollama), vLLM, LM Studio, SGLang, and [Custom OpenAI-Compatible Endpoints](/custom-models).\n\n## Related Documentation\n\n- [Adaptive Decision Router](/concepts/routing)\n- [Model Selection Guide](/providers/model-selection-guide)\n- [Custom Models & Endpoints](/custom-models)"
   },
   {
-    "title": "Inflection Provider",
-    "route": "/providers/inflection",
-    "path": "docs/providers/inflection.md",
-    "section": "providers",
-    "summary": "",
-    "content": "# Inflection Provider\n\n## Configuration\n```yaml\nprovider: inflection\n```\n\n## Models\n| Model | Context |\n|-------|---------|\n| default | 128K |"
-  },
-  {
-    "title": "Lambda Provider",
-    "route": "/providers/lambda",
-    "path": "docs/providers/lambda.md",
-    "section": "providers",
-    "summary": "",
-    "content": "# Lambda Provider\n\n## Configuration\n```yaml\nprovider: lambda\n```\n\n## Models\n| Model | Context |\n|-------|---------|\n| default | 128K |"
-  },
-  {
-    "title": "Latency Analysis",
-    "route": "/providers/latency-analysis",
-    "path": "docs/providers/latency-analysis.md",
-    "section": "providers",
-    "summary": "",
-    "content": "# Latency Analysis\n\n## Overview\n\n## Benchmarks\n| Model | Speed | Quality | Cost |\n|-------|-------|---------|------|\n\n## Recommendations\n\n## Configuration\n```yaml\nprovider: latency\n```"
-  },
-  {
-    "title": "Lepton Provider",
-    "route": "/providers/lepton",
-    "path": "docs/providers/lepton.md",
-    "section": "providers",
-    "summary": "Configure lepton as your LLM provider.",
-    "content": "# Lepton Provider\n\nConfigure lepton as your LLM provider.\n\n## Setup\n```yaml\nprovider: lepton\nmodel: default\n```\n\n## Models\n| Model | Context | Pricing |\n|-------|---------|--------|\n| default | 128K | - |\n\n## Features\n- Streaming ✅\n- Function calling ✅\n- Vision ✅"
-  },
-  {
-    "title": "Litellm Provider",
+    "title": "LiteLLM Proxy Provider",
     "route": "/providers/litellm",
     "path": "docs/providers/litellm.md",
     "section": "providers",
-    "summary": "",
-    "content": "# Litellm Provider\n\n## Configuration\n```yaml\nprovider: litellm\n```\n\n## Models\n| Model | Context |\n|-------|---------|\n| default | 128K |"
+    "summary": "CoreBlow includes dedicated **LiteLLM** integration (`extensions/litellm`) so organizations already running a LiteLLM Proxy Server can expose governed virtual keys, enterprise spend limits, and custom model aliases clean",
+    "content": "# LiteLLM Proxy Provider\n\nCoreBlow includes dedicated **LiteLLM** integration (`extensions/litellm`) so organizations already running a LiteLLM Proxy Server can expose governed virtual keys, enterprise spend limits, and custom model aliases cleanly inside CoreBlow.\n\n## Configuration\n\nExport `LITELLM_API_KEY` or bind your LiteLLM proxy URL and API key cleanly via `coreblow onboard` or `~/.coreblow/coreblow.json`:\n\n```bash\ncoreblow onboard\ncoreblow models status\n```\n\nPair LiteLLM virtual keys cleanly with CoreBlow's local `usage.status` telemetry and RBAC policies (`rbac.db`) so individual teams or CoreFlow worker profiles stay isolated.\n\n## Related Documentation\n\n- [OpenRouter Provider](/providers/openrouter)\n- [Cloudflare AI Gateway Provider](/providers/cloudflare-ai)\n- [Custom Models & Endpoints](/custom-models)"
   },
   {
     "title": "Local Models Guide",
     "route": "/providers/local-models-guide",
     "path": "docs/providers/local-models-guide.md",
     "section": "providers",
-    "summary": "",
-    "content": "# Local Models Guide\n\n## Overview\n\n## Benchmarks\n| Model | Speed | Quality | Cost |\n|-------|-------|---------|------|\n\n## Recommendations\n\n## Configuration\n```yaml\nprovider: local\n```"
+    "summary": "CoreBlow supports local, zero-cloud execution using **Ollama** (`extensions/ollama`), **vLLM** (`extensions/vllm`), **LM Studio** (`extensions/lmstudio`), **SGLang** (`extensions/sglang`), and **Apple Silicon MLX** speec",
+    "content": "# Local Models Guide\n\nCoreBlow supports local, zero-cloud execution using **Ollama** (`extensions/ollama`), **vLLM** (`extensions/vllm`), **LM Studio** (`extensions/lmstudio`), **SGLang** (`extensions/sglang`), and **Apple Silicon MLX** speech synthesis.\n\n## Automatic Loopback Discovery (`ollama`)\n\nWhen Ollama runs locally (`http://127.0.0.1:11434`, or `OLLAMA_HOST`), `probeLocalOllamaModels` (`src/agents/live-model-discovery.ts`) detects pulled models automatically when opening `coreblow model` or the Web Control UI `Models` tab:\n\n```bash\nollama pull qwen3:32b\ncoreblow --local\n```\n\n## Sovereign `local` Tier & Daybreak Failover\n\nIn `src/providers/decision-router.ts`:\n\n- Dedicated `local` tier turns execute strictly against local weights (`ollama`) with zero external egress.\n- When upstream cloud providers exhaust their 5h/24h quota windows and configured cloud fallbacks fail, **Daybreak** degrades cleanly to `ollama/<localModel>` or `vllm/default`.\n\n## Related Documentation\n\n- [Ollama Local Provider](/providers/ollama)\n- [Offline Mode](/offline-mode)\n- [Custom Models & Endpoints](/custom-models)"
   },
   {
     "title": "MiniMax",
@@ -3457,268 +3289,140 @@ export const DOCS = [
     "content": "# MiniMax\n\nCoreBlow's MiniMax provider defaults to **MiniMax M2.7**.\n\n## Model lineup\n\n- `MiniMax-M2.7`: default hosted text model.\n- `MiniMax-M2.7-highspeed`: faster M2.7 text tier.\n\n## Choose a setup\n\n### MiniMax OAuth (Coding Plan) - recommended\n\n**Best for:** quick setup with MiniMax Coding Plan via OAuth, no API key required.\n\nEnable the bundled OAuth plugin and authenticate:\n\n```bash\ncoreblow plugins enable minimax  # skip if already loaded.\ncoreblow gateway restart  # restart if gateway is already running\ncoreblow onboard --auth-choice minimax-portal\n```\n\nYou will be prompted to select an endpoint:\n\n- **Global** - International users (`api.minimax.io`)\n- **CN** - Users in China (`api.minimaxi.com`)\n\nSee [MiniMax plugin README](https://github.com/coreblow/coreblow/tree/main/extensions/minimax) for details.\n\n### MiniMax M2.7 (API key)\n\n**Best for:** hosted MiniMax with Anthropic-compatible API.\n\nConfigure via CLI:\n\n- Run `coreblow configure`\n- Select **Model/auth**\n- Choose a **MiniMax** auth option\n\n```json5\n{\n  env: { MINIMAX_API_KEY: \"sk-...\" }, // pragma: allowlist secret\n  agents: { defaults: { model: { primary: \"minimax/MiniMax-M2.7\" } } },\n  models: {\n    mode: \"merge\",\n    providers: {\n      minimax: {\n        baseUrl: \"https://api.minimax.io/anthropic\",\n        apiKey: \"${MINIMAX_API_KEY}\",\n        api: \"anthropic-messages\",\n        models: [\n          {\n            id: \"MiniMax-M2.7\",\n            name: \"MiniMax M2.7\",\n            reasoning: true,\n            input: [\"text\"],\n            cost: { input: 0.3, output: 1.2, cacheRead: 0.03, cacheWrite: 0.12 },\n            contextWindow: 200000,\n            maxTokens: 8192,\n          },\n          {\n            id: \"MiniMax-M2.7-highspeed\",\n            name: \"MiniMax M2.7 Highspeed\",\n            reasoning: true,\n            input: [\"text\"],\n            cost: { input: 0.3, output: 1.2, cacheRead: 0.03, cacheWrite: 0.12 },\n            contextWindow: 200000,\n            maxTokens: 8192,\n          },\n        ],\n      },\n    },\n  },\n}\n```\n\n### MiniMax M2.7 as fallback (example)\n\n**Best for:** keep your strongest latest-generation model as primary, fail over to MiniMax M2.7.\nExample below uses Opus as a concrete primary; swap to your preferred latest-gen primary model.\n\n```json5\n{\n  env: { MINIMAX_API_KEY: \"sk-...\" }, // pragma: allowlist secret\n  agents: {\n    defaults: {\n      models: {\n        \"anthropic/claude-opus-4-6\": { alias: \"primary\" },\n        \"minimax/MiniMax-M2.7\": { alias: \"minimax\" },\n      },\n      model: {\n        primary: \"anthropic/claude-opus-4-6\",\n        fallbacks: [\"minimax/MiniMax-M2.7\"],\n      },\n    },\n  },\n}\n```\n\n## Configure via `coreblow configure`\n\nUse the interactive config wizard to set MiniMax without editing JSON:\n\n1. Run `coreblow configure`.\n2. Select **Model/auth**.\n3. Choose a **MiniMax** auth option.\n4. Pick your default model when prompted.\n\n## Configuration options\n\n- `models.providers.minimax.baseUrl`: prefer `https://api.minimax.io/anthropic` (Anthropic-compatible); `https://api.minimax.io/v1` is optional for OpenAI-compatible payloads.\n- `models.providers.minimax.api`: prefer `anthropic-messages`; `openai-completions` is optional for OpenAI-compatible payloads.\n- `models.providers.minimax.apiKey`: MiniMax API key (`MINIMAX_API_KEY`).\n- `models.providers.minimax.models`: define `id`, `name`, `reasoning`, `contextWindow`, `maxTokens`, `cost`.\n- `agents.defaults.models`: alias models you want in the allowlist.\n- `models.mode`: keep `merge` if you want to add MiniMax alongside built-ins.\n\n## Notes\n\n- Model refs are `minimax/<model>`.\n- Default text model: `MiniMax-M2.7`.\n- Alternate text model: `MiniMax-M2.7-highspeed`.\n- Coding Plan usage API: `https://api.minimaxi.com/v1/api/openplatform/coding_plan/remains` (requires a coding plan key).\n- Update pricing values in `models.json` if you need exact cost tracking.\n- Referral link for MiniMax Coding Plan (10% off): [https://platform.minimax.io/subscribe/coding-plan?code=DbXJTRClnb&source=link](https://platform.minimax.io/subscribe/coding-plan?code=DbXJTRClnb&source=link)\n- See [Providers](/concepts/providers) for provider rules.\n- Use `coreblow models list` and `coreblow models set minimax/MiniMax-M2.7` to switch.\n\n## Troubleshooting\n\n### \"Unknown model: minimax/MiniMax-M2.7\"\n\nThis usually means the **MiniMax provider isn’t configured** (no provider entry\nand no MiniMax auth profile/env key found). A fix for this detection is in\n**2026.1.12**. Fix by:\n\n- Upgrading to **2026.1.12** (or run from source `main`), then restarting the gateway.\n- Running `coreblow configure` and selecting a **MiniMax** auth option, or\n- Adding the `models.providers.minimax` block manually, or\n- Setting `MINIMAX_API_KEY` (or a MiniMax auth profile) so the provider can be injected.\n\nMake sure the model id is **case‑sensitive**:\n\n- `minimax/MiniMax-M2.7`\n- `minimax/MiniMax-M2.7-highspeed`\n\nThen recheck with:\n\n```bash\ncoreblow models list\n```"
   },
   {
-    "title": "Mistral Benchmark",
-    "route": "/providers/mistral-benchmark",
-    "path": "docs/providers/mistral-benchmark.md",
-    "section": "providers",
-    "summary": "",
-    "content": "# Mistral Benchmark\n\n## Overview\n\n## Benchmarks\n| Model | Speed | Quality | Cost |\n|-------|-------|---------|------|\n\n## Recommendations\n\n## Configuration\n```yaml\nprovider: mistral\n```"
-  },
-  {
     "title": "Mistral Provider",
     "route": "/providers/mistral",
     "path": "docs/providers/mistral.md",
     "section": "providers",
-    "summary": "Configure mistral as your LLM provider.",
-    "content": "# Mistral Provider\n\nConfigure mistral as your LLM provider.\n\n## Setup\n```yaml\nprovider: mistral\nmodel: default\n```\n\n## Models\n| Model | Context | Pricing |\n|-------|---------|--------|\n| default | 128K | - |\n\n## Features\n- Streaming ✅\n- Function calling ✅\n- Vision ✅"
+    "summary": "Connect CoreBlow to Mistral AI models — including `mistral-large-latest` and code-specialized Codestral endpoints (`extensions/mistral`, `src/providers/mistral.ts`).",
+    "content": "# Mistral Provider\n\nConnect CoreBlow to Mistral AI models — including `mistral-large-latest` and code-specialized Codestral endpoints (`extensions/mistral`, `src/providers/mistral.ts`).\n\n## Setup (`MISTRAL_API_KEY`)\n\nExport `MISTRAL_API_KEY` cleanly or configure it during `coreblow onboard`:\n\n```json5\n{\n  agents: {\n    defaults: {\n      model: {\n        primary: \"mistral/mistral-large-latest\",\n        fallbacks: [\"ollama/qwen3:32b\"]\n      }\n    }\n  }\n}\n```\n\nVerify active discovery:\n\n```bash\ncoreblow models status\n```\n\nCoreBlow handles tool-call normalization and streaming deltas cleanly across Mistral API endpoints and falls back automatically along configured chains during transient `429` limits.\n\n## Related Documentation\n\n- [Model Providers Overview](/providers/index)\n- [Model Selection Guide](/providers/model-selection-guide)\n- [Provider Reliability](/providers/provider-reliability)"
   },
   {
     "title": "Model Selection Guide",
     "route": "/providers/model-selection-guide",
     "path": "docs/providers/model-selection-guide.md",
     "section": "providers",
-    "summary": "",
-    "content": "# Model Selection Guide\n\n## Overview\n\n## Benchmarks\n| Model | Speed | Quality | Cost |\n|-------|-------|---------|------|\n\n## Recommendations\n\n## Configuration\n```yaml\nprovider: model\n```"
+    "summary": "CoreBlow starts model-agnostic (`activeModel: null` / `not configured` until selected via `coreblow model` or `coreblow onboard`), letting operators pair the exact right cloud or local model with each agent and task tier",
+    "content": "# Model Selection Guide\n\nCoreBlow starts model-agnostic (`activeModel: null` / `not configured` until selected via `coreblow model` or `coreblow onboard`), letting operators pair the exact right cloud or local model with each agent and task tier.\n\n## Interactive Selection & Live Switching\n\n- **Terminal picker (`coreblow model` / `coreblow models list`)**: Displays live discovered cloud keys (`CLOUD_PROVIDER_ENV_KEYS`), saved OAuth profiles, and local Ollama weights (`/api/tags`).\n- **In-session override (`/model <provider/model>`)**: Switches the active session model cleanly inside Interactive TUI or Web Chat without losing conversation history or Cory startup snapshots.\n\n## Matching Models to CoreFlow Tiers (`SubagentRouteTier`)\n\n- **`fast` & `decision`**: Ultra-low-latency classification and turn routing (`groq/llama-3.3-70b-versatile`, `google/gemini-2.5-flash`).\n- **`coding`**: High accuracy on patches, refactoring, and tool JSON (`anthropic/claude-sonnet-4-6`, `deepseek/deepseek-chat`, `ollama/qwen2.5-coder`).\n- **`deep`**: Complex debugging and multi-file planning (`anthropic/claude-opus-4-6`, `deepseek/deepseek-reasoner`, `openai/o3-mini`).\n- **`local`**: Sovereign offline workloads (`ollama/qwen3:32b`).\n\n## Related Documentation\n\n- [Adaptive Decision Router](/concepts/routing)\n- [Models Reference](/reference/models-reference)\n- [Provider Comparison](/providers/provider-comparison)"
   },
   {
-    "title": "Moonshot Provider",
+    "title": "Moonshot (Kimi) Provider",
     "route": "/providers/moonshot",
     "path": "docs/providers/moonshot.md",
     "section": "providers",
-    "summary": "Configure moonshot as your LLM provider.",
-    "content": "# Moonshot Provider\n\nConfigure moonshot as your LLM provider.\n\n## Setup\n```yaml\nprovider: moonshot\nmodel: default\n```\n\n## Models\n| Model | Context | Pricing |\n|-------|---------|--------|\n| default | 128K | - |\n\n## Features\n- Streaming ✅\n- Function calling ✅\n- Vision ✅"
+    "summary": "CoreBlow includes dedicated extensions for **Moonshot AI** (`extensions/moonshot`) and **Kimi Coding** (`extensions/kimi-coding`), suited for long-context reasoning and multi-file code understanding.",
+    "content": "# Moonshot (Kimi) Provider\n\nCoreBlow includes dedicated extensions for **Moonshot AI** (`extensions/moonshot`) and **Kimi Coding** (`extensions/kimi-coding`), suited for long-context reasoning and multi-file code understanding.\n\n## Configuration\n\nConfigure your Moonshot API key (`MOONSHOT_API_KEY`) or run `coreblow onboard` to register provider profiles under `~/.coreblow/coreblow.json`:\n\n```json5\n{\n  agents: {\n    defaults: {\n      model: {\n        primary: \"moonshot/kimi-k2\",\n        fallbacks: [\"deepseek/deepseek-chat\"]\n      }\n    }\n  }\n}\n```\n\nInspect active credentials and catalog entries anytime using `coreblow models status` or the Web Control UI `Models` tab.\n\n## Related Documentation\n\n- [Model Providers Overview](/providers/index)\n- [DeepSeek Provider](/providers/deepseek)\n- [Provider Comparison](/providers/provider-comparison)"
   },
   {
-    "title": "Multimodal Comparison",
-    "route": "/providers/multimodal-comparison",
-    "path": "docs/providers/multimodal-comparison.md",
-    "section": "providers",
-    "summary": "",
-    "content": "# Multimodal Comparison\n\n## Overview\n\n## Benchmarks\n| Model | Speed | Quality | Cost |\n|-------|-------|---------|------|\n\n## Recommendations\n\n## Configuration\n```yaml\nprovider: multimodal\n```"
-  },
-  {
-    "title": "Nvidia Nim Provider",
+    "title": "NVIDIA NIM Provider",
     "route": "/providers/nvidia-nim",
     "path": "docs/providers/nvidia-nim.md",
     "section": "providers",
-    "summary": "",
-    "content": "# Nvidia Nim Provider\n\n## Configuration\n```yaml\nprovider: nvidia-nim\n```\n\n## Models\n| Model | Context |\n|-------|---------|\n| default | 128K |"
+    "summary": "Connect CoreBlow to **NVIDIA NIM** (`extensions/nvidia`) for accelerated Nemotron, Llama, Mistral, and DeepSeek NIM microservices — both on NVIDIA's hosted API catalog (`build.nvidia.com`) and self-hosted NIM containers.",
+    "content": "# NVIDIA NIM Provider\n\nConnect CoreBlow to **NVIDIA NIM** (`extensions/nvidia`) for accelerated Nemotron, Llama, Mistral, and DeepSeek NIM microservices — both on NVIDIA's hosted API catalog (`build.nvidia.com`) and self-hosted NIM containers.\n\n## Setup (`NVIDIA_API_KEY`)\n\nExport `NVIDIA_API_KEY` or define custom self-hosted NIM URLs inside `~/.coreblow/coreblow.json`:\n\n```bash\nexport NVIDIA_API_KEY=\"nvapi-...\"\ncoreblow models status\n```\n\nSwitch models interactively with `/model nvidia/<model-id>` or pair self-hosted NIM endpoints cleanly with `Custom Models` overrides (`custom-models.md`).\n\n## Related Documentation\n\n- [Local Models Guide](/providers/local-models-guide)\n- [Custom Models & Endpoints](/custom-models)\n- [Model Providers Overview](/providers/index)"
   },
   {
-    "title": "Octo Provider",
-    "route": "/providers/octo",
-    "path": "docs/providers/octo.md",
-    "section": "providers",
-    "summary": "Configure octo as your LLM provider.",
-    "content": "# Octo Provider\n\nConfigure octo as your LLM provider.\n\n## Setup\n```yaml\nprovider: octo\nmodel: default\n```\n\n## Models\n| Model | Context | Pricing |\n|-------|---------|--------|\n| default | 128K | - |\n\n## Features\n- Streaming ✅\n- Function calling ✅\n- Vision ✅"
-  },
-  {
-    "title": "Ollama Provider",
+    "title": "Ollama Local Provider",
     "route": "/providers/ollama",
     "path": "docs/providers/ollama.md",
     "section": "providers",
-    "summary": "",
-    "content": "# Ollama Provider\n\n## Configuration\n```yaml\nprovider: ollama\nmodel: llama3\nbase_url: http://localhost:11434\n```"
-  },
-  {
-    "title": "Openai Benchmark",
-    "route": "/providers/openai-benchmark",
-    "path": "docs/providers/openai-benchmark.md",
-    "section": "providers",
-    "summary": "",
-    "content": "# Openai Benchmark\n\n## Overview\n\n## Benchmarks\n| Model | Speed | Quality | Cost |\n|-------|-------|---------|------|\n\n## Recommendations\n\n## Configuration\n```yaml\nprovider: openai\n```"
+    "summary": "CoreBlow integrates natively with **Ollama** (`extensions/ollama`, `src/providers/ollama.ts`, and `probeLocalOllamaModels` in `src/agents/live-model-discovery.ts`) for air-gapped local execution, embeddings (`embeddingBa",
+    "content": "# Ollama Local Provider\n\nCoreBlow integrates natively with **Ollama** (`extensions/ollama`, `src/providers/ollama.ts`, and `probeLocalOllamaModels` in `src/agents/live-model-discovery.ts`) for air-gapped local execution, embeddings (`embeddingBackend: \"ollama\"`), and sovereign Daybreak fallback.\n\n## Zero-Config Loopback Auto-Discovery\n\nStart Ollama on default port `11434` (or set `OLLAMA_HOST` / `OLLAMA_BASE_URL` or `models.providers.ollama.baseUrl`). CoreBlow probes `/api/tags` automatically during `coreblow model`, `coreblow models status`, and Web Control UI `Models` loading:\n\n```bash\n# Pull local coding & reasoning weights\nollama pull qwen3:32b\n\n# Run offline or configure as primary model\ncoreblow model\n```\n\n## Sovereign Config & Daybreak Fallback\n\n```json5\n{\n  agents: {\n    defaults: {\n      model: {\n        primary: \"ollama/qwen3:32b\",\n        fallbacks: [\"ollama/qwen2.5-coder\"]\n      }\n    }\n  }\n}\n```\n\nEven when using cloud primaries, `Adaptive Decision Router` (`src/providers/decision-router.ts`) routes `local` tier turns and Daybreak fallback chains cleanly to Ollama whenever cloud quotas exhaust.\n\n## Related Documentation\n\n- [Local Models Guide](/providers/local-models-guide)\n- [Offline Mode](/offline-mode)\n- [Embeddings](/concepts/embeddings)"
   },
   {
     "title": "OpenAI Provider",
     "route": "/providers/openai",
     "path": "docs/providers/openai.md",
     "section": "providers",
-    "summary": "",
-    "content": "# OpenAI Provider\n\n## Configuration\n```yaml\nprovider: openai\nmodel: gpt-4o\napi_key: sk-...\n```"
+    "summary": "CoreBlow supports OpenAI Chat Completions, Responses API, embeddings, vision inputs, and speech models (`extensions/openai`, `src/providers/openai.ts`, and `CLOUD_PROVIDER_ENV_KEYS`).",
+    "content": "# OpenAI Provider\n\nCoreBlow supports OpenAI Chat Completions, Responses API, embeddings, vision inputs, and speech models (`extensions/openai`, `src/providers/openai.ts`, and `CLOUD_PROVIDER_ENV_KEYS`).\n\n## Configuration & Model Selection\n\nExport `OPENAI_API_KEY` and select your preferred OpenAI model cleanly with `coreblow model` or `~/.coreblow/coreblow.json`:\n\n```json5\n{\n  agents: {\n    defaults: {\n      model: {\n        primary: \"openai/gpt-4o\",\n        fallbacks: [\"openai/gpt-4o-mini\", \"openai/o3-mini\"]\n      }\n    }\n  }\n}\n```\n\n## Credential Pooling & Embeddings\n\nRegister multiple OpenAI keys in credential pools (`src/providers/credential-pool.ts`) for automatic `429` cooldown rotation, and optionally set `\"embeddingBackend\": \"openai\"` on `RAGPipeline` for semantic vector indexing alongside Cory SQLite `FTS5`.\n\n## Related Documentation\n\n- [Azure OpenAI (Microsoft Foundry)](/providers/azure-openai)\n- [OpenAI HTTP Compatibility](/gateway/openai-compat)\n- [Model Providers Overview](/providers/index)"
   },
   {
-    "title": "Openrouter Provider",
+    "title": "OpenRouter Provider",
     "route": "/providers/openrouter",
     "path": "docs/providers/openrouter.md",
     "section": "providers",
-    "summary": "",
-    "content": "# Openrouter Provider\n\n## Configuration\n```yaml\nprovider: openrouter\n```\n\n## Models\n| Model | Context |\n|-------|---------|\n| default | 128K |"
-  },
-  {
-    "title": "Palm Provider",
-    "route": "/providers/palm",
-    "path": "docs/providers/palm.md",
-    "section": "providers",
-    "summary": "",
-    "content": "# Palm Provider\n\n## Configuration\n```yaml\nprovider: palm\n```\n\n## Models\n| Model | Context |\n|-------|---------|\n| default | 128K |"
+    "summary": "Route requests through **OpenRouter** (`extensions/openrouter`, `src/providers/openrouter.ts`) using a single `OPENROUTER_API_KEY` to access Anthropic, OpenAI, DeepSeek, Google, Meta, and Qwen endpoints via unified routi",
+    "content": "# OpenRouter Provider\n\nRoute requests through **OpenRouter** (`extensions/openrouter`, `src/providers/openrouter.ts`) using a single `OPENROUTER_API_KEY` to access Anthropic, OpenAI, DeepSeek, Google, Meta, and Qwen endpoints via unified routing.\n\n## Setup & Model Format\n\nExport `OPENROUTER_API_KEY` and address models using the `openrouter/<vendor>/<model>` prefix (`CLOUD_PROVIDER_ENV_KEYS`):\n\n```json5\n{\n  agents: {\n    defaults: {\n      model: {\n        primary: \"openrouter/anthropic/claude-sonnet-4\",\n        fallbacks: [\"openrouter/deepseek/deepseek-r1\"]\n      }\n    }\n  }\n}\n```\n\n## Verification & Failover\n\nCheck discovered OpenRouter catalog items via `coreblow models status`. Combine OpenRouter cleanly with direct provider credentials or local Ollama in `agents.defaults.model.fallbacks` for multi-path resilience.\n\n## Related Documentation\n\n- [Model Providers Overview](/providers/index)\n- [Provider Reliability](/providers/provider-reliability)\n- [Adaptive Decision Router](/concepts/routing)"
   },
   {
     "title": "Perplexity Provider",
     "route": "/providers/perplexity",
     "path": "docs/providers/perplexity.md",
     "section": "providers",
-    "summary": "Configure perplexity as your LLM provider.",
-    "content": "# Perplexity Provider\n\nConfigure perplexity as your LLM provider.\n\n## Setup\n```yaml\nprovider: perplexity\nmodel: default\n```\n\n## Models\n| Model | Context | Pricing |\n|-------|---------|--------|\n| default | 128K | - |\n\n## Features\n- Streaming ✅\n- Function calling ✅\n- Vision ✅"
-  },
-  {
-    "title": "Phind Provider",
-    "route": "/providers/phind",
-    "path": "docs/providers/phind.md",
-    "section": "providers",
-    "summary": "",
-    "content": "# Phind Provider\n\n## Configuration\n```yaml\nprovider: phind\n```\n\n## Models\n| Model | Context |\n|-------|---------|\n| default | 128K |"
-  },
-  {
-    "title": "Pricing Guide",
-    "route": "/providers/pricing-guide",
-    "path": "docs/providers/pricing-guide.md",
-    "section": "providers",
-    "summary": "",
-    "content": "# Pricing Guide\n\n## Overview\n\n## Benchmarks\n| Model | Speed | Quality | Cost |\n|-------|-------|---------|------|\n\n## Recommendations\n\n## Configuration\n```yaml\nprovider: pricing\n```"
+    "summary": "In addition to grounded `web_search` lookups ([Perplexity Search Integration](/perplexity)), CoreBlow registers **Perplexity** (`extensions/perplexity`) as a model provider for Sonar search-backed completions (`perplexit",
+    "content": "# Perplexity Provider\n\nIn addition to grounded `web_search` lookups ([Perplexity Search Integration](/perplexity)), CoreBlow registers **Perplexity** (`extensions/perplexity`) as a model provider for Sonar search-backed completions (`perplexity/sonar-pro`, `perplexity/sonar-reasoning-pro`).\n\n## Setup (`PERPLEXITY_API_KEY`)\n\nExport `PERPLEXITY_API_KEY` and add a Sonar model as a primary or specialized research subagent model:\n\n```json5\n{\n  agents: {\n    defaults: {\n      model: {\n        primary: \"perplexity/sonar-pro\",\n        fallbacks: [\"anthropic/claude-sonnet-4-6\"]\n      }\n    }\n  }\n}\n```\n\nUse `coreblow models status` to confirm active credentials before routing research agents to Sonar.\n\n## Related Documentation\n\n- [Perplexity Search Integration](/perplexity)\n- [Brave Search Integration](/brave-search)\n- [Model Providers Overview](/providers/index)"
   },
   {
     "title": "Provider Comparison",
     "route": "/providers/provider-comparison",
     "path": "docs/providers/provider-comparison.md",
     "section": "providers",
-    "summary": "",
-    "content": "# Provider Comparison\n\n## Overview\n\n## Benchmarks\n| Model | Speed | Quality | Cost |\n|-------|-------|---------|------|\n\n## Recommendations\n\n## Configuration\n```yaml\nprovider: provider\n```"
+    "summary": "Compare supported CoreBlow provider families by hosting model, authentication method, prompt caching support, and local/enterprise fit.",
+    "content": "# Provider Comparison\n\nCompare supported CoreBlow provider families by hosting model, authentication method, prompt caching support, and local/enterprise fit.\n\n## Supported Provider Categories\n\n| Category | Supported Providers | Best Suited For |\n| :--- | :--- | :--- |\n| **Frontier Cloud** | [Anthropic](/providers/anthropic), [OpenAI](/providers/openai), [Google Gemini](/providers/google), [xAI Grok](/providers/xai-grok), [Mistral](/providers/mistral) | Coding, multimodal `vision`, complex tool schemas, and prompt caching |\n| **Reasoning & Open-Weight Cloud** | [DeepSeek](/providers/deepseek), [Qwen](/providers/qwen-provider), [MiniMax](/providers/minimax), [Moonshot](/providers/moonshot), [StepFun](/providers/stepfun), [Zhipu](/providers/zhipu) | Cost-efficient `coding` and `deep` reasoning routes |\n| **High-Throughput Inference** | [Groq](/providers/groq), [Cerebras](/providers/cerebras), [Together](/providers/together), [Fireworks](/providers/fireworks), [DeepInfra](/providers/deepinfra), [Hugging Face](/providers/huggingface), [NVIDIA NIM](/providers/nvidia-nim) | Sub-second `fast` / `decision` routing and hosted open weights |\n| **Enterprise & Aggregators** | [Amazon Bedrock](/providers/bedrock), [Google Vertex AI](/providers/vertex), [Azure OpenAI](/providers/azure-openai), [OpenRouter](/providers/openrouter), [Cloudflare AI](/providers/cloudflare-ai), [LiteLLM](/providers/litellm) | IAM governance, regional compliance, virtual keys, and unified billing |\n| **Sovereign Local** | [Ollama](/providers/ollama), vLLM, LM Studio, SGLang | 100% air-gapped offline execution and Daybreak fallback |\n\n## Combining Providers Safely\n\nBecause `Adaptive Decision Router` routes cleanly per tier and falls back automatically across providers, most teams mix frontier coding primaries with fast routing models and a local Ollama safety net.\n\n## Related Documentation\n\n- [Model Selection Guide](/providers/model-selection-guide)\n- [Provider Reliability](/providers/provider-reliability)\n- [Custom Models & Endpoints](/custom-models)"
   },
   {
-    "title": "Provider Reliability",
+    "title": "Provider Reliability & Quota Failover",
     "route": "/providers/provider-reliability",
     "path": "docs/providers/provider-reliability.md",
     "section": "providers",
-    "summary": "",
-    "content": "# Provider Reliability\n\n## Overview\n\n## Benchmarks\n| Model | Speed | Quality | Cost |\n|-------|-------|---------|------|\n\n## Recommendations\n\n## Configuration\n```yaml\nprovider: provider\n```"
+    "summary": "CoreBlow protects long-running Interactive TUI, channel, and CoreFlow autonomous runs from upstream provider outages and burst rate limits using multi-layer failover in `src/providers/`.",
+    "content": "# Provider Reliability & Quota Failover\n\nCoreBlow protects long-running Interactive TUI, channel, and CoreFlow autonomous runs from upstream provider outages and burst rate limits using multi-layer failover in `src/providers/`.\n\n## Layer 1 — Multi-Key Credential Pool Rotation (`credential-pool.ts`)\n\nBind multiple API keys or OAuth profiles to a single provider:\n\n- HTTP `429` or auth cooldown responses mark only the affected credential with bounded backoff (`cooldownUntilMs`) while traffic shifts seamlessly to healthy keys in the pool.\n- Inspect live pool health safely (masked keys only via `maskApiKey`) through `GET /api/corehub/providers/pools` or `coreblow models status`.\n\n## Layer 2 — Daybreak 5h/24h Quota-Window Failover (`decision-router.ts`)\n\nWhen an entire provider exhausts its rolling 5h/24h token window (`UsageWindowGauge`), **Daybreak** promotes healthy fallbacks in strict order:\n\n1. Configured `fallbackProviderId` / `fallbackModelId` (`agents.defaults.model.fallbacks`).\n2. Local sovereign `ollama/<localModel>` (`local` runtime) when all cloud fallbacks are exhausted or in cooldown.\n3. Sovereign edge `vllm/default` fallback so critical workflows degrade gracefully rather than dropping state.\n\n## Layer 3 — Embedding Circuit Breaker (`embedding-circuit-breaker.ts`)\n\nVector retrieval monitors embedding timeouts separately and degrades cleanly to local SQLite `FTS5` / BM25 recall without interrupting active agent turns.\n\n## Related Documentation\n\n- [Adaptive Decision Router](/concepts/routing)\n- [Routing Reference](/reference/routing-reference)\n- [Provider Debugging](/debug/provider-debug)"
   },
   {
-    "title": "Qwen Provider Provider",
+    "title": "Qwen Provider",
     "route": "/providers/qwen-provider",
     "path": "docs/providers/qwen-provider.md",
     "section": "providers",
-    "summary": "Configure qwen-provider as your LLM provider.",
-    "content": "# Qwen Provider Provider\n\nConfigure qwen-provider as your LLM provider.\n\n## Setup\n```yaml\nprovider: qwen-provider\nmodel: default\n```\n\n## Models\n| Model | Context | Pricing |\n|-------|---------|--------|\n| default | 128K | - |\n\n## Features\n- Streaming ✅\n- Function calling ✅\n- Vision ✅"
+    "summary": "CoreBlow supports **Qwen** across cloud API keys, portal OAuth authentication (`extensions/qwen`, `extensions/qwen-auth`, `extensions/qwen-portal-auth`), and sovereign local deployment via [Ollama](/providers/ollama).",
+    "content": "# Qwen Provider\n\nCoreBlow supports **Qwen** across cloud API keys, portal OAuth authentication (`extensions/qwen`, `extensions/qwen-auth`, `extensions/qwen-portal-auth`), and sovereign local deployment via [Ollama](/providers/ollama).\n\n## Cloud & Portal Setup\n\nRun `coreblow onboard` to authenticate via Qwen Portal OAuth or configure `modelstudio` / `qwen` credentials under `~/.coreblow/coreblow.json`, then verify active models with `coreblow models status`.\n\n## Local Qwen Coder & Sovereign Fallbacks\n\n```json5\n{\n  agents: {\n    defaults: {\n      model: {\n        primary: \"qwen/qwen-max\",\n        fallbacks: [\"ollama/qwen2.5-coder\", \"ollama/qwen3:32b\"]\n      }\n    }\n  }\n}\n```\n\n`DEFAULT_TIER_ROUTES` pairs `coding` Daybreak fallbacks directly with local `ollama/qwen2.5-coder` for offline coding resilience.\n\n## Related Documentation\n\n- [Ollama Local Provider](/providers/ollama)\n- [Local Models Guide](/providers/local-models-guide)\n- [Model Providers Overview](/providers/index)"
   },
   {
-    "title": "Reka Provider",
-    "route": "/providers/reka",
-    "path": "docs/providers/reka.md",
-    "section": "providers",
-    "summary": "",
-    "content": "# Reka Provider\n\n## Configuration\n```yaml\nprovider: reka\n```\n\n## Models\n| Model | Context |\n|-------|---------|\n| default | 128K |"
-  },
-  {
-    "title": "Replicate Provider",
-    "route": "/providers/replicate",
-    "path": "docs/providers/replicate.md",
-    "section": "providers",
-    "summary": "Configure replicate as your LLM provider.",
-    "content": "# Replicate Provider\n\nConfigure replicate as your LLM provider.\n\n## Setup\n```yaml\nprovider: replicate\nmodel: default\n```\n\n## Models\n| Model | Context | Pricing |\n|-------|---------|--------|\n| default | 128K | - |\n\n## Features\n- Streaming ✅\n- Function calling ✅\n- Vision ✅"
-  },
-  {
-    "title": "Sambanova Provider",
-    "route": "/providers/sambanova",
-    "path": "docs/providers/sambanova.md",
-    "section": "providers",
-    "summary": "Configure sambanova as your LLM provider.",
-    "content": "# Sambanova Provider\n\nConfigure sambanova as your LLM provider.\n\n## Setup\n```yaml\nprovider: sambanova\nmodel: default\n```\n\n## Models\n| Model | Context | Pricing |\n|-------|---------|--------|\n| default | 128K | - |\n\n## Features\n- Streaming ✅\n- Function calling ✅\n- Vision ✅"
-  },
-  {
-    "title": "Siliconflow Provider",
-    "route": "/providers/siliconflow",
-    "path": "docs/providers/siliconflow.md",
-    "section": "providers",
-    "summary": "Configure siliconflow as your LLM provider.",
-    "content": "# Siliconflow Provider\n\nConfigure siliconflow as your LLM provider.\n\n## Setup\n```yaml\nprovider: siliconflow\nmodel: default\n```\n\n## Models\n| Model | Context | Pricing |\n|-------|---------|--------|\n| default | 128K | - |\n\n## Features\n- Streaming ✅\n- Function calling ✅\n- Vision ✅"
-  },
-  {
-    "title": "Solar Provider",
-    "route": "/providers/solar",
-    "path": "docs/providers/solar.md",
-    "section": "providers",
-    "summary": "",
-    "content": "# Solar Provider\n\n## Configuration\n```yaml\nprovider: solar\n```\n\n## Models\n| Model | Context |\n|-------|---------|\n| default | 128K |"
-  },
-  {
-    "title": "Stepfun Provider",
+    "title": "StepFun Provider",
     "route": "/providers/stepfun",
     "path": "docs/providers/stepfun.md",
     "section": "providers",
-    "summary": "Configure stepfun as your LLM provider.",
-    "content": "# Stepfun Provider\n\nConfigure stepfun as your LLM provider.\n\n## Setup\n```yaml\nprovider: stepfun\nmodel: default\n```\n\n## Models\n| Model | Context | Pricing |\n|-------|---------|--------|\n| default | 128K | - |\n\n## Features\n- Streaming ✅\n- Function calling ✅\n- Vision ✅"
+    "summary": "CoreBlow bundles **StepFun** support (`extensions/stepfun`) so operators can connect Step-family chat, reasoning, and multimodal models alongside standard CoreBlow routing and fallback chains.",
+    "content": "# StepFun Provider\n\nCoreBlow bundles **StepFun** support (`extensions/stepfun`) so operators can connect Step-family chat, reasoning, and multimodal models alongside standard CoreBlow routing and fallback chains.\n\n## Setup & Discovery\n\nConfigure your `STEPFUN_API_KEY` via environment variables or `coreblow onboard` cleanly, then confirm model catalog detection:\n\n```bash\ncoreblow onboard\ncoreblow models status\n```\n\nOnce configured under `~/.coreblow/coreblow.json`, StepFun models can serve as primary turn engines or dedicated tier targets within `Adaptive Decision Router`.\n\n## Related Documentation\n\n- [Model Providers Overview](/providers/index)\n- [Zhipu (Z.AI) Provider](/providers/zhipu)\n- [MiniMax Provider](/providers/minimax)"
   },
   {
-    "title": "Together V2 Provider",
-    "route": "/providers/together-v2",
-    "path": "docs/providers/together-v2.md",
-    "section": "providers",
-    "summary": "",
-    "content": "# Together V2 Provider\n\n## Configuration\n```yaml\nprovider: together-v2\n```\n\n## Models\n| Model | Context |\n|-------|---------|\n| default | 128K |"
-  },
-  {
-    "title": "Together Provider",
+    "title": "Together AI Provider",
     "route": "/providers/together",
     "path": "docs/providers/together.md",
     "section": "providers",
-    "summary": "Configure together as your LLM provider.",
-    "content": "# Together Provider\n\nConfigure together as your LLM provider.\n\n## Setup\n```yaml\nprovider: together\nmodel: default\n```\n\n## Models\n| Model | Context | Pricing |\n|-------|---------|--------|\n| default | 128K | - |\n\n## Features\n- Streaming ✅\n- Function calling ✅\n- Vision ✅"
+    "summary": "Run open-weight Llama, Qwen, and DeepSeek checkpoints hosted on **Together AI** through `extensions/together`.",
+    "content": "# Together AI Provider\n\nRun open-weight Llama, Qwen, and DeepSeek checkpoints hosted on **Together AI** through `extensions/together`.\n\n## Configuration (`TOGETHER_API_KEY`)\n\nExport `TOGETHER_API_KEY` or bind it via `${TOGETHER_API_KEY}` in `~/.coreblow/coreblow.json`:\n\n```json5\n{\n  agents: {\n    defaults: {\n      model: {\n        primary: \"together/meta-llama/Llama-3.3-70B-Instruct-Turbo\",\n        fallbacks: [\"groq/llama-3.3-70b-versatile\"]\n      }\n    }\n  }\n}\n```\n\nTogether endpoints integrate seamlessly with CoreBlow streaming, JSON-schema tool calling, and credential-pool rotation on HTTP `429` limits. Verify availability cleanly with `coreblow models status`.\n\n## Related Documentation\n\n- [Fireworks AI Provider](/providers/fireworks)\n- [OpenRouter Provider](/providers/openrouter)\n- [Model Providers Overview](/providers/index)"
   },
   {
-    "title": "Upstage Provider",
-    "route": "/providers/upstage",
-    "path": "docs/providers/upstage.md",
-    "section": "providers",
-    "summary": "",
-    "content": "# Upstage Provider\n\n## Configuration\n```yaml\nprovider: upstage\n```\n\n## Models\n| Model | Context |\n|-------|---------|\n| default | 128K |"
-  },
-  {
-    "title": "Vertex Provider",
+    "title": "Google Vertex AI Provider",
     "route": "/providers/vertex",
     "path": "docs/providers/vertex.md",
     "section": "providers",
-    "summary": "Configure vertex as your LLM provider.",
-    "content": "# Vertex Provider\n\nConfigure vertex as your LLM provider.\n\n## Setup\n```yaml\nprovider: vertex\nmodel: default\n```\n\n## Models\n| Model | Context | Pricing |\n|-------|---------|--------|\n| default | 128K | - |\n\n## Features\n- Streaming ✅\n- Function calling ✅\n- Vision ✅"
+    "summary": "CoreBlow supports enterprise Google Cloud inference through both `extensions/google` (Gemini on Vertex AI) and `extensions/anthropic-vertex` (Anthropic Claude hosted in Google Cloud Vertex regions).",
+    "content": "# Google Vertex AI Provider\n\nCoreBlow supports enterprise Google Cloud inference through both `extensions/google` (Gemini on Vertex AI) and `extensions/anthropic-vertex` (Anthropic Claude hosted in Google Cloud Vertex regions).\n\n## Authentication & Project Setup\n\nAuthenticate with Application Default Credentials (`gcloud auth application-default login` or `GOOGLE_APPLICATION_CREDENTIALS`) and set your target GCP project and location:\n\n```bash\nexport GOOGLE_CLOUD_PROJECT=\"your-gcp-project\"\nexport GOOGLE_CLOUD_LOCATION=\"us-east5\"\ncoreblow models status\n```\n\nConfigure Vertex models cleanly under `agents.defaults.model` in `~/.coreblow/coreblow.json`:\n\n```json5\n{\n  agents: {\n    defaults: {\n      model: {\n        primary: \"anthropic-vertex/claude-sonnet-4@20250514\"\n      }\n    }\n  }\n}\n```\n\n## Related Documentation\n\n- [Google Gemini Provider](/providers/google)\n- [Amazon Bedrock Provider](/providers/bedrock)\n- [Anthropic Provider](/providers/anthropic)"
   },
   {
-    "title": "Vision Providers",
+    "title": "Vision & Multimodal Providers",
     "route": "/providers/vision-providers",
     "path": "docs/providers/vision-providers.md",
     "section": "providers",
-    "summary": "",
-    "content": "# Vision Providers\n\n## Overview\n\n## Benchmarks\n| Model | Speed | Quality | Cost |\n|-------|-------|---------|------|\n\n## Recommendations\n\n## Configuration\n```yaml\nprovider: vision\n```"
+    "summary": "CoreBlow supports multimodal image understanding across cloud vision models (`anthropic`, `openai`, `google`, `qwen`, `minimax`, `xai`) and local multimodal Ollama weights via unified `vision` tier routing.",
+    "content": "# Vision & Multimodal Providers\n\nCoreBlow supports multimodal image understanding across cloud vision models (`anthropic`, `openai`, `google`, `qwen`, `minimax`, `xai`) and local multimodal Ollama weights via unified `vision` tier routing.\n\n## Input Capabilities & Payload Caps\n\n- **Web Control UI (`chat` tab)**: Supports drag-and-drop and clipboard image paste (`image/png`, `image/jpeg`, `image/webp`, `image/gif`) up to `5 MB` per upload when the selected model declares `input: [\"text\", \"image\"]`.\n- **OpenAI HTTP (`/v1/chat/completions`, `/v1/responses`)**: Enforces up to `8` image parts per request (`DEFAULT_OPENAI_MAX_IMAGE_PARTS`) within `20 MB` total decoded image bytes (`DEFAULT_OPENAI_MAX_TOTAL_IMAGE_BYTES`).\n\n## Routing Multimodal Turns (`vision` Tier)\n\nConfigure multimodal primaries or tier routes cleanly in `~/.coreblow/coreblow.json`:\n\n```json5\n{\n  agents: {\n    defaults: {\n      model: {\n        primary: \"anthropic/claude-sonnet-4-6\",\n        fallbacks: [\"google/gemini-2.5-flash\", \"openai/gpt-4o\"]\n      }\n    }\n  }\n}\n```\n\nInspect multimodal capability flags per discovered model anytime inside the Control UI **Models** tab.\n\n## Related Documentation\n\n- [OpenAI HTTP Compatibility](/gateway/openai-compat)\n- [Web Model Explorer](/web/model-explorer)\n- [Adaptive Decision Router](/concepts/routing)"
   },
   {
-    "title": "Writer Provider",
-    "route": "/providers/writer",
-    "path": "docs/providers/writer.md",
-    "section": "providers",
-    "summary": "",
-    "content": "# Writer Provider\n\n## Configuration\n```yaml\nprovider: writer\n```\n\n## Models\n| Model | Context |\n|-------|---------|\n| default | 128K |"
-  },
-  {
-    "title": "Xai Grok Provider",
+    "title": "xAI Grok Provider",
     "route": "/providers/xai-grok",
     "path": "docs/providers/xai-grok.md",
     "section": "providers",
-    "summary": "",
-    "content": "# Xai Grok Provider\n\n## Configuration\n```yaml\nprovider: xai-grok\n```\n\n## Models\n| Model | Context |\n|-------|---------|\n| default | 128K |"
+    "summary": "Connect CoreBlow to xAI Grok models (`extensions/xai` and `CLOUD_PROVIDER_ENV_KEYS` in `src/agents/live-model-discovery.ts`), including `xai/grok-3-mini` and multimodal vision models.",
+    "content": "# xAI Grok Provider\n\nConnect CoreBlow to xAI Grok models (`extensions/xai` and `CLOUD_PROVIDER_ENV_KEYS` in `src/agents/live-model-discovery.ts`), including `xai/grok-3-mini` and multimodal vision models.\n\n## Setup (`XAI_API_KEY`)\n\nExport `XAI_API_KEY` or bind your SecretRef inside `~/.coreblow/coreblow.json`:\n\n```json5\n{\n  agents: {\n    defaults: {\n      model: {\n        primary: \"xai/grok-3-mini\",\n        fallbacks: [\"openai/gpt-4o\"]\n      }\n    }\n  }\n}\n```\n\nVerify key discovery cleanly with `coreblow models status` or switch dynamically in Interactive TUI / Web Chat with `/model xai/grok-3-mini`.\n\n## Related Documentation\n\n- [Model Providers Overview](/providers/index)\n- [Model Selection Guide](/providers/model-selection-guide)\n- [Vision Providers](/providers/vision-providers)"
   },
   {
-    "title": "Yi Provider",
-    "route": "/providers/yi",
-    "path": "docs/providers/yi.md",
-    "section": "providers",
-    "summary": "Configure yi as your LLM provider.",
-    "content": "# Yi Provider\n\nConfigure yi as your LLM provider.\n\n## Setup\n```yaml\nprovider: yi\nmodel: default\n```\n\n## Models\n| Model | Context | Pricing |\n|-------|---------|--------|\n| default | 128K | - |\n\n## Features\n- Streaming ✅\n- Function calling ✅\n- Vision ✅"
-  },
-  {
-    "title": "Zhipu Provider",
+    "title": "Zhipu AI (Z.AI / GLM) Provider",
     "route": "/providers/zhipu",
     "path": "docs/providers/zhipu.md",
     "section": "providers",
-    "summary": "Configure zhipu as your LLM provider.",
-    "content": "# Zhipu Provider\n\nConfigure zhipu as your LLM provider.\n\n## Setup\n```yaml\nprovider: zhipu\nmodel: default\n```\n\n## Models\n| Model | Context | Pricing |\n|-------|---------|--------|\n| default | 128K | - |\n\n## Features\n- Streaming ✅\n- Function calling ✅\n- Vision ✅"
+    "summary": "CoreBlow supports **Z.AI / Zhipu GLM** models natively via `extensions/zai`, enabling GLM reasoning, tool-calling, and coding workflows inside CoreBlow agents and CoreFlow swarms.",
+    "content": "# Zhipu AI (Z.AI / GLM) Provider\n\nCoreBlow supports **Z.AI / Zhipu GLM** models natively via `extensions/zai`, enabling GLM reasoning, tool-calling, and coding workflows inside CoreBlow agents and CoreFlow swarms.\n\n## Setup & Model Selection\n\nBind your `ZAI_API_KEY` cleanly via `coreblow onboard` or environment SecretRefs (`${ZAI_API_KEY}`) inside `~/.coreblow/coreblow.json`:\n\n```bash\ncoreblow onboard\ncoreblow models status\n```\n\nAfter onboarding, select your active GLM model anytime via `coreblow model` or `/model zai/<model-id>`.\n\n## Related Documentation\n\n- [Model Providers Overview](/providers/index)\n- [Qwen Provider](/providers/qwen-provider)\n- [MiniMax Provider](/providers/minimax)"
   },
   {
     "title": "Proxy Configuration",
@@ -3977,12 +3681,12 @@ export const DOCS = [
     "content": "# Middleware Reference\n\nTechnical summary of the built-in security and protocol guards enforced inside CoreBlow's Gateway HTTP and WebSocket pipeline.\n\n## Security Guards & Helper Matrix\n\n| Guard / Helper | Location | Enforcement Behavior |\n| :--- | :--- | :--- |\n| `setDefaultSecurityHeaders` | HTTP common | Sets `X-Content-Type-Options: nosniff` and `Referrer-Policy: no-referrer`; adds `X-Frame-Options: DENY` and strict `Content-Security-Policy` on Control UI responses |\n| `checkBrowserOrigin` | Gateway WS/HTTP | Validates `Origin` headers against loopback or configured `gateway.controlUi.allowedOrigins` |\n| `trustedProxies` resolver | Auth/IP layer | Ignores `X-Forwarded-For`, `Forwarded`, and `X-Real-IP` unless proxy source IP matches configured CIDRs (deny-by-default) |\n| Auth Rate Limiter | Auth middleware | Tracks per-source auth failures in sliding windows and emits `429` + `Retry-After` (`sendRateLimited`) |\n| `METHOD_SCOPE_GROUPS` | WS dispatcher | Enforces `operator.read`, `operator.write`, `operator.admin`, `operator.approvals`, and `operator.pairing`; defaults unclassified RPCs to `403` (`sendMissingScopeForbidden`) |\n| `assertSafeA2aUrl` / SSRF guard | A2A & web tools | Blocks plain HTTP outside tests plus loopback, `.local`, `.internal`, and private/link-local IP ranges |\n\n## Related Documentation\n\n- [Gateway Middleware Concept](/concepts/middleware)\n- [Gateway Authentication](/gateway/authentication-gw)\n- [Gateway Rate Limiting](/gateway/rate-limiting-gw)"
   },
   {
-    "title": "Reference: Models Reference",
+    "title": "Models Reference",
     "route": "/reference/models-reference",
     "path": "docs/reference/models-reference.md",
     "section": "reference",
-    "summary": "Technical reference for models reference.",
-    "content": "# Reference: Models Reference\n\nTechnical reference for models reference."
+    "summary": "Canonical reference for CoreBlow model identifiers, catalog readiness fields (`DefaultModelReadiness`), and discovery precedence.",
+    "content": "# Models Reference\n\nCanonical reference for CoreBlow model identifiers, catalog readiness fields (`DefaultModelReadiness`), and discovery precedence.\n\n## Canonical `<provider>/<modelId>` Identifiers\n\nCoreBlow addresses every model unambiguously by `<provider>/<modelId>` (for example `anthropic/claude-sonnet-4-6`, `openai/gpt-5.4`, `google/gemini-2.5-pro`, `deepseek/deepseek-reasoner`, `ollama/qwen3:32b`).\n\n## Empty Default Readiness (`DefaultModelReadiness`)\n\nWhen `agents.defaults.model.primary` is unset and no auth profile is configured:\n\n- `ready`: `false`\n- `activeModel`: `null`\n- `guidance`: `\"Run \\`coreblow model\\` to select an active model or \\`coreblow onboard\\` to configure a provider.\"`\n\n## Live Model Catalog & Discovery (`models.list`)\n\n`models.list` (WebSocket `operator.read` scope) returns `{ models, defaultModel }`, combining:\n\n1. Custom `models.providers` entries in `coreblow.json`.\n2. Discovered `CLOUD_PROVIDER_ENV_KEYS` and saved `auth-profiles.json` credentials.\n3. Live local models polled from Ollama (`/api/tags`), vLLM, and LM Studio.\n\n## Related Documentation\n\n- [Model Providers Overview](/providers/index)\n- [Provider Format Reference](/reference/provider-format)\n- [Provider API Reference](/reference/provider-api)"
   },
   {
     "title": "Permissions Reference",
@@ -4001,20 +3705,20 @@ export const DOCS = [
     "content": "# Reference: Plugin Api\n\nTechnical reference for plugin api."
   },
   {
-    "title": "Reference: Provider Api",
+    "title": "Provider API Reference",
     "route": "/reference/provider-api",
     "path": "docs/reference/provider-api.md",
     "section": "reference",
-    "summary": "Technical reference for provider api.",
-    "content": "# Reference: Provider Api\n\nTechnical reference for provider api."
+    "summary": "Programmatic and HTTP/RPC contracts powering model provider registration, credential pools, and Gateway inference routing in CoreBlow.",
+    "content": "# Provider API Reference\n\nProgrammatic and HTTP/RPC contracts powering model provider registration, credential pools, and Gateway inference routing in CoreBlow.\n\n## Gateway Endpoints & WebSocket RPCs\n\n| Surface | Path / Method | Behavior |\n| :--- | :--- | :--- |\n| WebSocket | `models.list` | Returns discovered models alongside resolved `defaultModel` (`null` if unconfigured) |\n| HTTP `GET` | `/api/corehub/providers/pools` | Lists credential rotation pools with masked API keys (`maskApiKey`) |\n| HTTP `POST`/`DELETE` | `/api/corehub/providers/*` | Adds or removes pooled API credentials cleanly |\n| HTTP `GET` | `/v1/models` | OpenAI-compatible model listing for external SDK integrations |\n\n## Core Runtime Contracts (`src/providers/`)\n\n- **`ProviderRegistry`**: Manages registered provider instances, health state (`enabled`, `healthy`), and active adapter selection (`NativeProviderRuntimeService`).\n- **`resolveAdaptiveModelRoute`**: Evaluates requested tier (`fast`, `deep`, `local`, `coding`, `vision`, `decision`) against `UsageWindowGauge` quotas and performs deterministic Daybreak failover when needed.\n- **`probeLocalOllamaModels`**: Probes `http://127.0.0.1:11434/api/tags` dynamically (`resolveOllamaBaseUrl`).\n\n## Related Documentation\n\n- [Provider API Guide](/api/provider-api)\n- [Provider Format Reference](/reference/provider-format)\n- [Routing Reference](/reference/routing-reference)"
   },
   {
-    "title": "Provider Format",
+    "title": "Provider Format Reference",
     "route": "/reference/provider-format",
     "path": "docs/reference/provider-format.md",
     "section": "reference",
-    "summary": "",
-    "content": "# Provider Format\n\n## Schema\n```json\n{}\n```\n\n## Fields\n| Field | Type | Required |\n|-------|------|----------|"
+    "summary": "JSON5 configuration schema for `models.providers` entries inside `~/.coreblow/coreblow.json`.",
+    "content": "# Provider Format Reference\n\nJSON5 configuration schema for `models.providers` entries inside `~/.coreblow/coreblow.json`.\n\n## Provider Entry Schema\n\n```json5\n{\n  models: {\n    mode: \"merge\",\n    providers: {\n      \"custom-openai\": {\n        baseUrl: \"https://api.example.com/v1\",\n        apiKey: \"${CUSTOM_PROVIDER_KEY}\",\n        api: \"openai-completions\",\n        headers: {\n          \"X-Org-Id\": \"engineering\"\n        },\n        models: [\n          {\n            id: \"coder-large\",\n            name: \"Coder Large\",\n            reasoning: true,\n            input: [\"text\", \"image\"],\n            contextWindow: 131072,\n            maxTokens: 16384\n          }\n        ]\n      }\n    }\n  }\n}\n```\n\n## Supported API Dialects & Fields\n\n- `api`: Supported adapters include `\"openai-completions\"`, `\"openai-responses\"`, `\"anthropic-messages\"`, and provider-specific formats (`bedrock-converse-stream`, `google-generative-ai`).\n- `apiKey`: Accepts plain SecretRef env placeholders (`${VAR}`) resolved cleanly on startup and `secrets.reload`.\n- `models[].input`: Declares supported input modalities (`\"text\"`, `\"image\"`) consumed cleanly by ChatView and `vision` tier routing.\n\n## Related Documentation\n\n- [Custom Provider Setup](/start/custom-provider)\n- [Custom Models & Endpoints](/custom-models)\n- [Models Reference](/reference/models-reference)"
   },
   {
     "title": "Rate Limit Format Reference",
@@ -4041,12 +3745,12 @@ export const DOCS = [
     "content": "# Response Format Reference\n\nCoreBlow standardizes synchronous response payloads across WebSocket RPC calls, OpenAI-compatible HTTP endpoints, and federated A2A handlers.\n\n## WebSocket JSON-RPC Response Frame\n\nEvery WebSocket request returns a matching `id` frame:\n\n```json\n{\n  \"type\": \"res\",\n  \"id\": \"req_01J...\",\n  \"ok\": true,\n  \"payload\": {\n    \"models\": [],\n    \"defaultModel\": \"anthropic/claude-sonnet-4-6\"\n  }\n}\n```\n\nFailed calls set `\"ok\": false` with `{ \"error\": { \"code\", \"message\", \"details\" } }`.\n\n## OpenAI HTTP Response (`/v1/chat/completions`)\n\nReturns standard `chat.completion` envelopes containing `id`, `object`, `created`, `model`, `choices` (`finish_reason`, `message`), and normalized `usage` counts (`prompt_tokens`, `completion_tokens`, `total_tokens`).\n\n## A2A JSON-RPC 2.0 Response (`POST /a2a`)\n\n```json\n{\n  \"jsonrpc\": \"2.0\",\n  \"id\": \"task-1\",\n  \"result\": {\n    \"id\": \"task-1\",\n    \"status\": { \"state\": \"completed\" }\n  }\n}\n```\n\n## Related Documentation\n\n- [Event Format Reference](/reference/event-format)\n- [Stream Format Reference](/reference/stream-format)\n- [HTTP Status Codes](/reference/status-codes)"
   },
   {
-    "title": "Reference: Routing Reference",
+    "title": "Routing Reference",
     "route": "/reference/routing-reference",
     "path": "docs/reference/routing-reference.md",
     "section": "reference",
-    "summary": "Technical reference for routing reference.",
-    "content": "# Reference: Routing Reference\n\nTechnical reference for routing reference."
+    "summary": "Reference specification for `src/providers/decision-router.ts`, defining CoreBlow's built-in 6 task tiers and Daybreak 5h/24h quota-window failover.",
+    "content": "# Routing Reference\n\nReference specification for `src/providers/decision-router.ts`, defining CoreBlow's built-in 6 task tiers and Daybreak 5h/24h quota-window failover.\n\n## Built-In Tier Defaults (`DEFAULT_TIER_ROUTES`)\n\n| `SubagentRouteTier` | Primary Default (`providerId` / `modelId`) | Fallback Default |\n| :--- | :--- | :--- |\n| `decision` | `groq` / `llama-3.3-70b-versatile` | `openai` / `gpt-4o-mini` |\n| `fast` | `groq` / `llama-3.3-70b-versatile` | `openai` / `gpt-4o-mini` |\n| `coding` | `deepseek` / `deepseek-chat` | `ollama` / `qwen2.5-coder` |\n| `deep` | `deepseek` / `deepseek-reasoner` | `openai` / `o3-mini` |\n| `local` | `ollama` / configured local model | `ollama` local weights |\n| `vision` | Active multimodal vision route | Configured multimodal fallback |\n\nAll defaults can be overridden globally or per agent in `coreblow.json` (`agents.defaults.model.primary` & `.fallbacks`).\n\n## Daybreak Failover Order (`AdaptiveModelRouteDecision`)\n\nWhen `UsageWindowGauge` signals `usedTokens >= windowLimitTokens` or active `cooldownUntilMs`:\n\n1. Route switches cleanly to explicit fallback (`daybreakSwitched: true`).\n2. If cloud fallbacks are exhausted or in cooldown, routes automatically to local `ollama` (`localModel`) or `vllm/default`.\n\n## Related Documentation\n\n- [Adaptive Decision Router](/concepts/routing)\n- [Provider Reliability](/providers/provider-reliability)\n- [Models Reference](/reference/models-reference)"
   },
   {
     "title": "Reference: Sdk Reference",
@@ -4377,12 +4081,12 @@ export const DOCS = [
     "content": "# Tutorial: Backup Setup\n\n## Goal\n\n## Steps\n\n### Step 1\n\n### Step 2\n\n### Step 3\n\n## Summary"
   },
   {
-    "title": "Tutorial: Custom Provider",
+    "title": "Custom Provider Setup Tutorial",
     "route": "/start/custom-provider",
     "path": "docs/start/custom-provider.md",
     "section": "start",
-    "summary": "",
-    "content": "# Tutorial: Custom Provider\n\n## Goal\n\n## Steps\n\n### Step 1\n\n### Step 2\n\n### Step 3\n\n## Summary"
+    "summary": "Add any self-hosted LLM server, internal enterprise proxy, or new OpenAI-compatible provider cleanly to CoreBlow in three steps.",
+    "content": "# Custom Provider Setup Tutorial\n\nAdd any self-hosted LLM server, internal enterprise proxy, or new OpenAI-compatible provider cleanly to CoreBlow in three steps.\n\n## 1. Add the Provider Entry in `~/.coreblow/coreblow.json`\n\nDeclare `baseUrl`, `${ENV_VAR}` API key substitution, API protocol (`openai-completions`, `openai-responses`, or `anthropic-messages`), and supported models:\n\n```json5\n{\n  models: {\n    providers: {\n      \"my-gateway\": {\n        baseUrl: \"https://llm.internal.example.com/v1\",\n        apiKey: \"${MY_LLM_GATEWAY_KEY}\",\n        api: \"openai-completions\",\n        models: [\n          {\n            id: \"enterprise-coder-70b\",\n            name: \"Enterprise Coder 70B\",\n            contextWindow: 131072\n          }\n        ]\n      }\n    }\n  }\n}\n```\n\n## 2. Select as Primary or Tier Fallback Model\n\nExport `MY_LLM_GATEWAY_KEY`, select the new model via `coreblow model`, or configure it inside `agents.defaults.model.primary`.\n\n## 3. Verify Discovery & Live Streaming Turn\n\n```bash\ncoreblow models status\ncoreblow agent --model my-gateway/enterprise-coder-70b --message \"Reply with READY.\"\n```\n\n## Related Documentation\n\n- [Custom Models & OpenAI-Compatible Endpoints](/custom-models)\n- [Provider Format Reference](/reference/provider-format)\n- [Provider Debugging](/debug/provider-debug)"
   },
   {
     "title": "Deploy CoreBlow to Production",
@@ -4673,12 +4377,12 @@ export const DOCS = [
     "content": "# Tool: Web Search\n\nBuilt-in tool: web search.\n\n## Usage\n\n## Parameters"
   },
   {
-    "title": "Text-to-Speech",
+    "title": "Text-to-Speech (TTS) & Local MLX Voice",
     "route": "/tts",
     "path": "docs/tts.md",
     "section": "overview",
-    "summary": "Configure TTS providers. ## Providers - ElevenLabs - OpenAI TTS - Sherpa ONNX",
-    "content": "# Text-to-Speech\n\nConfigure TTS providers.\n## Providers\n- ElevenLabs\n- OpenAI TTS\n- Sherpa ONNX"
+    "summary": "CoreBlow's voice synthesis subsystem (`src/tts/`) supports cloud speech engines (`openai`, `elevenlabs`, `azure-speech`, `inworld`, `gradium`, `senseaudio`) alongside ultra-low-latency local **Apple Silicon MLX** synthes",
+    "content": "# Text-to-Speech (TTS) & Local MLX Voice\n\nCoreBlow's voice synthesis subsystem (`src/tts/`) supports cloud speech engines (`openai`, `elevenlabs`, `azure-speech`, `inworld`, `gradium`, `senseaudio`) alongside ultra-low-latency local **Apple Silicon MLX** synthesis (`extensions/tts-local-cli` / `MlxTtsBenchmarkGuard`).\n\n## Automatic Synthesis Modes & Directives (`tts-auto-mode.ts`)\n\nControl when CoreBlow synthesizes spoken audio replies:\n\n- **`off` / `inbound` / `tagged` / `always`**: Configure `messages.tts.auto` in `coreblow.json` or toggle interactively via the `/tts` slash command.\n- **Directives (`directives.ts`)**: Control per-message voice, speed, or pitch cleanly without changing global defaults.\n\n## Apple Silicon MLX & `MlxTtsBenchmarkGuard` Telemetry\n\nOn Apple Silicon hosts, `MlxTtsBenchmarkGuard` (`src/tts/mlx-tts-benchmark-guard.ts`) continuously monitors synthesis Real-Time Factor (`rtf = synthesisTimeMs / audioDurationMs`):\n\n- **Certified target**: Enforces `maxTargetRtf = 0.40` across a `30`-sample sliding window (`RTF <= 0.4`).\n- **Thermal & latency failover**: If `3` consecutive samples breach `0.40` (`consecutiveSlowThreshold = 3`) or `thermalThrottled` activates, `MlxTtsBenchmarkGuard` marks status `\"degraded\"` and fails over cleanly to `cloud-fallback` or `system-say`.\n\n## Related Documentation\n\n- [Audio Providers](/providers/audio-providers)\n- [Channel API](/api/channel-api)\n- [Provider Debugging](/debug/provider-debug)"
   },
   {
     "title": "VPS Deployment",
@@ -5407,6 +5111,231 @@ export const DOCS_CONFIG = {
             ]
           },
           {
+            "tab": "Providers",
+            "groups": [
+              {
+                "group": "Overview & Guides",
+                "pages": [
+                  {
+                    "label": "Providers Overview",
+                    "page": "providers/index"
+                  },
+                  {
+                    "label": "Model Selection Guide",
+                    "page": "providers/model-selection-guide"
+                  },
+                  {
+                    "label": "Provider Comparison",
+                    "page": "providers/provider-comparison"
+                  },
+                  {
+                    "label": "Reliability & Daybreak",
+                    "page": "providers/provider-reliability"
+                  },
+                  {
+                    "label": "Local Models Guide",
+                    "page": "providers/local-models-guide"
+                  },
+                  {
+                    "label": "Custom Models & Endpoints",
+                    "page": "custom-models"
+                  },
+                  {
+                    "label": "Custom Provider Tutorial",
+                    "page": "start/custom-provider"
+                  },
+                  {
+                    "label": "Embedding Providers",
+                    "page": "providers/embedding-providers"
+                  },
+                  {
+                    "label": "Audio & Speech Providers",
+                    "page": "providers/audio-providers"
+                  },
+                  {
+                    "label": "Vision Providers",
+                    "page": "providers/vision-providers"
+                  }
+                ]
+              },
+              {
+                "group": "Supported Model Providers",
+                "pages": [
+                  {
+                    "label": "Anthropic",
+                    "page": "providers/anthropic"
+                  },
+                  {
+                    "label": "OpenAI",
+                    "page": "providers/openai"
+                  },
+                  {
+                    "label": "Google Gemini",
+                    "page": "providers/google"
+                  },
+                  {
+                    "label": "Ollama (Local)",
+                    "page": "providers/ollama"
+                  },
+                  {
+                    "label": "DeepSeek",
+                    "page": "providers/deepseek"
+                  },
+                  {
+                    "label": "Groq",
+                    "page": "providers/groq"
+                  },
+                  {
+                    "label": "OpenRouter",
+                    "page": "providers/openrouter"
+                  },
+                  {
+                    "label": "Amazon Bedrock",
+                    "page": "providers/bedrock"
+                  },
+                  {
+                    "label": "Google Vertex AI",
+                    "page": "providers/vertex"
+                  },
+                  {
+                    "label": "Azure OpenAI (Foundry)",
+                    "page": "providers/azure-openai"
+                  },
+                  {
+                    "label": "Mistral",
+                    "page": "providers/mistral"
+                  },
+                  {
+                    "label": "xAI Grok",
+                    "page": "providers/xai-grok"
+                  },
+                  {
+                    "label": "MiniMax",
+                    "page": "providers/minimax"
+                  },
+                  {
+                    "label": "Qwen",
+                    "page": "providers/qwen-provider"
+                  },
+                  {
+                    "label": "Moonshot (Kimi)",
+                    "page": "providers/moonshot"
+                  },
+                  {
+                    "label": "Together AI",
+                    "page": "providers/together"
+                  },
+                  {
+                    "label": "Fireworks AI",
+                    "page": "providers/fireworks"
+                  },
+                  {
+                    "label": "Cerebras",
+                    "page": "providers/cerebras"
+                  },
+                  {
+                    "label": "Cloudflare AI Gateway",
+                    "page": "providers/cloudflare-ai"
+                  },
+                  {
+                    "label": "DeepInfra",
+                    "page": "providers/deepinfra"
+                  },
+                  {
+                    "label": "Hugging Face",
+                    "page": "providers/huggingface"
+                  },
+                  {
+                    "label": "LiteLLM",
+                    "page": "providers/litellm"
+                  },
+                  {
+                    "label": "NVIDIA NIM",
+                    "page": "providers/nvidia-nim"
+                  },
+                  {
+                    "label": "Perplexity Provider",
+                    "page": "providers/perplexity"
+                  },
+                  {
+                    "label": "StepFun",
+                    "page": "providers/stepfun"
+                  },
+                  {
+                    "label": "Zhipu AI (Z.AI)",
+                    "page": "providers/zhipu"
+                  }
+                ]
+              },
+              {
+                "group": "Search, Speech & Workflows",
+                "pages": [
+                  {
+                    "label": "Brave Search",
+                    "page": "brave-search"
+                  },
+                  {
+                    "label": "Perplexity Search",
+                    "page": "perplexity"
+                  },
+                  {
+                    "label": "OpenProse (/prose)",
+                    "page": "prose"
+                  },
+                  {
+                    "label": "Text-to-Speech (TTS)",
+                    "page": "tts"
+                  }
+                ]
+              },
+              {
+                "group": "Model Routing & Parameters",
+                "pages": [
+                  {
+                    "label": "Providers Architecture",
+                    "page": "concepts/providers"
+                  },
+                  {
+                    "label": "Provider Abstraction Design",
+                    "page": "design/provider-abstraction"
+                  },
+                  {
+                    "label": "Function Calling & Tool Search",
+                    "page": "concepts/function-calling"
+                  },
+                  {
+                    "label": "Streaming Architecture",
+                    "page": "concepts/streaming"
+                  },
+                  {
+                    "label": "Token Counting & Caching",
+                    "page": "concepts/token-counting"
+                  },
+                  {
+                    "label": "Fine-Tuning vs. Cory & EvoLoop",
+                    "page": "concepts/fine-tuning-concept"
+                  },
+                  {
+                    "label": "Temperature",
+                    "page": "concepts/temperature"
+                  },
+                  {
+                    "label": "Top-P",
+                    "page": "concepts/top-p"
+                  },
+                  {
+                    "label": "Frequency Penalty",
+                    "page": "concepts/frequency-penalty"
+                  },
+                  {
+                    "label": "Presence Penalty",
+                    "page": "concepts/presence-penalty"
+                  }
+                ]
+              }
+            ]
+          },
+          {
             "tab": "CoreHub",
             "groups": [
               {
@@ -5882,6 +5811,27 @@ export const DOCS_CONFIG = {
                     "page": "reference/error-format"
                   }
                 ]
+              },
+              {
+                "group": "Providers, Routing & Debugging",
+                "pages": [
+                  {
+                    "label": "Models Reference",
+                    "page": "reference/models-reference"
+                  },
+                  {
+                    "label": "Provider Format",
+                    "page": "reference/provider-format"
+                  },
+                  {
+                    "label": "Routing Reference",
+                    "page": "reference/routing-reference"
+                  },
+                  {
+                    "label": "Provider Debugging",
+                    "page": "debug/provider-debug"
+                  }
+                ]
               }
             ]
           },
@@ -6015,6 +5965,56 @@ export const DOCS_CONFIG = {
     "docs/providers/anthropic.md",
     "docs/providers/google.md",
     "docs/providers/ollama.md",
+    "docs/providers/azure-openai.md",
+    "docs/providers/bedrock.md",
+    "docs/providers/cerebras.md",
+    "docs/providers/cloudflare-ai.md",
+    "docs/providers/deepinfra.md",
+    "docs/providers/deepseek.md",
+    "docs/providers/fireworks.md",
+    "docs/providers/groq.md",
+    "docs/providers/huggingface.md",
+    "docs/providers/litellm.md",
+    "docs/providers/minimax.md",
+    "docs/providers/mistral.md",
+    "docs/providers/moonshot.md",
+    "docs/providers/nvidia-nim.md",
+    "docs/providers/openrouter.md",
+    "docs/providers/perplexity.md",
+    "docs/providers/qwen-provider.md",
+    "docs/providers/stepfun.md",
+    "docs/providers/together.md",
+    "docs/providers/vertex.md",
+    "docs/providers/xai-grok.md",
+    "docs/providers/zhipu.md",
+    "docs/providers/audio-providers.md",
+    "docs/providers/embedding-providers.md",
+    "docs/providers/local-models-guide.md",
+    "docs/providers/model-selection-guide.md",
+    "docs/providers/provider-comparison.md",
+    "docs/providers/provider-reliability.md",
+    "docs/providers/vision-providers.md",
+    "docs/custom-models.md",
+    "docs/brave-search.md",
+    "docs/perplexity.md",
+    "docs/prose.md",
+    "docs/tts.md",
+    "docs/concepts/fine-tuning-concept.md",
+    "docs/concepts/frequency-penalty.md",
+    "docs/concepts/function-calling.md",
+    "docs/concepts/presence-penalty.md",
+    "docs/concepts/providers.md",
+    "docs/concepts/streaming.md",
+    "docs/concepts/temperature.md",
+    "docs/concepts/token-counting.md",
+    "docs/concepts/top-p.md",
+    "docs/design/provider-abstraction.md",
+    "docs/debug/provider-debug.md",
+    "docs/reference/models-reference.md",
+    "docs/reference/provider-api.md",
+    "docs/reference/provider-format.md",
+    "docs/reference/routing-reference.md",
+    "docs/start/custom-provider.md",
     "docs/channels/index.md",
     "docs/channels/discord.md",
     "docs/channels/slack.md",

@@ -1,23 +1,25 @@
 ---
-title: Stepfun Provider
+title: StepFun Provider
+description: Configure StepFun models via extensions/stepfun in CoreBlow.
 ---
 
-# Stepfun Provider
+# StepFun Provider
 
-Configure stepfun as your LLM provider.
+CoreBlow bundles **StepFun** support (`extensions/stepfun`) so operators can connect Step-family chat, reasoning, and multimodal models alongside standard CoreBlow routing and fallback chains.
 
-## Setup
-```yaml
-provider: stepfun
-model: default
+## Setup & Discovery
+
+Configure your `STEPFUN_API_KEY` via environment variables or `coreblow onboard` cleanly, then confirm model catalog detection:
+
+```bash
+coreblow onboard
+coreblow models status
 ```
 
-## Models
-| Model | Context | Pricing |
-|-------|---------|--------|
-| default | 128K | - |
+Once configured under `~/.coreblow/coreblow.json`, StepFun models can serve as primary turn engines or dedicated tier targets within `Adaptive Decision Router`.
 
-## Features
-- Streaming ✅
-- Function calling ✅
-- Vision ✅
+## Related Documentation
+
+- [Model Providers Overview](/providers/index)
+- [Zhipu (Z.AI) Provider](/providers/zhipu)
+- [MiniMax Provider](/providers/minimax)

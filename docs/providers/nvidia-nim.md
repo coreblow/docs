@@ -1,15 +1,25 @@
 ---
-title: Nvidia Nim
+title: NVIDIA NIM Provider
+description: Configure NVIDIA NIM cloud or self-hosted GPU endpoints via NVIDIA_API_KEY and extensions/nvidia in CoreBlow.
 ---
 
-# Nvidia Nim Provider
+# NVIDIA NIM Provider
 
-## Configuration
-```yaml
-provider: nvidia-nim
+Connect CoreBlow to **NVIDIA NIM** (`extensions/nvidia`) for accelerated Nemotron, Llama, Mistral, and DeepSeek NIM microservices — both on NVIDIA's hosted API catalog (`build.nvidia.com`) and self-hosted NIM containers.
+
+## Setup (`NVIDIA_API_KEY`)
+
+Export `NVIDIA_API_KEY` or define custom self-hosted NIM URLs inside `~/.coreblow/coreblow.json`:
+
+```bash
+export NVIDIA_API_KEY="nvapi-..."
+coreblow models status
 ```
 
-## Models
-| Model | Context |
-|-------|---------|
-| default | 128K |
+Switch models interactively with `/model nvidia/<model-id>` or pair self-hosted NIM endpoints cleanly with `Custom Models` overrides (`custom-models.md`).
+
+## Related Documentation
+
+- [Local Models Guide](/providers/local-models-guide)
+- [Custom Models & Endpoints](/custom-models)
+- [Model Providers Overview](/providers/index)

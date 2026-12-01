@@ -1,23 +1,25 @@
 ---
-title: Zhipu Provider
+title: Zhipu AI (Z.AI / GLM) Provider
+description: Configure Zhipu AI / Z.AI GLM models via extensions/zai in CoreBlow.
 ---
 
-# Zhipu Provider
+# Zhipu AI (Z.AI / GLM) Provider
 
-Configure zhipu as your LLM provider.
+CoreBlow supports **Z.AI / Zhipu GLM** models natively via `extensions/zai`, enabling GLM reasoning, tool-calling, and coding workflows inside CoreBlow agents and CoreFlow swarms.
 
-## Setup
-```yaml
-provider: zhipu
-model: default
+## Setup & Model Selection
+
+Bind your `ZAI_API_KEY` cleanly via `coreblow onboard` or environment SecretRefs (`${ZAI_API_KEY}`) inside `~/.coreblow/coreblow.json`:
+
+```bash
+coreblow onboard
+coreblow models status
 ```
 
-## Models
-| Model | Context | Pricing |
-|-------|---------|--------|
-| default | 128K | - |
+After onboarding, select your active GLM model anytime via `coreblow model` or `/model zai/<model-id>`.
 
-## Features
-- Streaming ✅
-- Function calling ✅
-- Vision ✅
+## Related Documentation
+
+- [Model Providers Overview](/providers/index)
+- [Qwen Provider](/providers/qwen-provider)
+- [MiniMax Provider](/providers/minimax)

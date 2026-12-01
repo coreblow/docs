@@ -1,23 +1,33 @@
 ---
-title: Moonshot Provider
+title: Moonshot (Kimi) Provider
+description: Configure Moonshot AI and Kimi coding models via extensions/moonshot and extensions/kimi-coding in CoreBlow.
 ---
 
-# Moonshot Provider
+# Moonshot (Kimi) Provider
 
-Configure moonshot as your LLM provider.
+CoreBlow includes dedicated extensions for **Moonshot AI** (`extensions/moonshot`) and **Kimi Coding** (`extensions/kimi-coding`), suited for long-context reasoning and multi-file code understanding.
 
-## Setup
-```yaml
-provider: moonshot
-model: default
+## Configuration
+
+Configure your Moonshot API key (`MOONSHOT_API_KEY`) or run `coreblow onboard` to register provider profiles under `~/.coreblow/coreblow.json`:
+
+```json5
+{
+  agents: {
+    defaults: {
+      model: {
+        primary: "moonshot/kimi-k2",
+        fallbacks: ["deepseek/deepseek-chat"]
+      }
+    }
+  }
+}
 ```
 
-## Models
-| Model | Context | Pricing |
-|-------|---------|--------|
-| default | 128K | - |
+Inspect active credentials and catalog entries anytime using `coreblow models status` or the Web Control UI `Models` tab.
 
-## Features
-- Streaming ✅
-- Function calling ✅
-- Vision ✅
+## Related Documentation
+
+- [Model Providers Overview](/providers/index)
+- [DeepSeek Provider](/providers/deepseek)
+- [Provider Comparison](/providers/provider-comparison)

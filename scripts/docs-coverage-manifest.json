@@ -127,7 +127,7 @@
     {
       "id": "providers-models",
       "name": "Providers, Models & Tool Search",
-      "status": "in_progress",
+      "status": "enforced",
       "sourceOfTruth": [],
       "globs": [
         "docs/providers/**",
