@@ -5,11 +5,13 @@
   "packageManager": "pnpm@10.23.0",
   "scripts": {
     "build": "node scripts/build-docs-list.mjs",
-    "test": "node scripts/check-docs-hygiene.mjs && pnpm run check",
-    "check": "node scripts/check-docs-hygiene.mjs && pnpm build && node --input-type=module --check < src/index.js && node scripts/check-readme.mjs && node scripts/docs-link-audit.mjs && pnpm docs:anchors",
+    "test": "node scripts/check-docs-hygiene.mjs && pnpm run check && node --test scripts/check-docs-coverage.test.mjs",
+    "check": "node scripts/check-docs-hygiene.mjs && pnpm build && node --input-type=module --check < src/index.js && node scripts/check-readme.mjs && node scripts/docs-link-audit.mjs && pnpm docs:anchors && node scripts/check-docs-coverage.mjs",
     "deploy": "pnpm check && npx wrangler deploy",
     "dev": "pnpm build && npx wrangler dev",
     "docs:check": "pnpm check",
+    "docs:coverage": "node scripts/check-docs-coverage.mjs",
+    "docs:sync-snapshot": "node scripts/sync-surface-snapshot.mjs",
     "docs:links": "node scripts/docs-link-audit.mjs",
     "docs:anchors": "node scripts/docs-link-audit.mjs --anchors",
     "docs:glossary": "node scripts/check-docs-i18n-glossary.mjs"
