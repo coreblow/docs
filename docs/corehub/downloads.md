@@ -1,3 +1,8 @@
+---
+title: CoreHub Downloads
+description: Signed storage redirects, artifact verification, and checksum validation for CoreHub downloads.
+---
+
 # CoreHub Downloads
 
 CoreHub downloads are storage-backed redirects. The registry validates package metadata, signs the redirect contract, and sends clients to the artifact storage URL.

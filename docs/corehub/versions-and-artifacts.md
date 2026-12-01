@@ -1,3 +1,8 @@
+---
+title: CoreHub Versions and Artifacts
+description: Package version records, release tags, artifact digests, and download flags in CoreHub.
+---
+
 # CoreHub Versions and Artifacts
 
 CoreHub versions tie a package release to a publisher before install clients fetch artifact storage.

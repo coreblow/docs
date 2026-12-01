@@ -1,3 +1,8 @@
+---
+title: CoreHub Publishing Roadmap
+description: Current read-only CoreHub registry boundary alongside planned publisher workflows.
+---
+
 # CoreHub Publishing Roadmap
 
 CoreHub publishing is planned as a controlled registry workflow. The current registry is read-only: users can browse, search, inspect publishers, inspect versions, inspect artifacts, and use signed download redirects, but remote package publishing is not open yet.

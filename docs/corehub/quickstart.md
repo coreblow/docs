@@ -1,3 +1,8 @@
+---
+title: CoreHub Quickstart
+description: Browse, search, and verify CoreHub ecosystem entries across web directory, Registry API v1, and CLI.
+---
+
 # CoreHub Quickstart
 
 Use CoreHub to browse CoreBlow ecosystem entries from the web, the public API, or the CoreHub CLI.

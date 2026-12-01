@@ -1,3 +1,8 @@
+---
+title: CoreHub Admin Runbook
+description: Operational trust-verification runbook for CoreBlow deployments running CoreHub-managed plugins.
+---
+
 # CoreHub Admin Runbook
 
 Use this runbook when CoreBlow hosts plugins installed from CoreHub and an operator needs a repeatable trust check before rollout, update, or incident review.

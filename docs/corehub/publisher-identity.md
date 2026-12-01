@@ -1,3 +1,8 @@
+---
+title: CoreHub Publisher Identity
+description: Publisher identity verification linking CoreHub packages, versions, artifacts, and signed download redirects.
+---
+
 # CoreHub Publisher Identity
 
 Publisher identity is the ownership layer for CoreHub entries. It connects packages, versions, artifact manifests, signed downloads, and future publishing workflows to a stable owner.

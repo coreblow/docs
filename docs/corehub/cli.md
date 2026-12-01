@@ -1,3 +1,8 @@
+---
+title: CoreHub CLI
+description: Use the CoreHub CLI to validate catalogs, browse skills and plugins, inspect artifacts, and run local installs.
+---
+
 # CoreHub CLI
 
 The CoreHub CLI validates the catalog, searches local entries, inspects skill folders, and can read the hosted Registry API v1.

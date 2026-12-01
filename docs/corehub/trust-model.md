@@ -1,3 +1,8 @@
+---
+title: CoreHub Trust Model
+description: Publisher identity, SHA-256 verification, atomic ~/.coreblow/tmp/<uuid> staging, CapabilityConsentLedger, rollback, and dependency denylist enforcement.
+---
+
 # CoreHub Trust Model
 
 CoreHub trust starts with publisher identity and ends with client-side artifact verification. The registry is designed so package discovery, version ownership, artifact metadata, and signed downloads can be audited before anything is installed.
@@ -118,5 +123,15 @@ Recommended client behavior:
 ## Security Boundary
 
 CoreHub does not ask clients to trust storage alone. The registry provides the signed contract, artifact metadata, publisher ownership, and moderation state. Storage only provides bytes; the client still verifies those bytes against CoreHub metadata before install.
+
+## 7-Pillar App Store Runtime Enforcement
+
+Inside the CoreBlow Gateway (`src/plugins/app-store-contract.ts`, `src/plugins/app-store-runtime.ts`, and `src/plugins/dependency-denylist.ts`), local installation and activation enforce strict runtime invariants:
+
+1. **Manifest schema & integrity**: `validateCoreHubAppManifest` enforces semantic versioning, `minGatewayVersion`, declared capabilities (`network`, `filesystem`, `shell`, `credentials`, `webhook`), and `sha256-...` digests verified in both hex and base64 before promotion.
+2. **Atomic staging (`~/.coreblow/tmp/<uuid>`)**: Archives extract and validate checksums in an isolated temporary staging folder before atomic directory swap — failed installs never leave partial plugin files behind.
+3. **Capability Consent Ledger (`CapabilityConsentLedger`)**: Unconsented plugins fail closed at activation until explicit consent is granted (`coreblow plugins consent <pluginId> --grant <caps>` or `/api/corehub/consent`).
+4. **Dependency Denylist (`blockedInstallDependencyPackageNames`)**: Rejects disallowed packages (such as `plain-crypto-js`) across `dependencies`, `optionalDependencies`, `peerDependencies`, `overrides`, and nested `node_modules`.
+5. **Version Rollback (`rollbackPlugin` / `/api/corehub/rollback`)**: Preserves prior verified versions so regressions roll back cleanly.
 
 For the planned write-side registry flow, see the [Publishing Roadmap](/corehub/publishing-roadmap).

@@ -1,188 +1,60 @@
-# CoreBlow Gateway — Plugin Development Guide
+---
+title: Plugin Development Guide
+description: Build CoreBlow plugins using coreblow.plugin.json, @coreblow/plugin-sdk (439 subpath exports), True Zero Gap import boundaries, and CoreHub trust checks.
+---
 
-## Overview
+# Plugin Development Guide
 
-CoreBlow supports a rich plugin system for extending gateway functionality. Plugins can add tools, hooks, commands, and custom behaviors with fine-grained permission control.
+Build and package CoreBlow plugins and workspace extensions (`extensions/*`) that add messaging channels, inference providers, MCP bridges, agent tools, HTTP routes, WebSocket RPC methods, lifecycle hooks, and interactive chat views.
 
-## Plugin Manifest
+## Package & Manifest Contract (`coreblow.plugin.json`)
 
-Every plugin requires a `manifest.json` validated against a Zod schema:
+Every CoreBlow plugin declares a canonical `coreblow.plugin.json` manifest (never `manifest.json`) alongside a workspace `package.json`:
 
 ```json
 {
-  "name": "my-plugin",
+  "id": "my-extension",
+  "name": "My Extension",
   "version": "1.0.0",
-  "description": "A sample CoreBlow plugin",
-  "author": "Your Name",
-  "license": "MIT",
-  "permissions": ["fs", "network"],
-  "entrypoint": "index.js",
-  "tools": [
-    {
-      "name": "my-tool",
-      "description": "Does something useful",
-      "parameters": { "input": { "type": "string" } }
+  "minGatewayVersion": "2.6.0",
+  "capabilities": ["network"],
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "enabled": { "type": "boolean" }
     }
-  ],
-  "hooks": [
-    {
-      "event": "message",
-      "handler": "onMessage",
-      "priority": 100
-    }
-  ],
-  "commands": [
-    {
-      "name": "my-command",
-      "description": "Runs my custom command",
-      "aliases": ["mc"]
-    }
-  ]
+  }
 }
 ```
 
-### Manifest Fields
+- **Bundled naming invariant**: Workspace plugins align `coreblow.plugin.json:id`, `extensions/<id>`, and npm name `@coreblow/<id>` (with `coreblow.install.npmSpec` equal to package name).
+- **Runtime vs. SDK dependencies**: Place runtime libraries in `dependencies`; list `coreblow` strictly in `peerDependencies` or `devDependencies` (never `workspace:*` in `dependencies`) so `npm install --omit=dev` succeeds cleanly.
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `name` | string(1-100) | ✅ | Plugin identifier |
-| `version` | semver | ✅ | Version (e.g., `1.0.0`, `2.0.0-beta.1`) |
-| `description` | string(0-1000) | ❌ | Plugin description |
-| `author` | string(0-200) | ❌ | Author name |
-| `license` | string | ❌ | SPDX license identifier |
-| `homepage` | URL | ❌ | Plugin homepage |
-| `permissions` | Permission[] | ❌ | Required permissions (default: `[]`) |
-| `entrypoint` | string | ❌ | Entry file (default: `index.js`) |
-| `tools` | Tool[] | ❌ | Tools exposed by plugin |
-| `hooks` | Hook[] | ❌ | Event hooks |
-| `commands` | Command[] | ❌ | Chat commands |
-| `minGatewayVersion` | string | ❌ | Minimum gateway version |
+## True Zero Gap Isolation & `@coreblow/plugin-sdk` (`439` Subpath Exports)
 
-### Permissions
+Extension production files resolve CoreBlow helpers exclusively through the `439` versioned public subpath exports (`coreblow/plugin-sdk/*`) plus local `./api.ts` and `./runtime-api.ts` barrels — never importing core `src/**`, `src/plugin-sdk-internal/**`, or another extension's `src/**` directly:
 
-Plugins must declare required permissions:
+```ts
+import type { CoreBlowPluginApi } from "coreblow/plugin-sdk/core";
 
-| Permission | Access |
-|------------|--------|
-| `fs` | Filesystem read/write |
-| `network` | HTTP/WebSocket connections |
-| `exec` | Shell command execution |
-| `env` | Environment variable access |
-| `clipboard` | System clipboard |
-| `notifications` | Desktop notifications |
-
-## Plugin Lifecycle
-
-```
-  discover → validate → install → enable → (running) → disable → uninstall
-                │                                           │
-                └──── manifest validation (Zod)            │
-                                                           │
-                      hooks detached, tools unregistered ◄─┘
-```
-
-### States
-
-1. **Discovered** — Found in plugin directory
-2. **Validated** — Manifest passes schema validation
-3. **Installed** — Dependencies resolved, files in place
-4. **Enabled** — Hooks attached, tools registered, commands active
-5. **Disabled** — Hooks detached, tools removed, state preserved
-6. **Uninstalled** — Files removed, state cleaned up
-
-## Writing a Plugin
-
-### Minimal Plugin
-
-```typescript
-// index.ts
-export default {
-  name: 'hello-plugin',
-
-  onEnable(ctx) {
-    ctx.log.info('Hello plugin enabled!');
-  },
-
-  onDisable(ctx) {
-    ctx.log.info('Hello plugin disabled');
-  },
-
-  tools: {
-    greet: {
-      description: 'Greet a user',
-      parameters: { name: { type: 'string', required: true } },
-      execute: async ({ name }) => `Hello, ${name}!`,
-    },
-  },
-};
-```
-
-### Hook Plugin
-
-```typescript
-export default {
-  name: 'logger-plugin',
-
-  hooks: {
-    'message:before': async (ctx, message) => {
-      ctx.log.info(`Incoming: ${message.content.slice(0, 50)}`);
-      return message; // pass through
-    },
-
-    'message:after': async (ctx, response) => {
-      ctx.log.info(`Outgoing: ${response.text?.slice(0, 50)}`);
-      return response;
-    },
-  },
-};
-```
-
-### Command Plugin
-
-```typescript
-export default {
-  name: 'status-plugin',
-
-  commands: {
-    status: {
-      description: 'Show system status',
-      aliases: ['s'],
-      execute: async (ctx) => {
-        const stats = ctx.gateway.getStats();
-        return `Uptime: ${stats.uptimeHuman}\nAgents: ${stats.agents}`;
-      },
-    },
-  },
-};
-```
-
-## Validation
-
-Manifests are validated at install time using Zod:
-
-```typescript
-import { validatePluginManifest } from './plugins/manifest.schema.js';
-
-const manifest = JSON.parse(fs.readFileSync('manifest.json', 'utf-8'));
-const validated = validatePluginManifest(manifest);
-// Throws ZodError with detailed path + message on failure
-```
-
-Safe validation (no throw):
-
-```typescript
-import { safeValidatePluginManifest } from './plugins/manifest.schema.js';
-
-const result = safeValidatePluginManifest(rawManifest);
-if (!result.success) {
-  console.error('Manifest errors:', result.errors);
+export default function register(api: CoreBlowPluginApi) {
+  api.registerCommand({
+    name: "ping-plugin",
+    description: "Verify plugin runtime responsiveness.",
+    handler: async () => ({ text: "Plugin active." }),
+  });
 }
 ```
 
-## Security Considerations
+## Runtime Containment, Boundaries & Chat Views
 
-- Plugins run in the gateway process unless sandbox mode is enabled
-- Network and filesystem access require explicit permission grants
-- Exec permissions are gated by the sandbox policy
-- Plugin code is not eval'd; only ES module imports are used
-- The RBAC system controls which roles can install/enable plugins
+- **Fault containment (`containPluginExecution`)**: Async initialization and hook exceptions isolate per plugin rather than crashing the host Gateway.
+- **Permission & Path Jails (`PluginSandbox` / `CapabilityConsentLedger`)**: Enforce declared capabilities (`network`, `filesystem`, `shell`, `credentials`, `webhook`) and explicit filesystem path boundaries (`src/plugins/sandbox.ts`).
+- **Chat-native UI rendering**: Emit sanitized cards across `markdownCard` (`markdown_card`), `cockpitHtmlSnippet` (`cockpit_html`), and structured `channel_blocks` (`sanitizeChatViewText` blocks `<script>`, `javascript:`, and inline event handlers).
+
+## Related Documentation
+
+- [Plugin SDK Overview](/plugins/sdk)
+- [Plugin System Design](/design/plugin-system)
+- [CoreHub Trust Model](/corehub/trust-model)

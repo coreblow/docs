@@ -1,3 +1,8 @@
+---
+title: CoreHub Registry API
+description: Read-only CoreHub Registry API v1 endpoints for packages, publishers, versions, artifacts, and signed downloads.
+---
+
 # CoreHub Registry API
 
 CoreHub Registry API v1 is the read-only public directory API for CoreBlow skills, plugins, providers, and channel entries.
