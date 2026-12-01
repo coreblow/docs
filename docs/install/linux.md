@@ -1,3 +1,8 @@
+---
+title: Linux Installation
+description: Install CoreBlow on Linux using the universal script, npm (Node.js 22.12+), Homebrew, Nix, or AppImage/deb Desktop releases
+---
+
 # Linux Installation
 
 ## Universal Script (Recommended)

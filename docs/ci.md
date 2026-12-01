@@ -1,3 +1,8 @@
+---
+title: CI & GitHub Actions Workflows
+description: Overview of CoreBlow GitHub Actions lanes across coreblow/coreblow and active fleet satellites
+---
+
 # CI
 
 CoreBlow uses GitHub Actions for the monorepo at `coreblow/coreblow` and across its active satellite fleet.

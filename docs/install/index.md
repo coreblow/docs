@@ -1,3 +1,8 @@
+---
+title: Installation Overview
+description: Install CoreBlow CLI, Gateway, CoreBlow Studio Desktop, Homebrew, Nix, and Docker on Node.js 22.12+
+---
+
 # Installation
 
 CoreBlow **v2.6.0** requires **Node.js 22.12+** for CLI/Gateway installations, or can be installed via automated one-line installers, desktop apps, or container images.

@@ -1,3 +1,8 @@
+---
+title: Community Rules
+description: CoreBlow community conduct expectations, privacy protections, and brand guidelines
+---
+
 # Community Rules
 
 CoreBlow community spaces are for building reliable, self-hosted AI systems with professional respect.

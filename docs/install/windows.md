@@ -1,3 +1,8 @@
+---
+title: Windows Installation
+description: Install CoreBlow CLI, Gateway, and CoreBlow Studio Desktop (.exe) on Windows 10/11
+---
+
 # Windows Installation
 
 ## Native PowerShell Installer (Recommended)

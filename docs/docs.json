@@ -103,6 +103,232 @@
                 ]
               },
               {
+                "group": "Install & Platform Guides",
+                "pages": [
+                  {
+                    "label": "Alpine Linux",
+                    "page": "install/alpine"
+                  },
+                  {
+                    "label": "Arch Linux",
+                    "page": "install/arch"
+                  },
+                  {
+                    "label": "CentOS / RHEL",
+                    "page": "install/centos"
+                  },
+                  {
+                    "label": "Fedora",
+                    "page": "install/fedora"
+                  },
+                  {
+                    "label": "FreeBSD",
+                    "page": "install/freebsd"
+                  },
+                  {
+                    "label": "NixOS",
+                    "page": "install/nixos"
+                  },
+                  {
+                    "label": "OpenBSD",
+                    "page": "install/openbsd"
+                  },
+                  {
+                    "label": "Synology NAS",
+                    "page": "install/synology"
+                  },
+                  {
+                    "label": "TrueNAS SCALE",
+                    "page": "install/truenas"
+                  },
+                  {
+                    "label": "Unraid",
+                    "page": "install/unraid"
+                  },
+                  {
+                    "label": "Android",
+                    "page": "platforms/android"
+                  },
+                  {
+                    "label": "AWS",
+                    "page": "platforms/aws"
+                  },
+                  {
+                    "label": "Azure",
+                    "page": "platforms/azure-cloud"
+                  },
+                  {
+                    "label": "Docker Platform",
+                    "page": "platforms/docker"
+                  },
+                  {
+                    "label": "Fly.io",
+                    "page": "platforms/fly-io"
+                  },
+                  {
+                    "label": "Google Cloud (GCP)",
+                    "page": "platforms/gcp"
+                  },
+                  {
+                    "label": "Kubernetes",
+                    "page": "platforms/kubernetes"
+                  },
+                  {
+                    "label": "Linux Platform",
+                    "page": "platforms/linux"
+                  },
+                  {
+                    "label": "macOS Platform",
+                    "page": "platforms/macos"
+                  },
+                  {
+                    "label": "Railway",
+                    "page": "platforms/railway"
+                  },
+                  {
+                    "label": "Raspberry Pi",
+                    "page": "platforms/raspberry-pi"
+                  },
+                  {
+                    "label": "Render",
+                    "page": "platforms/render"
+                  },
+                  {
+                    "label": "Termux",
+                    "page": "platforms/termux"
+                  },
+                  {
+                    "label": "VPS Deployment",
+                    "page": "vps"
+                  },
+                  {
+                    "label": "Windows Platform",
+                    "page": "platforms/windows"
+                  },
+                  {
+                    "label": "WSL2",
+                    "page": "platforms/wsl"
+                  }
+                ]
+              },
+              {
+                "group": "Operations, Diagnostics & Migration",
+                "pages": [
+                  {
+                    "label": "Deploy to Production",
+                    "page": "start/deploy-to-prod"
+                  },
+                  {
+                    "label": "Backup Setup",
+                    "page": "start/backup-setup"
+                  },
+                  {
+                    "label": "Monitoring Setup",
+                    "page": "start/monitoring-setup"
+                  },
+                  {
+                    "label": "Performance Tuning",
+                    "page": "start/performance-tuning"
+                  },
+                  {
+                    "label": "Scaling Guide",
+                    "page": "start/scaling-guide"
+                  },
+                  {
+                    "label": "Logging",
+                    "page": "logging"
+                  },
+                  {
+                    "label": "Logging Debugging",
+                    "page": "debug/logging-debug"
+                  },
+                  {
+                    "label": "Performance Debugging",
+                    "page": "debug/performance-debug"
+                  },
+                  {
+                    "label": "Diagnostics Alerts",
+                    "page": "diagnostics/alerts"
+                  },
+                  {
+                    "label": "Diagnostics Auditing",
+                    "page": "diagnostics/auditing"
+                  },
+                  {
+                    "label": "Diagnostics Dashboards",
+                    "page": "diagnostics/dashboards"
+                  },
+                  {
+                    "label": "Error Tracking",
+                    "page": "diagnostics/error-tracking"
+                  },
+                  {
+                    "label": "Health Checks",
+                    "page": "diagnostics/health-checks"
+                  },
+                  {
+                    "label": "Metrics & Usage",
+                    "page": "diagnostics/metrics"
+                  },
+                  {
+                    "label": "Profiling & Benchmarks",
+                    "page": "diagnostics/profiling"
+                  },
+                  {
+                    "label": "Diagnostic Reports",
+                    "page": "diagnostics/reports"
+                  },
+                  {
+                    "label": "Resource Usage",
+                    "page": "diagnostics/resource-usage"
+                  },
+                  {
+                    "label": "Tracing & CacheTrace",
+                    "page": "diagnostics/tracing"
+                  },
+                  {
+                    "label": "Channel Migration",
+                    "page": "migration/channel-migration"
+                  },
+                  {
+                    "label": "Cloud Migration",
+                    "page": "migration/cloud-migration"
+                  },
+                  {
+                    "label": "Config Migration",
+                    "page": "migration/config-migration"
+                  },
+                  {
+                    "label": "Database Migration",
+                    "page": "migration/database-migration"
+                  },
+                  {
+                    "label": "Docker Migration",
+                    "page": "migration/docker-migration"
+                  },
+                  {
+                    "label": "Extension Migration",
+                    "page": "migration/extension-migration"
+                  },
+                  {
+                    "label": "Plugin Migration",
+                    "page": "migration/plugin-migration"
+                  },
+                  {
+                    "label": "Provider Migration",
+                    "page": "migration/provider-migration"
+                  },
+                  {
+                    "label": "SDK Migration",
+                    "page": "migration/sdk-migration"
+                  },
+                  {
+                    "label": "Upgrading to v2.x",
+                    "page": "migration/v1-to-v2"
+                  }
+                ]
+              },
+              {
                 "group": "CoreFlow, Cory Memory & Prompting",
                 "pages": [
                   {
@@ -1537,6 +1763,71 @@
                     "page": "reference/message-format"
                   }
                 ]
+              },
+              {
+                "group": "Architecture Decision Records (ADRs)",
+                "pages": [
+                  {
+                    "label": "ADR-001 Monorepo Structure",
+                    "page": "adr/001-monorepo-structure"
+                  },
+                  {
+                    "label": "ADR-002 Provider Abstraction",
+                    "page": "adr/002-provider-abstraction"
+                  },
+                  {
+                    "label": "ADR-003 Channel Interface",
+                    "page": "adr/003-channel-interface"
+                  },
+                  {
+                    "label": "ADR-004 Extension System",
+                    "page": "adr/004-extension-system"
+                  },
+                  {
+                    "label": "ADR-005 Plugin Architecture",
+                    "page": "adr/005-plugin-architecture"
+                  },
+                  {
+                    "label": "ADR-006 Memory Backends",
+                    "page": "adr/006-memory-backends"
+                  },
+                  {
+                    "label": "ADR-007 Agent Framework",
+                    "page": "adr/007-agent-framework"
+                  },
+                  {
+                    "label": "ADR-008 Tool System",
+                    "page": "adr/008-tool-system"
+                  },
+                  {
+                    "label": "ADR-009 Security Model",
+                    "page": "adr/009-security-model"
+                  },
+                  {
+                    "label": "ADR-010 Deployment Strategy",
+                    "page": "adr/010-deployment-strategy"
+                  },
+                  {
+                    "label": "ADR-011 Testing Strategy",
+                    "page": "adr/011-testing-strategy"
+                  },
+                  {
+                    "label": "ADR-012 Logging System",
+                    "page": "adr/012-logging-system"
+                  },
+                  {
+                    "label": "ADR-013 Error Handling",
+                    "page": "adr/013-error-handling"
+                  },
+                  {
+                    "label": "ADR-014 Config System",
+                    "page": "adr/014-config-system"
+                  },
+                  {
+                    "label": "ADR-015 API Design",
+                    "page": "adr/015-api-design"
+                  }
+                ]
               }
             ]
           },
@@ -1563,8 +1854,81 @@
                     "page": "debug/overview-debug"
                   },
                   {
+                    "label": "Debugging Workflows",
+                    "page": "help/debugging"
+                  },
+                  {
+                    "label": "Backup & Restore",
+                    "page": "help/backup-restore"
+                  },
+                  {
+                    "label": "Performance Help",
+                    "page": "help/performance"
+                  },
+                  {
+                    "label": "Upgrade Guide",
+                    "page": "help/upgrade-guide"
+                  },
+                  {
+                    "label": "Roadmap",
+                    "page": "help/roadmap"
+                  },
+                  {
+                    "label": "License & Legal",
+                    "page": "help/license"
+                  },
+                  {
+                    "label": "Testing Reference",
+                    "page": "help/testing"
+                  },
+                  {
                     "label": "Support Channels",
                     "page": "support-channels"
+                  }
+                ]
+              },
+              {
+                "group": "FAQ Topics",
+                "pages": [
+                  {
+                    "label": "General FAQ",
+                    "page": "faq/general-faq"
+                  },
+                  {
+                    "label": "API Key Errors",
+                    "page": "faq/api-key-errors"
+                  },
+                  {
+                    "label": "Channel Issues",
+                    "page": "faq/channel-issues"
+                  },
+                  {
+                    "label": "Connection Issues",
+                    "page": "faq/connection-issues"
+                  },
+                  {
+                    "label": "Deployment Issues",
+                    "page": "faq/deployment-issues"
+                  },
+                  {
+                    "label": "Docker Issues",
+                    "page": "faq/docker-issues"
+                  },
+                  {
+                    "label": "Memory Issues",
+                    "page": "faq/memory-issues"
+                  },
+                  {
+                    "label": "Provider Issues",
+                    "page": "faq/provider-issues"
+                  },
+                  {
+                    "label": "Rate Limit Errors",
+                    "page": "faq/rate-limit-errors"
+                  },
+                  {
+                    "label": "Timeout Errors",
+                    "page": "faq/timeout-errors"
                   }
                 ]
               },
@@ -1586,6 +1950,51 @@
                   {
                     "label": "Incident Playbook",
                     "page": "community/incident-playbook"
+                  }
+                ]
+              },
+              {
+                "group": "Contributing & Governance",
+                "pages": [
+                  {
+                    "label": "Contributing Guide",
+                    "page": "contribution-guide"
+                  },
+                  {
+                    "label": "Branching Strategy",
+                    "page": "branching-strategy"
+                  },
+                  {
+                    "label": "Code of Conduct",
+                    "page": "code-of-conduct"
+                  },
+                  {
+                    "label": "Changelog Guide",
+                    "page": "changelog-guide"
+                  },
+                  {
+                    "label": "CI Workflows",
+                    "page": "ci"
+                  },
+                  {
+                    "label": "Issue Triage",
+                    "page": "issue-triage"
+                  },
+                  {
+                    "label": "Release Process",
+                    "page": "release-process"
+                  },
+                  {
+                    "label": "Review Process",
+                    "page": "review-process"
+                  },
+                  {
+                    "label": "Style Guide",
+                    "page": "style-guide"
+                  },
+                  {
+                    "label": "Testing Guide",
+                    "page": "testing-guide"
                   }
                 ]
               }
@@ -1970,6 +2379,108 @@
     "docs/reference/templates/TOOLS.md",
     "docs/reference/templates/TOOLS.dev.md",
     "docs/reference/templates/USER.md",
-    "docs/reference/templates/USER.dev.md"
+    "docs/reference/templates/USER.dev.md",
+    "docs/install/alpine.md",
+    "docs/install/arch.md",
+    "docs/install/centos.md",
+    "docs/install/fedora.md",
+    "docs/install/freebsd.md",
+    "docs/install/nixos.md",
+    "docs/install/openbsd.md",
+    "docs/install/synology.md",
+    "docs/install/truenas.md",
+    "docs/install/unraid.md",
+    "docs/platforms/android.md",
+    "docs/platforms/aws.md",
+    "docs/platforms/azure-cloud.md",
+    "docs/platforms/docker.md",
+    "docs/platforms/fly-io.md",
+    "docs/platforms/gcp.md",
+    "docs/platforms/kubernetes.md",
+    "docs/platforms/linux.md",
+    "docs/platforms/macos.md",
+    "docs/platforms/railway.md",
+    "docs/platforms/raspberry-pi.md",
+    "docs/platforms/render.md",
+    "docs/platforms/termux.md",
+    "docs/platforms/windows.md",
+    "docs/platforms/wsl.md",
+    "docs/vps.md",
+    "docs/start/backup-setup.md",
+    "docs/start/deploy-to-prod.md",
+    "docs/start/monitoring-setup.md",
+    "docs/start/performance-tuning.md",
+    "docs/start/scaling-guide.md",
+    "docs/logging.md",
+    "docs/telemetry.md",
+    "docs/debug/logging-debug.md",
+    "docs/debug/overview-debug.md",
+    "docs/debug/performance-debug.md",
+    "docs/diagnostics/alerts.md",
+    "docs/diagnostics/auditing.md",
+    "docs/diagnostics/dashboards.md",
+    "docs/diagnostics/error-tracking.md",
+    "docs/diagnostics/health-checks.md",
+    "docs/diagnostics/metrics.md",
+    "docs/diagnostics/profiling.md",
+    "docs/diagnostics/reports.md",
+    "docs/diagnostics/resource-usage.md",
+    "docs/diagnostics/tracing.md",
+    "docs/migration/channel-migration.md",
+    "docs/migration/cloud-migration.md",
+    "docs/migration/config-migration.md",
+    "docs/migration/database-migration.md",
+    "docs/migration/docker-migration.md",
+    "docs/migration/extension-migration.md",
+    "docs/migration/plugin-migration.md",
+    "docs/migration/provider-migration.md",
+    "docs/migration/sdk-migration.md",
+    "docs/migration/v1-to-v2.md",
+    "docs/adr/001-monorepo-structure.md",
+    "docs/adr/002-provider-abstraction.md",
+    "docs/adr/003-channel-interface.md",
+    "docs/adr/004-extension-system.md",
+    "docs/adr/005-plugin-architecture.md",
+    "docs/adr/006-memory-backends.md",
+    "docs/adr/007-agent-framework.md",
+    "docs/adr/008-tool-system.md",
+    "docs/adr/009-security-model.md",
+    "docs/adr/010-deployment-strategy.md",
+    "docs/adr/011-testing-strategy.md",
+    "docs/adr/012-logging-system.md",
+    "docs/adr/013-error-handling.md",
+    "docs/adr/014-config-system.md",
+    "docs/adr/015-api-design.md",
+    "docs/help/backup-restore.md",
+    "docs/help/common-errors.md",
+    "docs/help/debugging.md",
+    "docs/help/faq.md",
+    "docs/help/license.md",
+    "docs/help/performance.md",
+    "docs/help/roadmap.md",
+    "docs/help/testing.md",
+    "docs/help/troubleshooting.md",
+    "docs/help/upgrade-guide.md",
+    "docs/faq/api-key-errors.md",
+    "docs/faq/channel-issues.md",
+    "docs/faq/connection-issues.md",
+    "docs/faq/deployment-issues.md",
+    "docs/faq/docker-issues.md",
+    "docs/faq/general-faq.md",
+    "docs/faq/memory-issues.md",
+    "docs/faq/provider-issues.md",
+    "docs/faq/rate-limit-errors.md",
+    "docs/faq/timeout-errors.md",
+    "docs/support-channels.md",
+    "docs/branching-strategy.md",
+    "docs/changelog-guide.md",
+    "docs/ci.md",
+    "docs/code-of-conduct.md",
+    "docs/contribution-guide.md",
+    "docs/issue-triage.md",
+    "docs/release-process.md",
+    "docs/review-process.md",
+    "docs/style-guide.md",
+    "docs/testing-guide.md"
   ]
 }

@@ -214,7 +214,7 @@
     {
       "id": "clients-fleet-meta",
       "name": "Omni-Platform Clients, Packaging, Fleet, ADRs, Help & Community",
-      "status": "in_progress",
+      "status": "enforced",
       "sourceOfTruth": [],
       "globs": [
         "docs/install/**",

@@ -1,3 +1,8 @@
+---
+title: Docker Installation
+description: Run CoreBlow Gateway and sandbox containers via multi-arch GHCR images and docker-compose.yml
+---
+
 # Docker Installation
 
 Official multi-arch container images (`linux/amd64`, `linux/arm64`) are published to GitHub Container Registry (GHCR) per CoreBlow release.

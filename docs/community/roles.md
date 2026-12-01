@@ -1,13 +1,25 @@
-# CoreBlow Community Roles
+---
+title: Maintainer & Contributor Roles
+description: Community governance, maintainer responsibilities, CODEOWNERS boundaries, and review expectations in CoreBlow
+---
 
-## Maintainers
+# Maintainer & Contributor Roles
 
-Maintainers steward repository health, review boundaries, releases, and community safety decisions.
+CoreBlow keeps governance transparent across `coreblow/coreblow` and its active public satellite fleet.
 
-## Contributors
+## Roles & Responsibilities
 
-Contributors propose patches, docs, examples, and issue reports.
+| Role | Scope & Responsibilities |
+| --- | --- |
+| **Lead Maintainer** | Architecture stewardship (`Febrinanda` / `@febrinanda`), roadmap approvals, security boundary review, and signed OIDC release authorization |
+| **Subsystem / Satellite Maintainers** | Ownership over core subsystems or satellite repositories (`corehub`, `corechat`, `corebar`, `corebox`, `corebench`, `trust`, `dolphin`, `docs`), package version alignment, and issue triage |
+| **Contributors** | Verified bug fixes, test coverage, documentation improvements, and extensions submitted via linear PRs following `CONTRIBUTING.md` |
 
-## Moderators
+## Restricted `CODEOWNERS` Surfaces
 
-Moderators keep community spaces focused, safe, and useful.
+Security-sensitive runtime boundaries covered by `CODEOWNERS` (authentication, pairing stores, sandbox enforcement, release workflows, and credentials) must not receive unrequested drive-by edits unless a listed owner explicitly asks for or reviews the change.
+
+## Related Pages
+
+- [Contributing Guide](/contribution-guide) — PR scope & approval expectations
+- [Review Process](/review-process) — Quality gates and CODEOWNERS checks

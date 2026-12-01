@@ -1,3 +1,8 @@
+---
+title: Deploy CoreBlow to Production
+description: Production self-hosting guide covering TLS, authentication tokens, firewalls, backups, and hardening checks
+---
+
 # Deploy CoreBlow to Production
 
 A step-by-step guide to self-host CoreBlow as your private AI coding assistant.

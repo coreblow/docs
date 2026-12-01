@@ -1,3 +1,8 @@
+---
+title: macOS Installation
+description: Install CoreBlow CLI, Gateway, Homebrew formula, and Apple Silicon/Intel CoreBlow Studio Desktop DMG on macOS
+---
+
 # macOS Installation
 
 ## Universal Install Script (Recommended)
