@@ -1,29 +1,30 @@
 ---
 title: Native MCP Bridge
+description: Live Model Context Protocol (MCP) server (coreblow mcp serve) exposing 75 native tools, ${pluginId}__${toolName} plugin namespacing, and notifications/coreblow/* channel events.
 ---
 
 # Native MCP Bridge (75 Built-In Tools)
 
-CoreBlow exposes a live **Model Context Protocol (MCP)** server (`src/mcp/`) providing **75 built-in native tools** over stdio and JSON-RPC transports.
+CoreBlow exposes a live **Model Context Protocol (MCP)** server (`src/mcp/coreblow-tools-serve.ts` and `src/mcp/plugin-tools-serve.ts`) providing **`75` built-in native tools** across `12` domain toolsets plus dynamic plugin tools over stdio and JSON-RPC transports.
 
-## Starting the Server
+## Starting the MCP Server
 
 ```bash
-# Standalone stdio MCP server
+# Standalone stdio MCP server exposing all 75 native tools
 coreblow mcp serve
 
-# Bridge to a running local Gateway and channels
-coreblow mcp serve --url http://127.0.0.1:18789 --channel-bridge
+# Bridge to external MCP servers configured in the Gateway
+coreblow mcp list
 ```
 
-## Capabilities
+## Plugin Tool Namespacing & Channel Notifications
 
-- **75 Sovereign Native Tools:** Covers workspace file operations, search, memory queries, session inspection, browser automation, diagnostics, and task execution without requiring external MCP plugins.
-- **Dynamic Plugin MCP Hosting:** Plugins loaded through CoreHub can register additional MCP tools, isolated under namespaced identifiers (`${pluginId}__${toolName}`).
-- **Collision Guard:** Duplicate tool registrations are detected and blocked/namespaced automatically to preserve deterministic tool dispatch.
+- **Collision-safe plugin tool names (`plugin-tools-handlers.ts`)**: Installed extension tools exposed over `plugin-tools-serve` use `${pluginId}__${toolName}` namespacing so extensions never collide cleanly.
+- **Channel MCP Notifications (`channel-bridge.ts`)**: MCP channel bridges emit structured notifications on `notifications/coreblow/channel` and `notifications/coreblow/channel/permission_request`.
+- **Sovereign Microkernel MCP Bridge (`sovereign-mcp-bridge.ts`)**: Exposes `cory_memory_recall`, `cory_evoloop_distill`, `decision_router_resolve`, `war_room_orchestrate`, `pr_workflow_evaluate`, and `sovereign_release_audit`.
 
-## Related
+## Related Documentation
 
-- [coreblow mcp CLI](/cli/mcp)
-- [Architecture Overview](/architecture)
-- [CLI Reference](/reference/cli-reference)
+- [MCP Tools Guide](/tools/mcp-tools)
+- [Tool API](/api/tool-api)
+- [Function Calling & Tool Search](/concepts/function-calling)

@@ -427,23 +427,181 @@
             "tab": "Plugins",
             "groups": [
               {
-                "group": "Build plugins",
+                "group": "Plugins & Extensions",
                 "pages": [
                   {
                     "label": "Plugin Overview",
                     "page": "plugins/index"
                   },
                   {
-                    "label": "Plugin SDK",
+                    "label": "Plugin SDK (@coreblow/plugin-sdk)",
                     "page": "plugins/sdk"
                   },
                   {
-                    "label": "Tools",
+                    "label": "Plugin Development Guide",
+                    "page": "plugin-development"
+                  },
+                  {
+                    "label": "Plugins Concept",
+                    "page": "concepts/plugins"
+                  },
+                  {
+                    "label": "Extensions Concept",
+                    "page": "concepts/extensions"
+                  },
+                  {
+                    "label": "Plugin System Design",
+                    "page": "design/plugin-system"
+                  },
+                  {
+                    "label": "Extension System Design",
+                    "page": "design/extension-system"
+                  },
+                  {
+                    "label": "First Plugin Tutorial",
+                    "page": "start/first-plugin"
+                  },
+                  {
+                    "label": "First Extension Tutorial",
+                    "page": "start/first-extension"
+                  },
+                  {
+                    "label": "Extension Debugging",
+                    "page": "debug/extension-debug"
+                  }
+                ]
+              },
+              {
+                "group": "Plugin Capabilities & Internals",
+                "pages": [
+                  {
+                    "label": "Lifecycle & Containment",
+                    "page": "plugins/lifecycle"
+                  },
+                  {
+                    "label": "Settings & configSchema",
+                    "page": "plugins/settings"
+                  },
+                  {
+                    "label": "Permissions & Consent",
+                    "page": "plugins/permissions"
+                  },
+                  {
+                    "label": "Dependencies & Denylist",
+                    "page": "plugins/dependencies"
+                  },
+                  {
+                    "label": "Commands & CLI Registration",
+                    "page": "plugins/commands-plugin"
+                  },
+                  {
+                    "label": "Events & Telemetry",
+                    "page": "plugins/events"
+                  },
+                  {
+                    "label": "Plugin Hooks API",
+                    "page": "plugins/hooks-plugin"
+                  },
+                  {
+                    "label": "Tool-Result Middleware",
+                    "page": "plugins/middleware-plugin"
+                  },
+                  {
+                    "label": "Storage & Path Jails",
+                    "page": "plugins/storage-plugin"
+                  },
+                  {
+                    "label": "Interactive Chat Views",
+                    "page": "plugins/ui-plugin"
+                  },
+                  {
+                    "label": "Versioning & Rollback",
+                    "page": "plugins/versioning"
+                  },
+                  {
+                    "label": "Testing & Perf Monitor",
+                    "page": "plugins/testing-plugin"
+                  },
+                  {
+                    "label": "Publishing Plugins",
+                    "page": "plugins/publishing"
+                  },
+                  {
+                    "label": "SDK Migration Guide",
+                    "page": "plugins/migration"
+                  }
+                ]
+              },
+              {
+                "group": "Tools, MCP & Hooks",
+                "pages": [
+                  {
+                    "label": "Built-in Tools Directory",
                     "page": "tools/index"
                   },
                   {
-                    "label": "Providers",
-                    "page": "providers/index"
+                    "label": "Tools Concept",
+                    "page": "concepts/tools"
+                  },
+                  {
+                    "label": "Tools Overview (75 Tools)",
+                    "page": "tools/overview-tools"
+                  },
+                  {
+                    "label": "First Tool Tutorial",
+                    "page": "start/first-tool"
+                  },
+                  {
+                    "label": "Custom Tools Guide",
+                    "page": "tools/custom-tools"
+                  },
+                  {
+                    "label": "MCP Tools & Sovereign Bridge",
+                    "page": "tools/mcp-tools"
+                  },
+                  {
+                    "label": "Browser & Credential Vault",
+                    "page": "tools/browser"
+                  },
+                  {
+                    "label": "Sandboxed execute_code",
+                    "page": "tools/code-execution"
+                  },
+                  {
+                    "label": "File Operations & Extraction",
+                    "page": "tools/file-operations"
+                  },
+                  {
+                    "label": "Shell & 8-Backend Execution",
+                    "page": "tools/shell"
+                  },
+                  {
+                    "label": "Web Search & Fetch",
+                    "page": "tools/web-search"
+                  },
+                  {
+                    "label": "API Calling & HTTP Tools",
+                    "page": "tools/api-calling"
+                  },
+                  {
+                    "label": "Data Analysis & Extraction",
+                    "page": "tools/data-analysis"
+                  },
+                  {
+                    "label": "Database & SQLite Tools",
+                    "page": "tools/database-tool"
+                  },
+                  {
+                    "label": "Image Generation & Media",
+                    "page": "tools/image-generation"
+                  },
+                  {
+                    "label": "Text-to-Speech & Audio",
+                    "page": "tools/text-to-speech"
+                  },
+                  {
+                    "label": "Hooks Concept",
+                    "page": "concepts/hooks"
                   }
                 ]
               }
@@ -1171,6 +1329,35 @@
                     "page": "debug/provider-debug"
                   }
                 ]
+              },
+              {
+                "group": "Plugins, Extensions, Tools & Hooks",
+                "pages": [
+                  {
+                    "label": "Extension API",
+                    "page": "reference/extension-api"
+                  },
+                  {
+                    "label": "Extension Format",
+                    "page": "reference/extension-format"
+                  },
+                  {
+                    "label": "Hooks Reference",
+                    "page": "reference/hooks-reference"
+                  },
+                  {
+                    "label": "SDK Reference",
+                    "page": "reference/sdk-reference"
+                  },
+                  {
+                    "label": "Tool Format",
+                    "page": "reference/tool-format"
+                  },
+                  {
+                    "label": "Types Reference",
+                    "page": "reference/types-reference"
+                  }
+                ]
               }
             ]
           },
@@ -1387,6 +1574,22 @@
     "docs/reference/permissions-reference.md",
     "docs/plugins/index.md",
     "docs/plugins/sdk.md",
+    "docs/plugin-development.md",
+    "docs/plugins/commands-plugin.md",
+    "docs/plugins/dependencies.md",
+    "docs/plugins/events.md",
+    "docs/plugins/hooks-plugin.md",
+    "docs/plugins/lifecycle.md",
+    "docs/plugins/middleware-plugin.md",
+    "docs/plugins/migration.md",
+    "docs/plugins/permissions.md",
+    "docs/plugins/publishing.md",
+    "docs/plugins/settings.md",
+    "docs/plugins/storage-plugin.md",
+    "docs/plugins/testing-plugin.md",
+    "docs/plugins/ui-plugin.md",
+    "docs/plugins/versioning.md",
+    "docs/corehub/admin-runbook.md",
     "docs/corehub/index.md",
     "docs/corehub/quickstart.md",
     "docs/corehub/cli.md",
@@ -1461,6 +1664,35 @@
     "docs/concepts/tools.md",
     "docs/concepts/memory.md",
     "docs/tools/index.md",
+    "docs/tools/overview-tools.md",
+    "docs/tools/mcp-tools.md",
+    "docs/tools/browser.md",
+    "docs/tools/code-execution.md",
+    "docs/tools/file-operations.md",
+    "docs/tools/shell.md",
+    "docs/tools/web-search.md",
+    "docs/tools/api-calling.md",
+    "docs/tools/data-analysis.md",
+    "docs/tools/database-tool.md",
+    "docs/tools/image-generation.md",
+    "docs/tools/text-to-speech.md",
+    "docs/tools/custom-tools.md",
+    "docs/concepts/extensions.md",
+    "docs/concepts/hooks.md",
+    "docs/concepts/plugins.md",
+    "docs/design/extension-system.md",
+    "docs/design/plugin-system.md",
+    "docs/debug/extension-debug.md",
+    "docs/start/first-extension.md",
+    "docs/start/first-plugin.md",
+    "docs/start/first-tool.md",
+    "docs/reference/extension-api.md",
+    "docs/reference/extension-format.md",
+    "docs/reference/hooks-reference.md",
+    "docs/reference/plugin-api.md",
+    "docs/reference/sdk-reference.md",
+    "docs/reference/tool-format.md",
+    "docs/reference/types-reference.md",
     "docs/start/quickstart.md",
     "docs/cookbook/hello-agent.md",
     "docs/community/onboarding.md",

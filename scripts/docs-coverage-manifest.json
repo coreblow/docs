@@ -158,7 +158,7 @@
     {
       "id": "extensibility-corehub",
       "name": "MCP, Plugins, Skills & CoreHub",
-      "status": "in_progress",
+      "status": "enforced",
       "sourceOfTruth": [
         "extensions",
         "bundledSkills",

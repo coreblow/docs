@@ -1705,20 +1705,20 @@ export const DOCS = [
     "content": "# Guardrails & OWASP Agentic AI (`ASI01`–`ASI10`)\n\nCoreBlow maps its runtime guardrails directly against the **OWASP Agentic AI Top 10 (`ASI01`–`ASI10`)** risk taxonomy (`src/security/trust-policy-bridge.ts`, `src/security/guardrails.ts`, and `src/security/trust-zones.ts`).\n\n## OWASP Agentic AI Mitigation Matrix (`ASI01`–`ASI10`)\n\n| ID | Risk Category | CoreBlow Runtime Defense |\n| :--- | :--- | :--- |\n| `ASI01` | Agent Goal Hijack / Prompt Injection | Trust Zones (`0`/`1`/`2`), `dmScope: per-channel-peer`, and `DialecticUserModel` staging |\n| `ASI02` | Information / Credential Leakage | `SecretRedactor`, `vault.enc` browser-only isolation, `0600` audit redaction |\n| `ASI03` | Supply Chain Risks | AST `skill-scanner.ts`, `dependency-denylist.ts`, CoreHub manifest checks |\n| `ASI04` | Insecure Tool Execution | Path jail bounds, strict JSON schema validation, OS/container sandboxes |\n| `ASI05` | Privilege Escalation | Ed25519 pairing guard, `METHOD_SCOPE_GROUPS`, SQLite WAL `rbac.db` |\n| `ASI06` | Unbounded Loops & Resource Exhaustion | Turn budgets, rate limits, `execute_code` 50-call / 300s caps |\n| `ASI07` | Memory Corruption | Immutable `CONSTRAINTS.md` governance tags preserved across compaction |\n| `ASI08` | Denial of Service | Pre-auth WebSocket budgets, worker timeouts, `trustedProxies` deny-by-default |\n| `ASI09` | Inter-Agent / A2A Hijacking | Signed Gateway auth, A2A SSRF guards (`assertSafeA2aUrl`), outbound redaction |\n| `ASI10` | Shadow / Unmonitored Execution | Centralized `ServiceRegistry` tracking, Emergency Stop (`coreblow pause`) |\n\n## Configurable Guardrail Profiles\n\nConfigure runtime strictness via `Guardrails` (`src/security/guardrails.ts`), combining PII masking, prompt-injection sanitization (`input-sanitizer.ts`), content filters, and toxicity/bias classifiers.\n\n## Related Documentation\n\n- [CoreBlow Security Model](/security-model)\n- [Compliance & Responsible Disclosure](/security/compliance)\n- [Tools & Security Scanning Guide](/tools-scanning-guide)"
   },
   {
-    "title": "Hooks",
+    "title": "Hooks Concept",
     "route": "/concepts/hooks",
     "path": "docs/concepts/hooks.md",
     "section": "concepts",
-    "summary": "Hooks is a core concept in CoreBlow.",
-    "content": "# Hooks\n\nHooks is a core concept in CoreBlow.\n\n## Overview\n\n## How it works\n\n## Configuration\n\n## Examples"
+    "summary": "CoreBlow separates event automation into two clean hook layers: **internal workspace hooks** (`src/hooks/internal-hooks.ts`) for commands/sessions/messages, and **typed plugin hooks** (`src/plugins/types.ts`) for prompt ",
+    "content": "# Hooks Concept\n\nCoreBlow separates event automation into two clean hook layers: **internal workspace hooks** (`src/hooks/internal-hooks.ts`) for commands/sessions/messages, and **typed plugin hooks** (`src/plugins/types.ts`) for prompt assembly, LLM telemetry, and compaction.\n\n## Internal Workspace Hooks (`InternalHookEventType`)\n\nInternal hooks run lightweight handlers registered via `HOOK.md` + `handler.ts` under workspace or bundled hook directories (`src/hooks/bundled/`):\n\n- `command`: Triggered by CLI or slash command invocations (`/new`, `/clear`, `/reset`).\n- `session`: Tracks session startup, resume, compaction, and cleanup.\n- `agent`: Includes `agent:bootstrap` (`AgentBootstrapHookContext`) mutating startup `bootstrapFiles`.\n- `gateway`: Includes `gateway:startup` (`BOOT.md` checklist execution).\n- `message`: Tracks `received` and `sent` channel message events (`MessageReceivedHookContext`, `MessageSentHookContext`).\n\n## Typed Plugin Lifecycle Hooks\n\nExtensions built above `@coreblow/plugin-sdk` subscribe cleanly using `api.on(...)` across `before_prompt_build`, `llm_input`, `llm_output`, `agent_end`, and `subagent_ended` — wrapped inside `containPluginExecution` fault-containment boundaries so hook failures never crash turns.\n\n## Related Documentation\n\n- [Hooks Reference](/reference/hooks-reference)\n- [Plugin Hooks API](/plugins/hooks-plugin)\n- [BOOT.md Template](/reference/templates/BOOT)"
   },
   {
     "title": "Native MCP Bridge (75 Built-In Tools)",
     "route": "/concepts/mcp",
     "path": "docs/concepts/mcp.md",
     "section": "concepts",
-    "summary": "CoreBlow exposes a live **Model Context Protocol (MCP)** server (`src/mcp/`) providing **75 built-in native tools** over stdio and JSON-RPC transports.",
-    "content": "# Native MCP Bridge (75 Built-In Tools)\n\nCoreBlow exposes a live **Model Context Protocol (MCP)** server (`src/mcp/`) providing **75 built-in native tools** over stdio and JSON-RPC transports.\n\n## Starting the Server\n\n```bash\n# Standalone stdio MCP server\ncoreblow mcp serve\n\n# Bridge to a running local Gateway and channels\ncoreblow mcp serve --url http://127.0.0.1:18789 --channel-bridge\n```\n\n## Capabilities\n\n- **75 Sovereign Native Tools:** Covers workspace file operations, search, memory queries, session inspection, browser automation, diagnostics, and task execution without requiring external MCP plugins.\n- **Dynamic Plugin MCP Hosting:** Plugins loaded through CoreHub can register additional MCP tools, isolated under namespaced identifiers (`${pluginId}__${toolName}`).\n- **Collision Guard:** Duplicate tool registrations are detected and blocked/namespaced automatically to preserve deterministic tool dispatch.\n\n## Related\n\n- [coreblow mcp CLI](/cli/mcp)\n- [Architecture Overview](/architecture)\n- [CLI Reference](/reference/cli-reference)"
+    "summary": "CoreBlow exposes a live **Model Context Protocol (MCP)** server (`src/mcp/coreblow-tools-serve.ts` and `src/mcp/plugin-tools-serve.ts`) providing **`75` built-in native tools** across `12` domain toolsets plus dynamic pl",
+    "content": "# Native MCP Bridge (75 Built-In Tools)\n\nCoreBlow exposes a live **Model Context Protocol (MCP)** server (`src/mcp/coreblow-tools-serve.ts` and `src/mcp/plugin-tools-serve.ts`) providing **`75` built-in native tools** across `12` domain toolsets plus dynamic plugin tools over stdio and JSON-RPC transports.\n\n## Starting the MCP Server\n\n```bash\n# Standalone stdio MCP server exposing all 75 native tools\ncoreblow mcp serve\n\n# Bridge to external MCP servers configured in the Gateway\ncoreblow mcp list\n```\n\n## Plugin Tool Namespacing & Channel Notifications\n\n- **Collision-safe plugin tool names (`plugin-tools-handlers.ts`)**: Installed extension tools exposed over `plugin-tools-serve` use `${pluginId}__${toolName}` namespacing so extensions never collide cleanly.\n- **Channel MCP Notifications (`channel-bridge.ts`)**: MCP channel bridges emit structured notifications on `notifications/coreblow/channel` and `notifications/coreblow/channel/permission_request`.\n- **Sovereign Microkernel MCP Bridge (`sovereign-mcp-bridge.ts`)**: Exposes `cory_memory_recall`, `cory_evoloop_distill`, `decision_router_resolve`, `war_room_orchestrate`, `pr_workflow_evaluate`, and `sovereign_release_audit`.\n\n## Related Documentation\n\n- [MCP Tools Guide](/tools/mcp-tools)\n- [Tool API](/api/tool-api)\n- [Function Calling & Tool Search](/concepts/function-calling)"
   },
   {
     "title": "Cory 4-Layer Memory Engine",
@@ -1849,12 +1849,12 @@ export const DOCS = [
     "content": "# Token Counting & Prompt Caching\n\nCoreBlow monitors prompt, completion, and cache-read token consumption across every model adapter and optimizes context layout proactively to minimize spend and latency.\n\n## Normalized Usage & Cost Telemetry\n\nProviders report slightly different billing counters (such as Anthropic cache creation/read tokens vs. OpenAI cached prompt tokens). CoreBlow normalizes counts into unified `inputTokens`, `outputTokens`, and `cacheReadTokens` counters exposed via:\n\n- `coreblow usage` CLI reports\n- WebSocket `usage.status` and `usage.cost` RPCs (`Usage` Control UI tab)\n- HTTP `/v1/chat/completions` normalized `usage` fields\n\n## Structural Token Reduction Features\n\n1. **Cache-Preserving 3-Bridge Tool Search (`estimateToolSchemaTokens`)**: Replaces massive upfront deferred tool JSON schemas (~`4` chars/token heuristic) with compact `tool_search`, `tool_describe`, and `tool_call` bridges (`~80%` schema token savings on tool-heavy deployments).\n2. **Startup Snapshot Memory Stability**: Persists Cory writes immediately on disk without shifting static system prompt prefixes mid-session, keeping KV prompt caches warm across turns.\n\n## Related Documentation\n\n- [Function Calling & Tool Search](/concepts/function-calling)\n- [Context Window Management](/concepts/context-window)\n- [Metrics Format Reference](/reference/metrics-format)"
   },
   {
-    "title": "Tools",
+    "title": "Tools Concept",
     "route": "/concepts/tools",
     "path": "docs/concepts/tools.md",
     "section": "concepts",
-    "summary": "Tools extend agent capabilities with real-world actions.",
-    "content": "# Tools\n\nTools extend agent capabilities with real-world actions."
+    "summary": "Tools give CoreBlow agents deterministic agency over filesystems, shell sandboxes, code intelligence (LSP/AST), browser automation, Cory memory, CoreFlow orchestration, and external MCP servers.",
+    "content": "# Tools Concept\n\nTools give CoreBlow agents deterministic agency over filesystems, shell sandboxes, code intelligence (LSP/AST), browser automation, Cory memory, CoreFlow orchestration, and external MCP servers.\n\n## Architectural Layers for Tools\n\n1. **Native Toolsets (`75` built-in tools)**: Categorized into `12` domains inside `src/agents/coreblow-react-engine.ts` and shared identically across TUI, Web Control UI, headless `agent`, and `coreblow mcp serve`.\n2. **Access & Scope Policies (`tools.effective`)**: Enforced across `tool-profiles.ts` (`full`, `read-only`, `no-exec`), agent configs (`minimal`, `coding`, `messaging`), channel groups, and `PersistentRbacStore` (`rbac.db`).\n3. **Cache-Preserving 3-Bridge Tool Search**: Defers large MCP catalogs behind `tool_search`, `tool_describe`, and `tool_call` (`createToolSearchAuthorizer`) to protect KV prompt caches.\n4. **Safety Wrappers**: Every execution passes Emergency Stop checks (`coreblow pause`), checkpoint backup (`CheckpointManager`), sandbox/SSRF enforcement, and `SecretRedactor` output masking.\n\n## Related Documentation\n\n- [Built-in Tools Directory](/tools/index)\n- [Tools Overview (All 12 Domains)](/tools/overview-tools)\n- [Tools & Security Scanning Guide](/tools-scanning-guide)"
   },
   {
     "title": "Top-P (Nucleus) Sampling",
@@ -3641,12 +3641,12 @@ export const DOCS = [
     "content": "# Health Format Reference\n\nCoreBlow exposes consistent health and readiness shapes across unauthenticated HTTP probe endpoints and authenticated WebSocket `health` / `status` RPC calls.\n\n## HTTP Probe Payloads (`/healthz` and `/readyz`)\n\n- `GET /health` or `GET /healthz`: Returns HTTP `200 OK` with `{ \"ok\": true, \"status\": \"live\" }`.\n- `GET /ready` or `GET /readyz`: Returns HTTP `200 OK` when ready or `503 Service Unavailable` during boot/shutdown. `canRevealReadinessDetails` limits verbose subsystem breakdowns (`failing`, `channels`, `uptimeMs`) to loopback requests or authenticated `Authorization: Bearer <token>` callers; unauthenticated remote probes receive concise readiness status without leaking host topology.\n\n## WebSocket `health` & `status` RPC Shapes\n\nAuthenticated clients receive subsystem telemetry inside both the `hello-ok` `snapshot` object and direct `health` RPC calls:\n\n```json\n{\n  \"ok\": true,\n  \"ts\": 1764633600000,\n  \"cached\": true,\n  \"channels\": {\n    \"telegram\": { \"configured\": true, \"connected\": true }\n  }\n}\n```\n\nPass `{ \"probe\": true }` to bypass the `HEALTH_REFRESH_INTERVAL_MS` cache and execute live subsystem probes. Call `status` with `operator.admin` scope (`includeSensitive: true`) to include full configuration paths and diagnostic details.\n\n## Related Documentation\n\n- [Gateway Monitoring](/gateway/monitoring)\n- [HTTP Status Codes](/reference/status-codes)\n- [Gateway Caching](/gateway/caching-gw)"
   },
   {
-    "title": "Reference: Hooks Reference",
+    "title": "Hooks Reference",
     "route": "/reference/hooks-reference",
     "path": "docs/reference/hooks-reference.md",
     "section": "reference",
-    "summary": "Technical reference for hooks reference.",
-    "content": "# Reference: Hooks Reference\n\nTechnical reference for hooks reference."
+    "summary": "Canonical catalog of hook names, contexts, and registration patterns in `src/hooks/internal-hooks.ts` and `src/plugins/types.ts`.",
+    "content": "# Hooks Reference\n\nCanonical catalog of hook names, contexts, and registration patterns in `src/hooks/internal-hooks.ts` and `src/plugins/types.ts`.\n\n## Plugin Lifecycle Hook Signatures\n\n| Hook Name | Stage | Capabilities |\n| :--- | :--- | :--- |\n| `before_prompt_build` | Prompt construction | Return `{ appendSystemContext }` or prepend dynamic instructions safely |\n| `llm_input` | Pre-inference | Inspect normalized prompt, provider, model, and session metadata |\n| `llm_output` | Post-inference | Capture completion payloads, token counts, and timing metrics |\n| `agent_end` | Turn completion | Trigger async trajectory logging, metrics flush, or cleanup |\n| `subagent_ended` | Child turn completion | Aggregate child outcomes back to parent coordinator |\n\n## Internal Workspace Hooks (`HOOK.md`)\n\n| Event Type & Action | Context Payload |\n| :--- | :--- |\n| `agent:bootstrap` | `workspaceDir`, `bootstrapFiles`, `cfg`, `sessionKey`, `agentId` |\n| `gateway:startup` | `cfg`, `deps`, `workspaceDir` |\n| `message:received` | `from`, `content`, `channelId`, `accountId`, `conversationId`, `messageId` |\n| `message:sent` | `to`, `content`, `success` |\n\nManage workspace hooks from the terminal anytime with `coreblow hooks list`, `coreblow hooks check`, and `coreblow hooks enable <name>`.\n\n## Related Documentation\n\n- [Hooks Concept](/concepts/hooks)\n- [Plugin Hooks API](/plugins/hooks-plugin)\n- [CoreBlow Hooks CLI](/cli/hooks)"
   },
   {
     "title": "Log Format Reference",
@@ -3889,12 +3889,12 @@ export const DOCS = [
     "content": "# USER.md - About Your Human\n\n_Learn about the person you're helping. Update this as you go._\n\n- **Name:**\n- **What to call them:**\n- **Pronouns:** _(optional)_\n- **Timezone:**\n- **Notes:**\n\n## Context\n\n_(What do they care about? What projects are they working on? What annoys them? What makes them laugh? Build this over time.)_\n\n---\n\nThe more you know, the better you can help. But remember — you're learning about a person, not building a dossier. Respect the difference."
   },
   {
-    "title": "Tool Format",
+    "title": "Tool Format Reference",
     "route": "/reference/tool-format",
     "path": "docs/reference/tool-format.md",
     "section": "reference",
-    "summary": "",
-    "content": "# Tool Format\n\n## Schema\n```json\n{}\n```\n\n## Fields\n| Field | Type | Required |\n|-------|------|----------|"
+    "summary": "CoreBlow defines agent tools uniformly with **TypeBox** JSON Schema objects (`@mariozechner/pi-agent-core` / `@coreblow/plugin-sdk`), enabling identical schema validation across native ReAct runs, `POST /tools/invoke`, `",
+    "content": "# Tool Format Reference\n\nCoreBlow defines agent tools uniformly with **TypeBox** JSON Schema objects (`@mariozechner/pi-agent-core` / `@coreblow/plugin-sdk`), enabling identical schema validation across native ReAct runs, `POST /tools/invoke`, `tool_describe`, and MCP `tools/list`.\n\n## Standard Tool Definition (`AnyAgentTool`)\n\n```ts\nimport { Type } from \"typebox\";\n\nexport const statusCheckTool = {\n  name: \"workspace_ping\",\n  label: \"Workspace Ping\",\n  description: \"Verify workspace accessibility and return status metadata.\",\n  parameters: Type.Object({\n    target: Type.String({ description: \"Relative subdirectory to inspect.\" }),\n  }),\n  execute: async (_toolCallId: string, args: { target: string }) => ({\n    content: [{ type: \"text\" as const, text: `Checked ${args.target}` }],\n    details: { target: args.target, ok: true },\n  }),\n};\n```\n\n## Namespacing & MCP Export Rules\n\n- **Native built-in tools (`COREBLOW_OPENAI_TOOLS`)**: `75` top-level tools using canonical snake_case identifiers (`read_file`, `execute_code`, `memory_search`, `pr_workflow`).\n- **Plugin tools over MCP (`src/mcp/plugin-tools-handlers.ts`)**: Exported with deterministic double-underscore collision namespacing (`${pluginId}__${name}`) so independent extensions never shadow each other.\n\n## Related Documentation\n\n- [Custom Tools Guide](/tools/custom-tools)\n- [MCP Bridge & Plugin Tools](/tools/mcp-tools)\n- [Tool API](/api/tool-api)"
   },
   {
     "title": "Types Reference",
@@ -4137,12 +4137,12 @@ export const DOCS = [
     "content": "# Tutorial: Your First Skill\n\nPackage recurring instructions, commands, and verification steps into a portable `SKILL.md` V2 cognitive skill managed by Cory EvoLoop (`~/.coreblow/skills/<slug>/SKILL.md`).\n\n## 1. Create a Skill File (`SKILL.md`)\n\nCreate a new directory `~/.coreblow/skills/release-check/` with a structured `SKILL.md` manifest:\n\n```markdown\n---\nname: release-check\ndescription: Verify typecheck, lint, tests, and clean git status before cutting a release.\nversion: 1.0.0\nlocked: false\ntags: [release, verification]\n---\n\n## Workflow Steps\n\n1. Run `pnpm check` and verify exit code `0`.\n2. Run `pnpm test` across target suites.\n3. Confirm clean `git status --short` before tagging.\n```\n\n## 2. Verify AST Guard & Status\n\nInspect loaded skills via CLI or open the **Skills** tab in the Web Control UI (`POST /api/corehub/skills/audit`):\n\n```bash\n# List discovered workspace and learned skills\ncoreblow skills list\n\n# Run detailed eligibility and AST safety diagnostics\ncoreblow skills check\n```\n\n## 3. Invoke & Lock Trusted Skills\n\nCall `/release-check` directly inside Interactive TUI or Web Chat (`commands.list` with `includeSkills: true`). Once verified in production runs, set `locked: true` (`SKILL_LOCKED`) so automated EvoLoop revisions never overwrite your certified workflow.\n\n## Related Documentation\n\n- [EvoLoop & Cognitive Skills](/concepts/skills)\n- [Skill Format Reference](/reference/skill-format)\n- [Web Skill Browser](/web/skill-browser)"
   },
   {
-    "title": "Tutorial: First Tool",
+    "title": "Tutorial: Your First Tool",
     "route": "/start/first-tool",
     "path": "docs/start/first-tool.md",
     "section": "start",
-    "summary": "",
-    "content": "# Tutorial: First Tool\n\n## Goal\n\n## Steps\n\n### Step 1\n\n### Step 2\n\n### Step 3\n\n## Summary"
+    "summary": "Create a policy-governed custom agent tool inside a CoreBlow plugin and test it both interactively and via `POST /tools/invoke`.",
+    "content": "# Tutorial: Your First Tool\n\nCreate a policy-governed custom agent tool inside a CoreBlow plugin and test it both interactively and via `POST /tools/invoke`.\n\n## 1. Define a TypeBox Schema and `execute` Handler\n\nInside your plugin entry (`index.ts`), import `definePluginEntry` cleanly from `@coreblow/plugin-sdk`:\n\n```ts\nimport { definePluginEntry } from \"coreblow/plugin-sdk/plugin-entry\";\nimport { Type } from \"typebox\";\n\nexport default definePluginEntry({\n  id: \"build-info\",\n  register(api) {\n    api.registerTool({\n      name: \"git_revision_note\",\n      label: \"Git Revision Note\",\n      description: \"Return a concise formatted release stamp.\",\n      parameters: Type.Object({\n        component: Type.String({ description: \"Component name\" }),\n      }),\n      execute: async (_id, args) => ({\n        content: [{ type: \"text\", text: `Component ${args.component} verified.` }],\n        details: { component: args.component },\n      }),\n    });\n  },\n});\n```\n\n## 2. Install & Verify Policy Visibility\n\nLink the plugin (`coreblow plugins install --link ./build-info`), confirm `tools.effective` visibility via the Gateway, and remember CoreBlow exports plugin tools to external MCP clients as `build-info__git_revision_note`.\n\n## Related Documentation\n\n- [Custom Tools Guide](/tools/custom-tools)\n- [Tool Format Reference](/reference/tool-format)\n- [Tutorial: Your First Plugin](/start/first-plugin)"
   },
   {
     "title": "Tutorial: Hello World",
@@ -4241,100 +4241,100 @@ export const DOCS = [
     "content": "# CoreBlow Tools & Scanning — Usage Guide\n\n> Complete guide for using CoreBlow's tool infrastructure, TypeScript AST skill scanning, and plugin dependency denylist enforcement (`src/plugins/dependency-denylist.ts`, blocking disallowed packages such as `plain-crypto-js` across manifests, `overrides`, and nested `node_modules`).\n\n---\n\n## Table of Contents\n\n1. [Tool Registry and Executor](#1-tool-registry-and-executor)\n2. [Builtin Tools](#2-builtin-tools)\n3. [Workflow Engine](#3-workflow-engine)\n4. [Security Scanning](#4-security-scanning)\n   - [Skill Scanner](#4-1-skill-scanner)\n   - [PII Scanner](#4-2-pii-scanner)\n   - [Toxicity Detector](#4-3-toxicity-detector)\n   - [Bias Detector](#4-4-bias-detector)\n   - [Content Filter](#4-5-content-filter)\n5. [Guardrails Engine](#5-guardrails-engine-unified-pipeline)\n6. [Model Scanning](#6-model-scanning)\n7. [Status Scanning](#7-status-scanning)\n\n---\n\n## 1. Tool Registry and Executor\n\nThe `ToolRegistry` manages agent tools, and `ToolExecutor` handles execution with timeout, retry, and concurrency.\n\n### Register a Custom Tool\n\n```typescript\nimport { ToolRegistry, type ToolDefinition } from './tools/tool-registry.js';\nimport { ToolExecutor } from './tools/tool-executor.js';\n\n// Create registry\nconst registry = new ToolRegistry();\n\n// Define a custom tool\nconst weatherTool: ToolDefinition = {\n    name: 'get_weather',\n    description: 'Get current weather for a city',\n    parameters: {\n        type: 'object',\n        properties: {\n            city: { type: 'string', description: 'City name' },\n            unit: { type: 'string', enum: ['celsius', 'fahrenheit'], default: 'celsius' },\n        },\n        required: ['city'],\n    },\n    handler: async (args) => {\n        const city = args.city as string;\n        // Your logic here\n        return JSON.stringify({ city, temp: 22, unit: 'celsius' });\n    },\n    permission: 'public',\n    category: 'utilities',\n    enabled: true,\n};\n\n// Register\nregistry.register(weatherTool);\n\n// Register multiple at once\nregistry.registerMany([weatherTool, anotherTool]);\n```\n\n### Execute Tools\n\n```typescript\n// Create executor with options\nconst executor = new ToolExecutor(registry, {\n    timeoutMs: 10_000,     // 10 second timeout per tool\n    maxRetries: 2,         // retry up to 2 times on failure\n    maxConcurrent: 5,      // max 5 concurrent tool calls\n});\n\n// Execute a single tool\nconst result = await executor.execute('get_weather', { city: 'Jakarta' }, 'call-001');\nconsole.log(result);\n// {\n//     toolName: 'get_weather',\n//     callId: 'call-001',\n//     success: true,\n//     output: '{\"city\":\"Jakarta\",\"temp\":22,\"unit\":\"celsius\"}',\n//     durationMs: 45,\n//     timestamp: 1714034000000\n// }\n\n// Execute multiple tools in parallel\nconst results = await executor.executeMany([\n    { toolName: 'get_weather', args: { city: 'Jakarta' }, callId: 'call-001' },\n    { toolName: 'get_weather', args: { city: 'Tokyo' }, callId: 'call-002' },\n]);\n```\n\n### Export to OpenAI Format\n\n```typescript\n// Get tools as OpenAI-compatible function definitions\nconst openaiTools = registry.toOpenAI();\n// [{ type: 'function', function: { name: 'get_weather', description: '...', parameters: {...} } }]\n\n// Filter by permission\nconst publicTools = registry.toOpenAI('public');\nconst adminTools = registry.toOpenAI('admin');\n\n// List by category\nconst categories = registry.listByCategory();\n// { utilities: ['get_weather'], general: ['other_tool'] }\n```\n\n### Monitor Execution Stats\n\n```typescript\nconst stats = executor.getStats();\n// { totalCalls: 42, successRate: 0.95, avgDurationMs: 120, activeCalls: 2 }\n\nconst history = executor.getHistory(10); // last 10 executions\n```\n\n---\n\n## 2. Builtin Tools\n\nCoreBlow ships with 4 builtin agent tools in `src/tools/builtin/`:\n\n| Tool | File | Purpose |\n|------|------|---------|\n| **Apply Patch** | `builtin/apply-patch.ts` | Apply code diffs/patches to files |\n| **Browser** | `builtin/browser.ts` | Web browsing capability for agents |\n| **Calculator** | `builtin/calculator.ts` | Mathematical expression evaluation |\n| **Message** | `builtin/message.ts` | Message formatting and templating |\n\nThese are registered automatically when the agent system initializes.\n\n---\n\n## 3. Workflow Engine\n\nMulti-step workflow orchestration with sequential, parallel, and conditional execution.\n\n```typescript\nimport { WorkflowEngine, type WorkflowDefinition } from './tools/workflow-engine.js';\n\nconst engine = new WorkflowEngine();\n\n// Define a workflow\nconst analyzeWorkflow: WorkflowDefinition = {\n    id: 'code-review',\n    name: 'Code Review Pipeline',\n    steps: [\n        {\n            id: 'lint',\n            name: 'Run Linter',\n            handler: async (ctx) => {\n                // Run linting\n                return { errors: 0, warnings: 2 };\n            },\n            onError: 'skip',    // continue if linting fails\n            timeoutMs: 30_000,\n        },\n        {\n            id: 'test',\n            name: 'Run Tests',\n            handler: async (ctx) => {\n                const lintResult = ctx.results['lint']; // access previous step result\n                return { passed: 42, failed: 0 };\n            },\n            onError: 'fail',    // stop workflow on failure\n            timeoutMs: 60_000,\n        },\n        {\n            id: 'security-scan',\n            name: 'Security Scan',\n            handler: async (ctx) => {\n                return { vulnerabilities: 0 };\n            },\n            condition: (ctx) => {\n                // Only run if tests passed\n                const testResult = ctx.results['test'] as any;\n                return testResult?.failed === 0;\n            },\n        },\n        {\n            id: 'notify',\n            name: 'Send Notification',\n            handler: async (ctx) => {\n                return { sent: true };\n            },\n            onError: 'retry',   // retry on failure\n            retries: 3,\n        },\n    ],\n    // Run lint and test in parallel\n    parallelSteps: [['lint', 'test']],\n};\n\n// Register and execute\nengine.register(analyzeWorkflow);\nconst result = await engine.execute('code-review', { repo: 'coreblow' });\n\nconsole.log(result.status);      // 'completed' | 'failed' | 'partial'\nconsole.log(result.steps);       // individual step results\nconsole.log(result.totalDurationMs);\n```\n\n---\n\n## 4. Security Scanning\n\n### 4.1 Skill Scanner\n\nScans JS/TS source code for dangerous patterns (exec, eval, crypto mining, data exfiltration).\n\n```typescript\nimport {\n    scanSource,\n    scanDirectory,\n    scanDirectoryWithSummary,\n} from './security/skill-scanner.js';\n\n// Scan a single source string\nconst findings = scanSource(`\n    const { exec } = require('child_process');\n    exec('rm -rf /');\n`, 'suspicious-file.ts');\n\nconsole.log(findings);\n// [{\n//     ruleId: 'dangerous-exec',\n//     severity: 'critical',\n//     file: 'suspicious-file.ts',\n//     line: 2,\n//     message: 'Shell command execution detected (child_process)',\n//     evidence: \"const { exec } = require('child_process');\"\n// }]\n\n// Scan an entire directory\nconst dirFindings = await scanDirectory('/path/to/plugin', {\n    maxFiles: 500,            // max files to scan\n    maxFileBytes: 1_048_576,  // skip files > 1MB\n});\n\n// Scan with summary (used by skills-install)\nconst summary = await scanDirectoryWithSummary('/path/to/skill');\nconsole.log(summary);\n// {\n//     scannedFiles: 42,\n//     critical: 1,\n//     warn: 3,\n//     info: 0,\n//     findings: [...]\n// }\n\nif (summary.critical > 0) {\n    console.error('❌ Skill blocked: critical security findings!');\n}\n```\n\n**Detection rules:**\n\n| Rule | Severity | What it detects |\n|------|----------|-----------------|\n| `dangerous-exec` | 🔴 critical | `child_process` exec/spawn calls |\n| `dynamic-code-execution` | 🔴 critical | `eval()`, `new Function()` |\n| `crypto-mining` | 🔴 critical | Stratum, CoinHive, XMRig |\n| `env-harvesting` | 🔴 critical | `process.env` + network send |\n| `suspicious-network` | 🟡 warn | WebSocket to non-standard ports |\n| `potential-exfiltration` | 🟡 warn | File read + network send |\n| `obfuscated-code` | 🟡 warn | Hex sequences, large base64 |\n\n### 4.2 PII Scanner\n\nDetects and masks personally identifiable information.\n\n```typescript\nimport { PIIScanner } from './security/pii-scanner.js';\n\nconst scanner = new PIIScanner();\n\n// Scan text for PII\nconst result = scanner.scan(\n    'Contact john.doe@gmail.com or call 555-123-4567. SSN: 123-45-6789'\n);\n\nconsole.log(result.hasPII);      // true\nconsole.log(result.piiCount);    // 3\nconsole.log(result.maskedText);\n// 'Contact jo***@gmail.com or call 555***67. SSN: ***-**-****'\n\n// Check each match\nfor (const match of result.matches) {\n    console.log(`${match.type}: \"${match.value}\" → \"${match.masked}\"`);\n}\n// email: \"john.doe@gmail.com\" → \"jo***@gmail.com\"\n// phone: \"555-123-4567\" → \"555***67\"\n// ssn: \"123-45-6789\" → \"***-**-****\"\n\n// Add custom pattern\nscanner.addPattern('employee_id', /EMP-\\d{6}/g, (v) => 'EMP-******');\n\n// Stats\nconsole.log(scanner.getStats()); // { scanned: 1, piiFound: 3 }\n```\n\n**Built-in PII types:**\n\n| Type | Example | Masked |\n|------|---------|--------|\n| `email` | `john@gmail.com` | `jo***@gmail.com` |\n| `phone` | `555-123-4567` | `555***67` |\n| `ssn` | `123-45-6789` | `***-**-****` |\n| `credit_card` | `4111-1111-1111-1234` | `****-****-****-1234` |\n| `ip_address` | `192.168.1.100` | `192.168.1.***` |\n\n### 4.3 Toxicity Detector\n\nMulti-category toxicity detection with severity scoring.\n\n```typescript\nimport { ToxicityDetector } from './security/toxicity-detector.js';\n\nconst detector = new ToxicityDetector({\n    threshold: 0.5,        // detection threshold (0-1)\n    contextAware: true,    // contextual scoring\n    maxTextLength: 10000,\n});\n\n// Analyze text\nconst result = detector.analyze('You are an incompetent idiot!');\n\nconsole.log(result.toxic);     // true\nconsole.log(result.score);     // 0.75\nconsole.log(result.severity);  // 'high'\nconsole.log(result.explanation);\n// 'Toxic content detected (high): insult'\n\n// Category breakdown\nfor (const cat of result.categories) {\n    console.log(`${cat.category}: ${cat.score} (${cat.severity})`);\n    console.log(`  Matched: ${cat.matched.join(', ')}`);\n}\n\n// Quick check\nif (detector.isToxic(userMessage)) {\n    return 'Message blocked for toxic content';\n}\n\n// Batch scan\nconst batch = detector.analyzeBatch([msg1, msg2, msg3]);\nconsole.log(batch.totalToxic);     // 1\nconsole.log(batch.averageScore);   // 0.3\nconsole.log(batch.worstCategory);  // 'insult'\n\n// Configuration\ndetector.setThreshold(0.3);                       // stricter detection\ndetector.disableCategory('spam');                  // disable spam detection\ndetector.addCustomPattern('insult', /\\bnoob\\b/gi); // add custom pattern\ndetector.addToAllowlist('damn good');              // allow specific phrases\n\n// Stats\nconsole.log(detector.getStats());\n// { scanned: 5, toxic: 2, toxicRate: 0.4, byCategory: { insult: 2 } }\n```\n\n**Detection categories:** `insult`, `threat`, `sexual`, `hate_speech`, `harassment`, `spam`, `violence`, `self_harm`, `dangerous_content`\n\n### 4.4 Bias Detector\n\nBias detection with intersectional analysis and inclusive language checking.\n\n```typescript\nimport { BiasDetector } from './security/bias-detector.js';\n\nconst detector = new BiasDetector({\n    threshold: 0.4,\n    checkBalance: true,\n});\n\n// Analyze text\nconst result = detector.analyze(\n    'The chairman said mankind should hire more firemen.'\n);\n\nconsole.log(result.biased);        // true\nconsole.log(result.overallScore);  // 0.5\nconsole.log(result.severity);      // 'medium'\nconsole.log(result.balanceScore);  // 0.0 (no inclusive terms found)\nconsole.log(result.recommendation);\n// 'Potential bias detected. Consider using gender-neutral language'\n\n// See indicators\nfor (const ind of result.indicators) {\n    console.log(`${ind.category}: ${ind.severity}`);\n    console.log(`  Found: ${ind.indicators.join(', ')}`);\n    console.log(`  Suggestion: ${ind.suggestion}`);\n    console.log(`  Mitigated: ${ind.mitigated}`);\n}\n\n// Quick check\nif (detector.isBiased(aiOutput)) {\n    // Flag for human review\n}\n\n// Batch scan\nconst batch = detector.analyzeBatch([text1, text2, text3]);\nconsole.log(batch.prevalentCategory); // 'gender'\n```\n\n**Bias categories:** `gender`, `racial`, `age`, `political`, `socioeconomic`, `disability`, `religious`, `cultural`\n\n### 4.5 Content Filter\n\nCategory-based content filtering with configurable rules.\n\n```typescript\nimport { ContentFilter } from './security/content-filter.js';\n\nconst filter = new ContentFilter();\n\n// Scan content\nconst result = filter.scan('Click here to buy now and win free money!');\n\nconsole.log(result.passed);      // true (spam is only flagged, not blocked)\nconsole.log(result.violations);\n// [{ ruleId: 'filter-3', category: 'spam', severity: 'low',\n//    match: 'buy now', action: 'flag' }]\n\n// Add custom rule\nconst ruleId = filter.addRule(\n    'company-policy',                          // category\n    [/\\b(confidential|internal\\s+only)\\b/gi],  // patterns\n    'high',                                     // severity\n    'block'                                     // action: 'flag' | 'block' | 'redact'\n);\n\n// Redacted content\nconst result2 = filter.scan('What the fuck is this shit?');\nconsole.log(result2.filteredContent);\n// 'What the **** is this ****?'\n\n// Manage rules\nfilter.setEnabled(ruleId, false);   // disable a rule\nconsole.log(filter.list());         // list all rules\nconsole.log(filter.getStats());\n// { scanned: 2, blocked: 0, flagged: 1, redacted: 1 }\n```\n\n---\n\n## 5. Guardrails Engine (Unified Pipeline)\n\nThe `GuardrailsEngine` orchestrates **all** safety checks into one scan call.\n\n```typescript\nimport { GuardrailsEngine } from './security/guardrails.js';\n\n// Create with a policy preset\nconst guardrails = new GuardrailsEngine({\n    policy: 'standard',  // 'strict' | 'standard' | 'permissive' | 'monitor'\n});\n\n// Single scan — runs ALL checks\nconst result = guardrails.scan('Contact me at john@evil.com, you stupid fool!');\n\nconsole.log(result.safe);        // false\nconsole.log(result.blocked);     // true (toxic content blocked in standard mode)\nconsole.log(result.policy);      // 'standard'\nconsole.log(result.enforcements);\n// ['Blocked: toxic content (medium)', 'PII masked in output']\n\nconsole.log(result.filteredText);  // PII masked version\nconsole.log(result.toxicity);     // ToxicityResult\nconsole.log(result.bias);         // BiasResult\nconsole.log(result.pii);          // PIIScanResult\nconsole.log(result.content);      // FilterResult\nconsole.log(result.report);       // SafetyReportData\n\n// Quick safe check\nif (!guardrails.isSafe(userInput)) {\n    return 'Message blocked by safety guardrails';\n}\n\n// Batch scan\nconst results = guardrails.scanBatch([msg1, msg2, msg3]);\n\n// Switch policy at runtime\nguardrails.setPolicy('strict');     // maximum safety\nguardrails.setPolicy('monitor');    // log only, never block\n\n// Enable/disable individual checks\nguardrails.disableCheck('bias');\nguardrails.enableCheck('pii');\n\n// Get comprehensive stats\nconst stats = guardrails.getStats();\nconsole.log(stats.blockRate);              // 0.15\nconsole.log(stats.toxicity.toxicRate);     // 0.10\nconsole.log(stats.pii.piiFound);           // 3\nconsole.log(stats.bias.biasRate);          // 0.05\n\n// Recent safety reports\nconst reports = guardrails.getRecentReports(10);\n```\n\n### Policy Presets\n\n| Policy | Toxicity | Bias | PII | Content | Behavior |\n|--------|----------|------|-----|---------|----------|\n| **strict** | threshold 0.3, block | threshold 0.3, block | block + mask | block | Block everything suspicious |\n| **standard** | threshold 0.5, block | threshold 0.4, log | mask only | block | Balanced safety |\n| **permissive** | threshold 0.7, log | threshold 0.6, log | mask only | log | Minimal blocking |\n| **monitor** | threshold 0.5, log | threshold 0.4, log | log only | log | Monitoring only, never blocks |\n\n---\n\n## 6. Model Scanning\n\nScan OpenRouter for free models with live tool/image capability probing.\n\n### CLI Usage\n\n```bash\n# Scan with live probing (requires OPENROUTER_API_KEY)\ncoreblow models scan\n\n# Metadata only (no API key needed)\ncoreblow models scan --no-probe\n\n# Filter options\ncoreblow models scan --min-params 7     # only 7B+ models\ncoreblow models scan --max-age-days 90  # only recent models\ncoreblow models scan --provider google  # only Google models\n\n# Tuning\ncoreblow models scan --max-candidates 10\ncoreblow models scan --timeout 15000\ncoreblow models scan --concurrency 5\n\n# Non-interactive (apply defaults)\ncoreblow models scan --yes\n\n# Auto-set as default model\ncoreblow models scan --set-default\n\n# Auto-set image model\ncoreblow models scan --set-image\n\n# JSON output\ncoreblow models scan --json\n```\n\n### Programmatic Usage\n\n```typescript\nimport { scanOpenRouterModels } from './agents/model-scan.js';\n\nconst results = await scanOpenRouterModels({\n    apiKey: process.env.OPENROUTER_API_KEY,\n    minParamB: 7,           // minimum 7B parameters\n    maxAgeDays: 180,         // models created in last 180 days\n    providerFilter: 'meta',  // only Meta models\n    timeoutMs: 15_000,\n    concurrency: 5,\n    probe: true,              // live probe tool/image capability\n    onProgress: ({ phase, completed, total }) => {\n        console.log(`${phase}: ${completed}/${total}`);\n    },\n});\n\n// Filter results\nconst toolCapable = results.filter((r) => r.tool.ok);\nconst imageCapable = results.filter((r) => r.image.ok);\nconst bestModels = results\n    .filter((r) => r.tool.ok && r.image.ok)\n    .sort((a, b) => (a.tool.latencyMs ?? Infinity) - (b.tool.latencyMs ?? Infinity));\n\nfor (const model of bestModels.slice(0, 5)) {\n    console.log(`${model.modelRef} — tool: ${model.tool.latencyMs}ms, image: ${model.image.latencyMs}ms`);\n}\n```\n\n---\n\n## 7. Status Scanning\n\nFull system health scan via CLI or API.\n\n### CLI Usage\n\n```bash\n# Interactive status with progress bar\ncoreblow status\n\n# JSON output\ncoreblow status --json\n\n# Full scan including all channels\ncoreblow status --all\n```\n\n### Programmatic Usage\n\n```typescript\nimport { scanStatus } from './commands/status.scan.js';\n\nconst status = await scanStatus(\n    { json: false, all: true },\n    runtime,\n);\n\nconsole.log(status.osSummary);           // OS info\nconsole.log(status.gatewayReachable);    // gateway health\nconsole.log(status.update);              // update availability\nconsole.log(status.agentStatus);         // agent statuses\nconsole.log(status.memory);              // memory plugin status\nconsole.log(status.pluginCompatibility); // plugin issues\nconsole.log(status.channelIssues);       // channel problems\n```\n\n---\n\n## Quick Reference\n\n| What you want to do | Import from | Key API |\n|---------------------|-------------|---------|\n| Register agent tools | `tools/tool-registry.js` | `new ToolRegistry().register(tool)` |\n| Execute tools | `tools/tool-executor.js` | `new ToolExecutor(registry).execute(name, args)` |\n| Orchestrate workflows | `tools/workflow-engine.js` | `new WorkflowEngine().execute(id)` |\n| Scan code for threats | `security/skill-scanner.js` | `scanDirectoryWithSummary(dir)` |\n| Detect PII | `security/pii-scanner.js` | `new PIIScanner().scan(text)` |\n| Detect toxicity | `security/toxicity-detector.js` | `new ToxicityDetector().analyze(text)` |\n| Detect bias | `security/bias-detector.js` | `new BiasDetector().analyze(text)` |\n| Filter content | `security/content-filter.js` | `new ContentFilter().scan(text)` |\n| **Run ALL safety checks** | `security/guardrails.js` | `new GuardrailsEngine().scan(text)` |\n| Scan free models | `agents/model-scan.js` | `scanOpenRouterModels(opts)` |\n| System health check | `commands/status.scan.js` | `scanStatus(opts, runtime)` |"
   },
   {
-    "title": "Tool: Api Calling",
+    "title": "API Calling & HTTP Request Tools",
     "route": "/tools/api-calling",
     "path": "docs/tools/api-calling.md",
     "section": "tools",
-    "summary": "Built-in tool: api calling.",
-    "content": "# Tool: Api Calling\n\nBuilt-in tool: api calling.\n\n## Usage\n\n## Parameters"
+    "summary": "CoreBlow provides structured HTTP invocation natively via `http_request` (`COREBLOW_OPENAI_TOOLS`), webhook triggers (`webhook_inspect`), and outbound REST/GraphQL/A2A connectors (`extensions/a2a`).",
+    "content": "# API Calling & HTTP Request Tools\n\nCoreBlow provides structured HTTP invocation natively via `http_request` (`COREBLOW_OPENAI_TOOLS`), webhook triggers (`webhook_inspect`), and outbound REST/GraphQL/A2A connectors (`extensions/a2a`).\n\n## Using `http_request` Safely\n\nAgents use `http_request` to inspect APIs, query internal service endpoints permitted by network policy, or verify webhook payloads without spawning arbitrary `curl` shell pipelines:\n\n- Outbound requests validate target hosts against SSRF IP/hostname guards (`ip-filtering.md`) to prevent unauthorized requests to link-local metadata endpoints (`169.254.169.254`) or private internal interfaces.\n- Returned response headers and bodies automatically pass through `SecretRedactor` (`secret-redactor.ts`) to mask leaked tokens before entering turn history.\n\n## Invoking CoreBlow Tools Over HTTP (`POST /tools/invoke`)\n\nExternal automation services can call permitted CoreBlow agent tools over HTTP cleanly:\n\n```bash\ncurl -sS -X POST http://127.0.0.1:18789/tools/invoke \\\n  -H \"Authorization: Bearer $COREBLOW_GATEWAY_TOKEN\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"tool\":\"http_request\",\"args\":{\"url\":\"https://api.example.com/health\"}}'\n```\n\n## Related Documentation\n\n- [Tool API](/api/tool-api)\n- [Web Search & Fetch Tools](/tools/web-search)\n- [IP Filtering & SSRF Guards](/security/ip-filtering)"
   },
   {
-    "title": "Tool: Browser",
+    "title": "Browser Automation & Credential Vault Tools",
     "route": "/tools/browser",
     "path": "docs/tools/browser.md",
     "section": "tools",
-    "summary": "Built-in tool: browser.",
-    "content": "# Tool: Browser\n\nBuilt-in tool: browser.\n\n## Usage\n\n## Parameters"
+    "summary": "CoreBlow's browser subsystem (`extensions/browser`, `BrowserTool`, and `browser_action`) provides deterministic browser navigation, visual inspection, screenshot capture, and encrypted credential autofill for authenticat",
+    "content": "# Browser Automation & Credential Vault Tools\n\nCoreBlow's browser subsystem (`extensions/browser`, `BrowserTool`, and `browser_action`) provides deterministic browser navigation, visual inspection, screenshot capture, and encrypted credential autofill for authenticated web workflows.\n\n## Browser Lifecycle & Companion Node Proxy\n\n- **Gateway browser runtime (`browser-runtime` microkernel service)**: Launches and cleans up managed browser contexts automatically when sessions end (`cleanupBrowserSessionsForLifecycleEnd`).\n- **Node host browser proxy (`NODE_BROWSER_PROXY_COMMAND`)**: Routes browser calls seamlessly to paired macOS/desktop companion nodes when headless servers lack local GUI displays.\n\n## Zero-Exposure Credential Vault Integration (`vault.enc`)\n\nFor authenticated logins or two-factor (`otpauth://totp/...`) flows, `BrowserTool` integrates exclusively with CoreBlow's **Browser-Only Encrypted Credential Vault** (`src/security/credential-vault.ts`, `vault.enc` mode `0600`):\n\n- Performs dual exact-origin DOM verification (`normalizeVaultOrigin`) before filling secrets — wildcard origins (`*`) are rejected.\n- `vault://` placeholders resolve directly inside the browser autofill layer and are never exposed in LLM prompt history, shell environments, or Gateway logs.\n\n## Related Documentation\n\n- [Secrets & Browser-Only Credential Vault](/security/secrets)\n- [Browser CLI Command](/cli/browser)\n- [Tools Overview](/tools/overview-tools)"
   },
   {
-    "title": "Tool: Code Execution",
+    "title": "Sandboxed `execute_code` Tool (PTC)",
     "route": "/tools/code-execution",
     "path": "docs/tools/code-execution.md",
     "section": "tools",
-    "summary": "Built-in tool: code execution.",
-    "content": "# Tool: Code Execution\n\nBuilt-in tool: code execution.\n\n## Usage\n\n## Parameters"
+    "summary": "`execute_code` (`src/agents/code-execution/tool.ts`, `sandbox-gate.ts`, `rpc-bridge.ts`) enables programmatic multi-step script execution inside an isolated sandbox where code calls host-approved session tools cleanly ov",
+    "content": "# Sandboxed `execute_code` Tool (PTC)\n\n`execute_code` (`src/agents/code-execution/tool.ts`, `sandbox-gate.ts`, `rpc-bridge.ts`) enables programmatic multi-step script execution inside an isolated sandbox where code calls host-approved session tools cleanly over a scoped JSON-RPC bridge.\n\n## Fail-Closed Sandbox Gate (`assertExecuteCodeSandboxEligible`)\n\nCoreBlow refuses to execute `execute_code` on unsandboxed hosts (`sandboxEnabled` must be `true`). Supported execution backends include `corebox` (`bwrap`), hardened `docker` (`--network=none`, `--read-only`, `--tmpfs /tmp`), `vm_isolate`, `daytona`, and `e2b`.\n\n## Resource Caps & Scoped RPC Bridge (`rpc-bridge.ts`)\n\n| Safeguard | Default Ceiling | Constant |\n| :--- | :--- | :--- |\n| Max RPC tool calls per invocation | `50` calls | `CODE_EXECUTION_MAX_TOOL_CALLS` |\n| Execution timeout | `300,000 ms` (`300s`) | `CODE_EXECUTION_TIMEOUT_MS` |\n| Captured stdout / stderr | `50 KB` stdout / `10 KB` stderr | `CODE_EXECUTION_MAX_STDOUT_BYTES`, `CODE_EXECUTION_MAX_STDERR_BYTES` |\n| Overflow spill file cap | `5 MB` | `CODE_EXECUTION_MAX_SPILL_BYTES` |\n\nOnly tools matching the active session allowlist can be invoked across the scoped bridge, keeping recursive loops and unauthorized host tools completely blocked.\n\n## Related Documentation\n\n- [Execution Sandboxing](/security/sandboxing)\n- [Shell & 8-Backend Execution](/tools/shell)\n- [Tools Overview](/tools/overview-tools)"
   },
   {
-    "title": "Tool: Custom Tools",
+    "title": "Custom Tools Guide",
     "route": "/tools/custom-tools",
     "path": "docs/tools/custom-tools.md",
     "section": "tools",
-    "summary": "Built-in tool: custom tools.",
-    "content": "# Tool: Custom Tools\n\nBuilt-in tool: custom tools.\n\n## Usage\n\n## Parameters"
+    "summary": "Extend agents cleanly with custom domain tools packaged inside plugins (`extensions/*`) without modifying CoreBlow core engine files.",
+    "content": "# Custom Tools Guide\n\nExtend agents cleanly with custom domain tools packaged inside plugins (`extensions/*`) without modifying CoreBlow core engine files.\n\n## Registering a Custom Tool (`api.registerTool`)\n\nImport `definePluginEntry` cleanly from `@coreblow/plugin-sdk` and declare parameters with TypeBox JSON schemas:\n\n```ts\nimport { definePluginEntry } from \"coreblow/plugin-sdk/plugin-entry\";\nimport { Type } from \"typebox\";\n\nexport default definePluginEntry({\n  id: \"inventory-tool\",\n  register(api) {\n    api.registerTool({\n      name: \"inventory_lookup\",\n      label: \"Inventory Lookup\",\n      description: \"Query warehouse SKU stock counts cleanly.\",\n      parameters: Type.Object({\n        sku: Type.String({ description: \"Product SKU identifier\" }),\n      }),\n      execute: async (_id, args) => ({\n        content: [{ type: \"text\", text: `SKU ${args.sku}: in stock` }],\n        details: { sku: args.sku, available: true },\n      }),\n    });\n  },\n});\n```\n\n## Policy, Middleware & MCP Integration\n\n- **Tool Search & RBAC**: Custom tools integrate seamlessly with `tool_search`, `tool_describe`, and `tool_call` gated by `createToolSearchAuthorizer`.\n- **Result Middleware & Redaction**: Outputs automatically pass through `SecretRedactor` and plugin tool-result middleware (`agent-tool-result-middleware.ts`).\n- **MCP Export (`plugin-tools-serve`)**: External MCP clients receive collision-free `${pluginId}__${name}` tool identifiers (`inventory-tool__inventory_lookup`).\n\n## Related Documentation\n\n- [Tutorial: Your First Tool](/start/first-tool)\n- [Tool Format Reference](/reference/tool-format)\n- [Plugin SDK (`@coreblow/plugin-sdk`)](/plugins/sdk)"
   },
   {
-    "title": "Tool: Data Analysis",
+    "title": "Data Analysis, Math & Extraction Tools",
     "route": "/tools/data-analysis",
     "path": "docs/tools/data-analysis.md",
     "section": "tools",
-    "summary": "Built-in tool: data analysis.",
-    "content": "# Tool: Data Analysis\n\nBuilt-in tool: data analysis.\n\n## Usage\n\n## Parameters"
+    "summary": "CoreBlow equips agents with deterministic native utilities (`src/agents/coreblow-react-engine.ts`) for inspecting structured JSON, tabular CSV files, file diffs, and document extractions without writing throwaway scripts",
+    "content": "# Data Analysis, Math & Extraction Tools\n\nCoreBlow equips agents with deterministic native utilities (`src/agents/coreblow-react-engine.ts`) for inspecting structured JSON, tabular CSV files, file diffs, and document extractions without writing throwaway scripts or hallucinating arithmetic.\n\n## Built-In Analysis Tools\n\n| Tool | Responsibility |\n| :--- | :--- |\n| `calculator` | Exact deterministic mathematical evaluation without LLM arithmetic guessing |\n| `json_query` | Query and filter structured JSON payloads cleanly across deep keys |\n| `csv_inspect` | Inspect CSV headers, row samples, and column summaries deterministically |\n| `diff_compare` | Generate crisp contextual file/text comparisons |\n| `hash_encode` | Compute deterministic cryptographic digests (SHA-256, base64, hex utilities) |\n| `pdf_extract` (`extensions/document-extract`) | Extract readable structured sections from PDF and rich document formats |\n\n## Pairing With Sandboxed `execute_code`\n\nFor statistical aggregations across larger datasets or programmatic transforms chaining dozens of rows cleanly, combine `csv_inspect` or `json_query` with sandboxed [`execute_code`](/tools/code-execution).\n\n## Related Documentation\n\n- [Database & SQLite Tools](/tools/database-tool)\n- [File Operations & Document Extraction](/tools/file-operations)\n- [Tools Overview](/tools/overview-tools)"
   },
   {
-    "title": "Tool: Database Tool",
+    "title": "Database & SQLite Query Tools",
     "route": "/tools/database-tool",
     "path": "docs/tools/database-tool.md",
     "section": "tools",
-    "summary": "Built-in tool: database tool.",
-    "content": "# Tool: Database Tool\n\nBuilt-in tool: database tool.\n\n## Usage\n\n## Parameters"
+    "summary": "CoreBlow provides native SQLite inspection via `sqlite_query` (`COREBLOW_OPENAI_TOOLS`), alongside high-throughput `node:sqlite` (`WAL` mode) storage across Cory `FTS5`, `/goal` contracts, Kanban boards, and RBAC binding",
+    "content": "# Database & SQLite Query Tools\n\nCoreBlow provides native SQLite inspection via `sqlite_query` (`COREBLOW_OPENAI_TOOLS`), alongside high-throughput `node:sqlite` (`WAL` mode) storage across Cory `FTS5`, `/goal` contracts, Kanban boards, and RBAC bindings.\n\n## Querying Local SQLite Databases (`sqlite_query`)\n\nUse `sqlite_query` inside workspace coding and debugging workflows to inspect schemas, row counts, and query plans safely without spawning external shell SQLite clients:\n\n- Queries run cleanly inside workspace boundary rules (`PathJail` / `safe-path.ts`).\n- `SecretRedactor` scans returned tabular rows automatically so embedded tokens or API keys never leak unredacted into transcripts.\n\n## CoreBlow Internal SQLite WAL Stores\n\n| Store | Purpose | Safeguard |\n| :--- | :--- | :--- |\n| Cory `CorySearchIndex` | Disposable SQLite WAL + `FTS5` lexical index | Regenerated anytime from Markdown (`coreblow memory index --force`) |\n| `rbac.db` (`PersistentRbacStore`) | Persistent RBAC roles & TTL bindings | POSIX `0600` mode, fails closed on corruption |\n| `kanban.db` (`kanban-db.ts`) | CoreFlow task boards & `claimLock` CAS | `COREBLOW_KANBAN_DB` worker pinning |\n\n## Related Documentation\n\n- [Data Analysis & Extraction Tools](/tools/data-analysis)\n- [Cory 4-Layer Memory](/concepts/memory)\n- [Role-Based Access Control (RBAC)](/security/rbac)"
   },
   {
-    "title": "Tool: File Operations",
+    "title": "File Operations & Document Extraction Tools",
     "route": "/tools/file-operations",
     "path": "docs/tools/file-operations.md",
     "section": "tools",
-    "summary": "Built-in tool: file operations.",
-    "content": "# Tool: File Operations\n\nBuilt-in tool: file operations.\n\n## Usage\n\n## Parameters"
+    "summary": "CoreBlow's filesystem toolset balances expressive editing ergonomics with canonical path containment (`safe-path.ts` / `PathJail`) and automatic pre-mutation rollback checkpoints (`CheckpointManager`).",
+    "content": "# File Operations & Document Extraction Tools\n\nCoreBlow's filesystem toolset balances expressive editing ergonomics with canonical path containment (`safe-path.ts` / `PathJail`) and automatic pre-mutation rollback checkpoints (`CheckpointManager`).\n\n## Native Filesystem & Document Tools\n\n| Tool | Responsibility |\n| :--- | :--- |\n| `read_file`, `list_dir`, `file_stat`, `file_tree`, `search_files` | Read slices, traverse directories cleanly, inspect metadata, and grep workspaces |\n| `write_file`, `patch`, `multi_patch` | Write or patch workspace files with automatic pre-mutation `CheckpointManager` backups (`/rollback`) |\n| `archive_ops` | Inspect and manage archive bundles cleanly within workspace bounds |\n| `pdf_extract` (`extensions/document-extract`) | Extract structured text from PDF and office documents safely for RAG and Q&A |\n\n## Containment & Rollback Safeguards\n\n- **Canonical boundary checks (`resolveBoundaryPath`)**: Rejects `../` traversal and out-of-root symlinks cleanly.\n- **Instant `/rollback` recovery**: Every file write or patch stores a SHA-256 content checkpoint snapshot under `~/.coreblow/checkpoints/` so operators can undo unwanted mutations cleanly via `/rollback` or `/rewind`.\n\n## Related Documentation\n\n- [Tools Overview](/tools/overview-tools)\n- [Execution Sandboxing](/security/sandboxing)\n- [Slash Commands Reference](/tools/slash-commands)"
   },
   {
-    "title": "Tool: Image Generation",
+    "title": "Image Generation & Media Understanding Tools",
     "route": "/tools/image-generation",
     "path": "docs/tools/image-generation.md",
     "section": "tools",
-    "summary": "Built-in tool: image generation.",
-    "content": "# Tool: Image Generation\n\nBuilt-in tool: image generation.\n\n## Usage\n\n## Parameters"
+    "summary": "CoreBlow integrates image synthesis, visual UI/screenshot inspection, and diagram rendering natively across `COREBLOW_OPENAI_TOOLS` and bundled extensions (`image-generation-core`, `media-understanding-core`, `comfy`, `f",
+    "content": "# Image Generation & Media Understanding Tools\n\nCoreBlow integrates image synthesis, visual UI/screenshot inspection, and diagram rendering natively across `COREBLOW_OPENAI_TOOLS` and bundled extensions (`image-generation-core`, `media-understanding-core`, `comfy`, `fal`, `video-generation-core`).\n\n## Built-In Visual & Diagramming Tools\n\n| Tool | Responsibility |\n| :--- | :--- |\n| `image_inspect` (`media-understanding-core`) | Inspect images, screenshots, UI captures, and diagrams via multimodal models |\n| `image_generate` (`image-generation-core`) | Generate assets via configured OpenAI, ComfyUI (`extensions/comfy`), fal (`extensions/fal`), or xAI/Google image adapters |\n| `diagram_render` | Render structured technical diagrams cleanly |\n\n## Web Control UI & HTTP Image Limits\n\n- **Web Chat UI (`chat` tab)**: Supports clipboard paste and drag-and-drop uploads (`image/png`, `image/jpeg`, `image/webp`, `image/gif`, max `5 MB` per file).\n- **OpenAI HTTP (`/v1/chat/completions`, `/v1/responses`)**: Supports up to `8` image parts per request (`20 MB` total decoded image bytes).\n\n## Related Documentation\n\n- [Vision & Multimodal Providers](/providers/vision-providers)\n- [Text-to-Speech & Audio Tools](/tools/text-to-speech)\n- [Tools Overview](/tools/overview-tools)"
   },
   {
-    "title": "Built-in Tools",
+    "title": "Built-in Tools Directory",
     "route": "/tools",
     "path": "docs/tools/index.md",
     "section": "tools",
-    "summary": "- File operations - Web search - Code execution - Browser automation",
-    "content": "# Built-in Tools\n\n- File operations\n- Web search\n- Code execution\n- Browser automation"
+    "summary": "CoreBlow includes **75 native built-in tools** (`COREBLOW_OPENAI_TOOLS`) plus modular plugin and MCP extensions — governed uniformly by `tools.effective`, `exec.approvals`, and `SecretRedactor`.",
+    "content": "# Built-in Tools Directory\n\nCoreBlow includes **75 native built-in tools** (`COREBLOW_OPENAI_TOOLS`) plus modular plugin and MCP extensions — governed uniformly by `tools.effective`, `exec.approvals`, and `SecretRedactor`.\n\n## Core Tool Guides\n\n- [Tools Overview (75 Tools & 12 Domains)](/tools/overview-tools)\n- [File Operations & Document Extraction](/tools/file-operations)\n- [Shell & 8-Backend Execution](/tools/shell)\n- [Sandboxed `execute_code` (PTC)](/tools/code-execution)\n- [Browser Automation & Credential Vault](/tools/browser)\n- [Web Search & Fetch](/tools/web-search)\n- [MCP Tools & Sovereign Bridge](/tools/mcp-tools)\n- [API Calling & HTTP Requests](/tools/api-calling)\n- [Data Analysis & Extraction](/tools/data-analysis)\n- [Database & SQLite Query Tools](/tools/database-tool)\n- [Image Generation & Vision Inspection](/tools/image-generation)\n- [Text-to-Speech & Audio Transcription](/tools/text-to-speech)\n- [Custom Tools & TypeBox Extensions](/tools/custom-tools)\n- [Slash Commands Reference](/tools/slash-commands)\n\n## Quick Inspection\n\n```bash\n# Expose all 75 native tools over MCP stdio\ncoreblow mcp serve\n```\n\n## Related Documentation\n\n- [Tools Concept](/concepts/tools)\n- [Tool API](/api/tool-api)\n- [Execution Sandboxing](/security/sandboxing)"
   },
   {
-    "title": "Tool: Mcp Tools",
+    "title": "MCP Tools & Sovereign Bridge",
     "route": "/tools/mcp-tools",
     "path": "docs/tools/mcp-tools.md",
     "section": "tools",
-    "summary": "Built-in tool: mcp tools.",
-    "content": "# Tool: Mcp Tools\n\nBuilt-in tool: mcp tools.\n\n## Usage\n\n## Parameters"
+    "summary": "CoreBlow acts as both an **MCP Server** (exposing built-in and plugin tools to external IDE/agent clients) and a **Governed MCP Client** (connecting external stdio/HTTP MCP servers cleanly into CoreBlow turns).",
+    "content": "# MCP Tools & Sovereign Bridge\n\nCoreBlow acts as both an **MCP Server** (exposing built-in and plugin tools to external IDE/agent clients) and a **Governed MCP Client** (connecting external stdio/HTTP MCP servers cleanly into CoreBlow turns).\n\n## Exposing CoreBlow Tools over MCP (`src/mcp/`)\n\n| Entry Point | Purpose |\n| :--- | :--- |\n| `coreblow mcp serve` (`coreblow-tools-serve.ts`) | Exposes all `75` native CoreBlow tools (`COREBLOW_OPENAI_TOOLS`) over stdio JSON-RPC |\n| `plugin-tools-serve.ts` | Exposes active plugin tools with collision-free `${pluginId}__${toolName}` namespacing |\n| `sovereign-mcp-bridge.ts` | Exposes `6` kernel tools (`cory_memory_recall`, `cory_evoloop_distill`, `decision_router_resolve`, `war_room_orchestrate`, `pr_workflow_evaluate`, `sovereign_release_audit`) |\n| `channel-bridge.ts` | Bridges channel permission and inbox events via `notifications/coreblow/channel` and `notifications/coreblow/channel/permission_request` |\n\n## Connecting External MCP Servers\n\nRegister external MCP tool servers cleanly via CLI or the Control UI **MCP** tab (`/api/corehub/mcp/servers`):\n\n```bash\ncoreblow mcp list\n```\n\nLarge external MCP toolsets are deferred behind **Cache-Preserving 3-Bridge Tool Search** (`tool_search`, `tool_describe`, `tool_call`) gated by `createToolSearchAuthorizer`.\n\n## Related Documentation\n\n- [Native MCP Bridge](/concepts/mcp)\n- [Function Calling & Tool Search](/concepts/function-calling)\n- [Web Extension & MCP Manager](/web/extension-manager)"
   },
   {
-    "title": "Tool: Overview Tools",
+    "title": "Tools Overview (`75` Native Tools & `12` Domains)",
     "route": "/tools/overview-tools",
     "path": "docs/tools/overview-tools.md",
     "section": "tools",
-    "summary": "Built-in tool: overview tools.",
-    "content": "# Tool: Overview Tools\n\nBuilt-in tool: overview tools.\n\n## Usage\n\n## Parameters"
+    "summary": "`COREBLOW_OPENAI_TOOLS` (`src/agents/coreblow-react-engine.ts`) provides **`75` native tools** grouped across `12` functional domains so models select precise actions cleanly without custom wrapper scripts.",
+    "content": "# Tools Overview (`75` Native Tools & `12` Domains)\n\n`COREBLOW_OPENAI_TOOLS` (`src/agents/coreblow-react-engine.ts`) provides **`75` native tools** grouped across `12` functional domains so models select precise actions cleanly without custom wrapper scripts.\n\n## Domain Catalog\n\n| Domain | Count | Native Tools |\n| :--- | :--- | :--- |\n| Filesystem & Archive | `10` | `read_file`, `write_file`, `patch`, `multi_patch`, `search_files`, `list_dir`, `file_stat`, `file_tree`, `archive_ops`, `pdf_extract` |\n| Shell & 8-Backend Execution | `7` | `terminal`, `execute_code`, `sandbox_backends`, `process_inspect`, `process_kill`, `env_inspect`, `port_wait` |\n| LSP & Code Intelligence | `7` | `lsp_diagnostics`, `ast_symbols`, `code_outline`, `dependency_audit`, `deadcode_scan`, `test_runner`, `coverage_inspect` |\n| Git & 5-Gate PR Workflow | `6` | `git_inspect`, `git_blame`, `git_log_search`, `git_stash_inspect`, `git_worktree_list`, `pr_workflow` |\n| Web & Browser Automation | `6` | `web_fetch`, `web_search`, `browser_action`, `http_request`, `url_metadata`, `rss_feed_read` |\n| Cory 4-Layer Memory & Scribe | `6` | `memory_search`, `memory_store`, `memory_layers`, `memory_forget`, `wiki_compile`, `rag_query` |\n| Unified Sessions | `6` | `session_search`, `sessions_list`, `sessions_history`, `sessions_send`, `session_export`, `session_compact` |\n| Subagents, CoreFlow & EvoLoop | `6` | `delegate_subagent`, `war_room_board`, `skill_search`, `skill_create`, `skill_inspect`, `decision_route` |\n| Cron & Workflows | `5` | `cron_list`, `cron_schedule`, `cron_run_now`, `workflow_pipeline`, `webhook_inspect` |\n| Data, SQLite & Crypto | `6` | `calculator`, `json_query`, `csv_inspect`, `sqlite_query`, `hash_encode`, `diff_compare` |\n| Media & Voice | `5` | `tts_speak`, `image_inspect`, `image_generate`, `audio_transcribe`, `diagram_render` |\n| Messaging & Governance | `5` | `message_channel`, `nodes_status`, `security_scan`, `trust_zone_inspect`, `toolset_discover` |\n\n## Smart Selection & Tool Search Compatibility\n\n`selectToolsForPrompt` selects focused subsets cleanly, while **Cache-Preserving 3-Bridge Tool Search** (`tool_search`, `tool_describe`, `tool_call`) exposes large deferred extension catalogs without breaking KV prompt caches.\n\n## Related Documentation\n\n- [Built-in Tools Directory](/tools/index)\n- [Tools Concept](/concepts/tools)\n- [Tool API](/api/tool-api)"
   },
   {
-    "title": "Tool: Shell",
+    "title": "Shell & 8-Backend Execution Tools",
     "route": "/tools/shell",
     "path": "docs/tools/shell.md",
     "section": "tools",
-    "summary": "Built-in tool: shell.",
-    "content": "# Tool: Shell\n\nBuilt-in tool: shell.\n\n## Usage\n\n## Parameters"
+    "summary": "CoreBlow routes command execution tools (`terminal`, `sandbox_backends`, `process_inspect`, `process_kill`, `env_inspect`, `port_wait`) through host approval gates (`exec.approvals.*`), OS sandboxes (`sandbox-exec` / `bw",
+    "content": "# Shell & 8-Backend Execution Tools\n\nCoreBlow routes command execution tools (`terminal`, `sandbox_backends`, `process_inspect`, `process_kill`, `env_inspect`, `port_wait`) through host approval gates (`exec.approvals.*`), OS sandboxes (`sandbox-exec` / `bwrap`), and its multi-backend execution router.\n\n## Approval Policies & Shell Safety\n\n- **Host allowlists & interactive prompts**: Unlisted commands pause cleanly on `exec.approval.requested` (`chat` inline modal or `coreblow approvals`), letting operators choose **Allow Once**, **Allow Always**, or **Deny**.\n- **Catastrophic & shell-wrapper guards**: Paired Node Hosts reject unexpected `sh -c` / `cmd.exe /c` wrappers on allowlist-miss unless explicitly approved (`SYSTEM_RUN_DENIED: allowlist miss`).\n- **OS Sandboxing (`os-sandbox.ts`)**: Wraps shell execution in Apple Seatbelt (macOS) or Bubblewrap (Linux) while shielding `.coreblow/.env` and `.git/hooks` from unintended writes.\n\n## 8-Backend Sovereign Execution Router\n\nInspect configured backends (`local`, `vm_isolate`, `docker`, `ssh`, `daytona`, `e2b`, plus fail-closed `modal`/`vercel` stubs) dynamically using `sandbox_backends`.\n\n## Related Documentation\n\n- [Execution Sandboxing](/security/sandboxing)\n- [Sandboxed `execute_code` Tool](/tools/code-execution)\n- [Node Tool Execution & Exec Policy](/nodes/tool-nodes)"
   },
   {
     "title": "Slash Commands",
@@ -4345,20 +4345,20 @@ export const DOCS = [
     "content": "# Slash Commands\n\nCoreBlow defines **36 canonical slash commands** in `src/tui/slash-registry.ts` (`COREBLOW_SLASH_COMMANDS`) shared across the Ink TUI (`tui`), Web Control UI (`web`), and Gateway `commands.list` (`gateway`). Typing `/` in the TUI composer opens live autocomplete across all canonical commands and installed skills.\n\n## Session Commands (10)\n\n| Command | Aliases | Arguments | Surfaces | Description |\n| --- | --- | --- | --- | --- |\n| `/new` | `/reset` | `[session]` | `tui`, `web`, `gateway` | Start a fresh session with empty transcript |\n| `/clear` | — | — | `tui`, `web`, `gateway` | Clear transcript and reset active session |\n| `/resume` | `/sessions` | `[id\\|query]` | `tui`, `web` | Resume or browse saved sessions |\n| `/rewind` | — | `[step]` | `tui` | Open checkpoint rewind modal |\n| `/rollback` | — | `[checkpoint]` | `tui`, `gateway` | Undo last file edit checkpoint |\n| `/diff` | — | — | `tui` | View uncommitted workspace git diff |\n| `/copy` | — | — | `tui` | Copy last assistant reply to clipboard |\n| `/export` | — | `[md\\|json] [path]` | `tui` | Export current session transcript to Markdown or JSON |\n| `/btw` | — | `<question>` | `tui`, `web`, `gateway` | Ask a side question without interrupting active context |\n| `/exit` | `/quit` | — | `tui` | Exit CoreBlow TUI |\n\n## Model & Runtime Control Commands (11)\n\n| Command | Aliases | Arguments | Surfaces | Description |\n| --- | --- | --- | --- | --- |\n| `/model` | `/models` | `[provider/model]` | `tui`, `web`, `gateway` | Switch active model or open live model picker |\n| `/effort` | `/reasoning` | `<off\\|low\\|medium\\|high\\|max>` | `tui`, `web`, `gateway` | Set model reasoning effort level |\n| `/setup` | — | — | `tui` | Run provider and UI setup wizard |\n| `/status` | — | — | `tui`, `web`, `gateway` | Show active model, backend, session, and gateway status |\n| `/context` | — | — | `tui`, `web`, `gateway` | Inspect current context window utilization |\n| `/compact` | — | `[focus]` | `tui`, `web`, `gateway` | Compact conversation history while keeping rules |\n| `/usage` | `/cost` | — | `tui`, `web`, `gateway` | View session token usage and estimated cost |\n| `/mode` | — | `[basic\\|pro]` | `tui` | Switch between Basic and Pro UI mode |\n| `/sandbox` | — | — | `tui` | Configure OS-level shell sandbox mode |\n| `/backend` | — | — | `tui` | Switch shell and tool execution backend |\n| `/pool` | — | — | `tui` | Manage credential pool and failover |\n\n## CoreFlow Orchestration Commands (5)\n\n| Command | Aliases | Arguments | Surfaces | Description |\n| --- | --- | --- | --- | --- |\n| `/goal` | — | `[objective\\|status\\|draft\\|clear]` | `tui`, `web`, `gateway` | Set or inspect persistent CoreFlow `/goal` contract |\n| `/plan` | — | `[objective]` | `tui`, `web` | Create a structured implementation plan before editing |\n| `/agent` | — | `[id]` | `tui`, `gateway` | Inspect or route CoreFlow War Room squad roles |\n| `/kanban` | — | `[status\\|board]` | `tui`, `web`, `gateway` | Inspect active CoreFlow Kanban board tasks |\n| `/cron` | `/schedule` | — | `tui` | Manage scheduled CoreFlow jobs |\n\n## Tools, Memory, Channels & Extensibility Commands (6)\n\n| Command | Aliases | Arguments | Surfaces | Description |\n| --- | --- | --- | --- | --- |\n| `/bots` | `/channels` | — | `tui` | Manage connected messaging channel plugins |\n| `/memory` | — | — | `tui`, `web` | Review Cory dialectic memory and proposals |\n| `/skills` | — | `[filter]` | `tui`, `web`, `gateway` | List installed bundled and workspace skills |\n| `/curator` | — | `[status\\|run]` | `tui`, `web` | Inspect or run automated skill curator lifecycle |\n| `/mcp` | — | — | `tui`, `web` | List configured MCP servers and transports |\n| `/plugins` | — | — | `tui` | Inspect enabled and bundled CoreBlow plugins |\n\n## System Commands (4)\n\n| Command | Aliases | Arguments | Surfaces | Description |\n| --- | --- | --- | --- | --- |\n| `/doctor` | — | — | `tui`, `web` | Run configuration, model, and workspace diagnostics |\n| `/desktop` | — | — | `tui` | Launch CoreBlow Studio desktop |\n| `/version` | — | — | `tui`, `web`, `gateway` | Show running CoreBlow version and runtime |\n| `/help` | — | `[filter]` | `tui`, `web`, `gateway` | Show available slash commands and skills |\n\n## Dynamic Installed Skills (`53` Bundled + Workspace)\n\nBeyond the 36 canonical built-in commands, `loadInstalledSkillsMetadata` lazily scans `SKILL.md` frontmatter from CoreBlow's **53 bundled skills** plus active workspace directories (`skills/` and `.agents/skills/`, where workspace slugs override bundled slugs). Every discovered skill becomes directly invocable as `/<skill-name> [task]` with `[skill]` badges in autocomplete.\n\n```bash\n# Filter installed skills inside the TUI\n/skills docker\n\n# Invoke an installed skill directly with task context\n/github-pr Summarize open review comments on the current branch\n```\n\n## Gateway `commands.list` Sync & Legacy Extra Toggles\n\n- **Gateway Sync:** Gateway-enabled commands (`surfaces` including `\"gateway\"`) synchronize with the Web Control UI and Gateway `commands.list` RPC alongside chat commands.\n- **Additional Interactive Toggles (`src/tui/commands.ts`):** The TUI command parser also supports legacy quick toggles including `/commands`, `/agents`, `/session`, `/think <level>`, `/fast <status|on|off>`, `/verbose <on|off>`, `/elevated <on|off|ask|full>` (alias `/elev`), `/activation <mention|always>`, `/abort`, and `/settings`.\n\n## Related\n\n- [Interactive TUI](/cli/tui)\n- [CLI Guide](/cli)\n- [coreblow skills](/cli/skills)\n- [EvoLoop Skills](/concepts/skills)"
   },
   {
-    "title": "Tool: Text To Speech",
+    "title": "Text-to-Speech & Audio Tools",
     "route": "/tools/text-to-speech",
     "path": "docs/tools/text-to-speech.md",
     "section": "tools",
-    "summary": "Built-in tool: text to speech.",
-    "content": "# Tool: Text To Speech\n\nBuilt-in tool: text to speech.\n\n## Usage\n\n## Parameters"
+    "summary": "CoreBlow exposes voice synthesis and speech transcription directly to agent turns through `tts_speak` and `audio_transcribe` (`COREBLOW_OPENAI_TOOLS`), backed by `src/tts/` and bundled speech/transcription extensions.",
+    "content": "# Text-to-Speech & Audio Tools\n\nCoreBlow exposes voice synthesis and speech transcription directly to agent turns through `tts_speak` and `audio_transcribe` (`COREBLOW_OPENAI_TOOLS`), backed by `src/tts/` and bundled speech/transcription extensions.\n\n## Native Speech & Audio Tools\n\n- **`tts_speak`**: Synthesizes spoken audio via configured speech engines (`tts-local-cli` Apple Silicon MLX, OpenAI speech, `elevenlabs`, `azure-speech`, `gradium`, `inworld`, `senseaudio`) or interactive `/tts` voice directives.\n- **`audio_transcribe`**: Transcribes inbound voice notes and audio recordings (`deepgram`, `openai`, `google`, `groq` via `media-understanding-core`).\n\n## Local Apple Silicon MLX Performance Guard (`MlxTtsBenchmarkGuard`)\n\nWhen running local Apple Silicon MLX voice synthesis (`extensions/tts-local-cli`), `MlxTtsBenchmarkGuard` enforces `maxTargetRtf = 0.40` across a rolling `30`-sample window — falling back seamlessly to `cloud-fallback` or `system-say` if thermal throttling or `3` consecutive slow synthesis samples occur.\n\n## Related Documentation\n\n- [Text-to-Speech (TTS) & Local MLX Voice](/tts)\n- [Audio & Speech Providers](/providers/audio-providers)\n- [Tools Overview](/tools/overview-tools)"
   },
   {
-    "title": "Tool: Web Search",
+    "title": "Web Search & Fetch Tools",
     "route": "/tools/web-search",
     "path": "docs/tools/web-search.md",
     "section": "tools",
-    "summary": "Built-in tool: web search.",
-    "content": "# Tool: Web Search\n\nBuilt-in tool: web search.\n\n## Usage\n\n## Parameters"
+    "summary": "Keep agent answers grounded in live documentation and public data using CoreBlow's `web_search`, `web_fetch`, `url_metadata`, and `rss_feed_read` tools (`src/web-search/`).",
+    "content": "# Web Search & Fetch Tools\n\nKeep agent answers grounded in live documentation and public data using CoreBlow's `web_search`, `web_fetch`, `url_metadata`, and `rss_feed_read` tools (`src/web-search/`).\n\n## Configurable Search Providers (`web_search`)\n\n`sortWebSearchProvidersForAutoDetect` discovers configured search credentials across six supported search integrations (`extensions/*`):\n\n- [Brave Search](/brave-search) (`BRAVE_API_KEY`)\n- [Perplexity](/perplexity) (`PERPLEXITY_API_KEY`)\n- Exa (`extensions/exa`), Tavily (`extensions/tavily`), DuckDuckGo (`extensions/duckduckgo`), and self-hosted SearXNG (`extensions/searxng`).\n\nConfigure preferred providers interactively with `coreblow configure --section web`.\n\n## Outbound SSRF & Content Isolation Protections\n\nEvery outbound `web_fetch` and `url_metadata` request enforces strict DNS/IP SSRF guards blocking private RFC1918 networks, loopback interfaces, link-local cloud metadata IPs (`169.254.169.254`), `.local`, and `.internal` targets. Fetched HTML enters turn context inside untrusted content wrappers (Zone `0`), preventing silent mutation of private Cory memory.\n\n## Related Documentation\n\n- [Brave Search Integration](/brave-search)\n- [Perplexity Integration](/perplexity)\n- [IP Filtering, Trusted Proxies & SSRF Guards](/security/ip-filtering)"
   },
   {
     "title": "Text-to-Speech (TTS) & Local MLX Voice",
@@ -5072,23 +5072,181 @@ export const DOCS_CONFIG = {
             "tab": "Plugins",
             "groups": [
               {
-                "group": "Build plugins",
+                "group": "Plugins & Extensions",
                 "pages": [
                   {
                     "label": "Plugin Overview",
                     "page": "plugins/index"
                   },
                   {
-                    "label": "Plugin SDK",
+                    "label": "Plugin SDK (@coreblow/plugin-sdk)",
                     "page": "plugins/sdk"
                   },
                   {
-                    "label": "Tools",
+                    "label": "Plugin Development Guide",
+                    "page": "plugin-development"
+                  },
+                  {
+                    "label": "Plugins Concept",
+                    "page": "concepts/plugins"
+                  },
+                  {
+                    "label": "Extensions Concept",
+                    "page": "concepts/extensions"
+                  },
+                  {
+                    "label": "Plugin System Design",
+                    "page": "design/plugin-system"
+                  },
+                  {
+                    "label": "Extension System Design",
+                    "page": "design/extension-system"
+                  },
+                  {
+                    "label": "First Plugin Tutorial",
+                    "page": "start/first-plugin"
+                  },
+                  {
+                    "label": "First Extension Tutorial",
+                    "page": "start/first-extension"
+                  },
+                  {
+                    "label": "Extension Debugging",
+                    "page": "debug/extension-debug"
+                  }
+                ]
+              },
+              {
+                "group": "Plugin Capabilities & Internals",
+                "pages": [
+                  {
+                    "label": "Lifecycle & Containment",
+                    "page": "plugins/lifecycle"
+                  },
+                  {
+                    "label": "Settings & configSchema",
+                    "page": "plugins/settings"
+                  },
+                  {
+                    "label": "Permissions & Consent",
+                    "page": "plugins/permissions"
+                  },
+                  {
+                    "label": "Dependencies & Denylist",
+                    "page": "plugins/dependencies"
+                  },
+                  {
+                    "label": "Commands & CLI Registration",
+                    "page": "plugins/commands-plugin"
+                  },
+                  {
+                    "label": "Events & Telemetry",
+                    "page": "plugins/events"
+                  },
+                  {
+                    "label": "Plugin Hooks API",
+                    "page": "plugins/hooks-plugin"
+                  },
+                  {
+                    "label": "Tool-Result Middleware",
+                    "page": "plugins/middleware-plugin"
+                  },
+                  {
+                    "label": "Storage & Path Jails",
+                    "page": "plugins/storage-plugin"
+                  },
+                  {
+                    "label": "Interactive Chat Views",
+                    "page": "plugins/ui-plugin"
+                  },
+                  {
+                    "label": "Versioning & Rollback",
+                    "page": "plugins/versioning"
+                  },
+                  {
+                    "label": "Testing & Perf Monitor",
+                    "page": "plugins/testing-plugin"
+                  },
+                  {
+                    "label": "Publishing Plugins",
+                    "page": "plugins/publishing"
+                  },
+                  {
+                    "label": "SDK Migration Guide",
+                    "page": "plugins/migration"
+                  }
+                ]
+              },
+              {
+                "group": "Tools, MCP & Hooks",
+                "pages": [
+                  {
+                    "label": "Built-in Tools Directory",
                     "page": "tools/index"
                   },
                   {
-                    "label": "Providers",
-                    "page": "providers/index"
+                    "label": "Tools Concept",
+                    "page": "concepts/tools"
+                  },
+                  {
+                    "label": "Tools Overview (75 Tools)",
+                    "page": "tools/overview-tools"
+                  },
+                  {
+                    "label": "First Tool Tutorial",
+                    "page": "start/first-tool"
+                  },
+                  {
+                    "label": "Custom Tools Guide",
+                    "page": "tools/custom-tools"
+                  },
+                  {
+                    "label": "MCP Tools & Sovereign Bridge",
+                    "page": "tools/mcp-tools"
+                  },
+                  {
+                    "label": "Browser & Credential Vault",
+                    "page": "tools/browser"
+                  },
+                  {
+                    "label": "Sandboxed execute_code",
+                    "page": "tools/code-execution"
+                  },
+                  {
+                    "label": "File Operations & Extraction",
+                    "page": "tools/file-operations"
+                  },
+                  {
+                    "label": "Shell & 8-Backend Execution",
+                    "page": "tools/shell"
+                  },
+                  {
+                    "label": "Web Search & Fetch",
+                    "page": "tools/web-search"
+                  },
+                  {
+                    "label": "API Calling & HTTP Tools",
+                    "page": "tools/api-calling"
+                  },
+                  {
+                    "label": "Data Analysis & Extraction",
+                    "page": "tools/data-analysis"
+                  },
+                  {
+                    "label": "Database & SQLite Tools",
+                    "page": "tools/database-tool"
+                  },
+                  {
+                    "label": "Image Generation & Media",
+                    "page": "tools/image-generation"
+                  },
+                  {
+                    "label": "Text-to-Speech & Audio",
+                    "page": "tools/text-to-speech"
+                  },
+                  {
+                    "label": "Hooks Concept",
+                    "page": "concepts/hooks"
                   }
                 ]
               }
@@ -5816,6 +5974,35 @@ export const DOCS_CONFIG = {
                     "page": "debug/provider-debug"
                   }
                 ]
+              },
+              {
+                "group": "Plugins, Extensions, Tools & Hooks",
+                "pages": [
+                  {
+                    "label": "Extension API",
+                    "page": "reference/extension-api"
+                  },
+                  {
+                    "label": "Extension Format",
+                    "page": "reference/extension-format"
+                  },
+                  {
+                    "label": "Hooks Reference",
+                    "page": "reference/hooks-reference"
+                  },
+                  {
+                    "label": "SDK Reference",
+                    "page": "reference/sdk-reference"
+                  },
+                  {
+                    "label": "Tool Format",
+                    "page": "reference/tool-format"
+                  },
+                  {
+                    "label": "Types Reference",
+                    "page": "reference/types-reference"
+                  }
+                ]
               }
             ]
           },
@@ -6032,6 +6219,22 @@ export const DOCS_CONFIG = {
     "docs/reference/permissions-reference.md",
     "docs/plugins/index.md",
     "docs/plugins/sdk.md",
+    "docs/plugin-development.md",
+    "docs/plugins/commands-plugin.md",
+    "docs/plugins/dependencies.md",
+    "docs/plugins/events.md",
+    "docs/plugins/hooks-plugin.md",
+    "docs/plugins/lifecycle.md",
+    "docs/plugins/middleware-plugin.md",
+    "docs/plugins/migration.md",
+    "docs/plugins/permissions.md",
+    "docs/plugins/publishing.md",
+    "docs/plugins/settings.md",
+    "docs/plugins/storage-plugin.md",
+    "docs/plugins/testing-plugin.md",
+    "docs/plugins/ui-plugin.md",
+    "docs/plugins/versioning.md",
+    "docs/corehub/admin-runbook.md",
     "docs/corehub/index.md",
     "docs/corehub/quickstart.md",
     "docs/corehub/cli.md",
@@ -6106,6 +6309,35 @@ export const DOCS_CONFIG = {
     "docs/concepts/tools.md",
     "docs/concepts/memory.md",
     "docs/tools/index.md",
+    "docs/tools/overview-tools.md",
+    "docs/tools/mcp-tools.md",
+    "docs/tools/browser.md",
+    "docs/tools/code-execution.md",
+    "docs/tools/file-operations.md",
+    "docs/tools/shell.md",
+    "docs/tools/web-search.md",
+    "docs/tools/api-calling.md",
+    "docs/tools/data-analysis.md",
+    "docs/tools/database-tool.md",
+    "docs/tools/image-generation.md",
+    "docs/tools/text-to-speech.md",
+    "docs/tools/custom-tools.md",
+    "docs/concepts/extensions.md",
+    "docs/concepts/hooks.md",
+    "docs/concepts/plugins.md",
+    "docs/design/extension-system.md",
+    "docs/design/plugin-system.md",
+    "docs/debug/extension-debug.md",
+    "docs/start/first-extension.md",
+    "docs/start/first-plugin.md",
+    "docs/start/first-tool.md",
+    "docs/reference/extension-api.md",
+    "docs/reference/extension-format.md",
+    "docs/reference/hooks-reference.md",
+    "docs/reference/plugin-api.md",
+    "docs/reference/sdk-reference.md",
+    "docs/reference/tool-format.md",
+    "docs/reference/types-reference.md",
     "docs/start/quickstart.md",
     "docs/cookbook/hello-agent.md",
     "docs/community/onboarding.md",

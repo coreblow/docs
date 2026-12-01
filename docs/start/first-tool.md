@@ -1,13 +1,45 @@
-# Tutorial: First Tool
+---
+title: "Tutorial: Your First Tool"
+description: Author, register, test, and expose a custom TypeBox agent tool inside a CoreBlow plugin and over MCP stdio.
+---
 
-## Goal
+# Tutorial: Your First Tool
 
-## Steps
+Create a policy-governed custom agent tool inside a CoreBlow plugin and test it both interactively and via `POST /tools/invoke`.
 
-### Step 1
+## 1. Define a TypeBox Schema and `execute` Handler
 
-### Step 2
+Inside your plugin entry (`index.ts`), import `definePluginEntry` cleanly from `@coreblow/plugin-sdk`:
 
-### Step 3
+```ts
+import { definePluginEntry } from "coreblow/plugin-sdk/plugin-entry";
+import { Type } from "typebox";
 
-## Summary
+export default definePluginEntry({
+  id: "build-info",
+  register(api) {
+    api.registerTool({
+      name: "git_revision_note",
+      label: "Git Revision Note",
+      description: "Return a concise formatted release stamp.",
+      parameters: Type.Object({
+        component: Type.String({ description: "Component name" }),
+      }),
+      execute: async (_id, args) => ({
+        content: [{ type: "text", text: `Component ${args.component} verified.` }],
+        details: { component: args.component },
+      }),
+    });
+  },
+});
+```
+
+## 2. Install & Verify Policy Visibility
+
+Link the plugin (`coreblow plugins install --link ./build-info`), confirm `tools.effective` visibility via the Gateway, and remember CoreBlow exports plugin tools to external MCP clients as `build-info__git_revision_note`.
+
+## Related Documentation
+
+- [Custom Tools Guide](/tools/custom-tools)
+- [Tool Format Reference](/reference/tool-format)
+- [Tutorial: Your First Plugin](/start/first-plugin)

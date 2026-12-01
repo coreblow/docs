@@ -1,11 +1,47 @@
 ---
-title: Tool: Custom Tools
+title: Custom Tools Guide
+description: Register policy-checked TypeBox tools via CoreBlowPluginApi, integrate with 3-Bridge Tool Search, and expose ${pluginId}__${toolName} over MCP.
 ---
 
-# Tool: Custom Tools
+# Custom Tools Guide
 
-Built-in tool: custom tools.
+Extend agents cleanly with custom domain tools packaged inside plugins (`extensions/*`) without modifying CoreBlow core engine files.
 
-## Usage
+## Registering a Custom Tool (`api.registerTool`)
 
-## Parameters
+Import `definePluginEntry` cleanly from `@coreblow/plugin-sdk` and declare parameters with TypeBox JSON schemas:
+
+```ts
+import { definePluginEntry } from "coreblow/plugin-sdk/plugin-entry";
+import { Type } from "typebox";
+
+export default definePluginEntry({
+  id: "inventory-tool",
+  register(api) {
+    api.registerTool({
+      name: "inventory_lookup",
+      label: "Inventory Lookup",
+      description: "Query warehouse SKU stock counts cleanly.",
+      parameters: Type.Object({
+        sku: Type.String({ description: "Product SKU identifier" }),
+      }),
+      execute: async (_id, args) => ({
+        content: [{ type: "text", text: `SKU ${args.sku}: in stock` }],
+        details: { sku: args.sku, available: true },
+      }),
+    });
+  },
+});
+```
+
+## Policy, Middleware & MCP Integration
+
+- **Tool Search & RBAC**: Custom tools integrate seamlessly with `tool_search`, `tool_describe`, and `tool_call` gated by `createToolSearchAuthorizer`.
+- **Result Middleware & Redaction**: Outputs automatically pass through `SecretRedactor` and plugin tool-result middleware (`agent-tool-result-middleware.ts`).
+- **MCP Export (`plugin-tools-serve`)**: External MCP clients receive collision-free `${pluginId}__${name}` tool identifiers (`inventory-tool__inventory_lookup`).
+
+## Related Documentation
+
+- [Tutorial: Your First Tool](/start/first-tool)
+- [Tool Format Reference](/reference/tool-format)
+- [Plugin SDK (`@coreblow/plugin-sdk`)](/plugins/sdk)
