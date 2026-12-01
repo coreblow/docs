@@ -436,15 +436,5 @@
   "docs/tools/text-to-speech.md",
   "docs/tools/web-search.md",
   "docs/tts.md",
-  "docs/vps.md",
-  "docs/web/analytics-web.md",
-  "docs/web/api-playground.md",
-  "docs/web/chat-interface.md",
-  "docs/web/dashboard.md",
-  "docs/web/extension-manager.md",
-  "docs/web/model-explorer.md",
-  "docs/web/provider-status.md",
-  "docs/web/settings-web.md",
-  "docs/web/skill-browser.md",
-  "docs/web/web-ui.md"
+  "docs/vps.md"
 ]

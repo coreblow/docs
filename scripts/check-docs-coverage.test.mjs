@@ -114,15 +114,15 @@ test("fails closed (exit 1) when baseline contains stale entry for completed fil
 
 test("fails closed (exit 1) when an enforced pillar has stubs or missing CLI pages", (t) => {
   const tmpDir = createTempRepoFixture(t);
-  // 1) Enforced gateway-web still has legacy stubs -> fails closed
+  // 1) Enforced coreflow-memory still has legacy stubs -> fails closed
   const manifestPath = path.join(tmpDir, "scripts", "docs-coverage-manifest.json");
   const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
-  manifest.pillars.find((p) => p.id === "gateway-web").status = "enforced";
+  manifest.pillars.find((p) => p.id === "coreflow-memory").status = "enforced";
   fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2), "utf8");
 
   const res = runChecker(tmpDir);
   assert.notEqual(res.status, 0, "Expected non-zero exit when enforced pillar has stubs");
-  assert.match(res.stderr, /Enforced pillar "gateway-web"/);
+  assert.match(res.stderr, /Enforced pillar "coreflow-memory"/);
 
   // 2) Removing a required CLI page from already-enforced cli-tui -> fails closed
   const tmpDir2 = createTempRepoFixture(t);

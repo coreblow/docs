@@ -4817,84 +4817,84 @@ export const DOCS = [
     "content": "# VPS Deployment\n\nDeploy CoreBlow to a VPS."
   },
   {
-    "title": "Web: Analytics Web",
+    "title": "Web Analytics & Usage",
     "route": "/web/analytics-web",
     "path": "docs/web/analytics-web.md",
     "section": "web",
-    "summary": "Web interface: analytics web.",
-    "content": "# Web: Analytics Web\n\nWeb interface: analytics web."
+    "summary": "The **Usage** tab (`usage`) visualizes real-time token consumption, prompt-cache savings, and cost attribution across every CoreBlow agent, channel, and upstream or local model.",
+    "content": "# Web Analytics & Usage\n\nThe **Usage** tab (`usage`) visualizes real-time token consumption, prompt-cache savings, and cost attribution across every CoreBlow agent, channel, and upstream or local model.\n\n## Telemetry Sources (`usage.status` & `usage.cost`)\n\nThe Usage view queries the Gateway over WebSocket (`operator.read` scope) using `usage.status` and `usage.cost`, automatically refreshing summaries as new turns complete:\n\n- **Input vs. Output Tokens**: Compare prompt context sizes against generated completion lengths over selectable date windows.\n- **Prompt Cache Efficiency**: Track `cacheReadTokens` and cache write overhead across providers that support prefix caching.\n- **Per-Model & Provider Breakdown**: Identify which primary or fallback models handle the majority of requests alongside estimated USD spend (`totalCostUsd`).\n\n## Auditing Sessions & Logs Together\n\nCombine the **Usage** tab with **Sessions** (`sessions`) and **Logs** (`logs`) to spot runaway loops, oversized tool outputs, or verbose system prompts — then trim context cleanly using `sessions.compact` (`chat` / `sessions` tab) or CLI `coreblow usage`.\n\n## Related Documentation\n\n- [Metrics Format Reference](/reference/metrics-format)\n- [Web Control UI](/web/web-ui)\n- [Gateway Monitoring](/gateway/monitoring)"
   },
   {
-    "title": "Web: Api Playground",
+    "title": "Web Debug & Logs Console",
     "route": "/web/api-playground",
     "path": "docs/web/api-playground.md",
     "section": "web",
-    "summary": "Web interface: api playground.",
-    "content": "# Web: Api Playground\n\nWeb interface: api playground."
+    "summary": "The **Debug** (`debug`) and **Logs** (`logs`) tabs provide built-in diagnostics and interactive RPC testing directly inside the CoreBlow Web Control UI — removing the need for external WebSocket debuggers or manual SSH t",
+    "content": "# Web Debug & Logs Console\n\nThe **Debug** (`debug`) and **Logs** (`logs`) tabs provide built-in diagnostics and interactive RPC testing directly inside the CoreBlow Web Control UI — removing the need for external WebSocket debuggers or manual SSH tailing.\n\n## Live RPC Runner & Event Watcher (`debug`)\n\nInside the **Debug** tab (`debug`):\n\n- **Handshake & Snapshot Inspection**: View active `hello-ok` metadata (`protocol`, `server.version`, `server.connId`, `features.methods`, `features.events`, `policy`) alongside cached `health` and `status` outputs.\n- **Interactive Method Invocation**: Call any `operator.read`, `operator.write`, or `operator.admin` WebSocket RPC (`models.list`, `commands.list`, `workspace.files`, `goals.list`, `kanban.list`, `usage.status`) with JSON parameter validation and formatted responses.\n- **Real-Time Event Stream**: Watch live `tick`, `chat`, `agent`, `presence`, `sessions.changed`, `cron`, and `exec.approval.requested` frames arrive in chronological order.\n\n## Live Log Tail (`logs`)\n\nThe **Logs** tab (`logs`) calls `logs.tail` over WebSocket to stream structured JSONL logs with level filters (`debug`, `info`, `warn`, `error`, `fatal`), substring filtering, and pause/resume auto-scroll controls.\n\n## Related Documentation\n\n- [Gateway Debugging](/debug/gateway-debug)\n- [Log Format Reference](/reference/log-format)\n- [WebSocket API](/api/websocket-api)"
   },
   {
-    "title": "Web: Chat Interface",
+    "title": "Web Chat Interface",
     "route": "/web/chat-interface",
     "path": "docs/web/chat-interface.md",
     "section": "web",
-    "summary": "Web interface: chat interface.",
-    "content": "# Web: Chat Interface\n\nWeb interface: chat interface."
+    "summary": "The **Chat** tab (`chat`) is CoreBlow's browser conversation workspace backed by real-time WebSocket `chat.send`, `chat.history`, `chat.abort`, and `chat`/`agent` streaming events.",
+    "content": "# Web Chat Interface\n\nThe **Chat** tab (`chat`) is CoreBlow's browser conversation workspace backed by real-time WebSocket `chat.send`, `chat.history`, `chat.abort`, and `chat`/`agent` streaming events.\n\n## Model Selector (`models.list`)\n\nAt the top of the composer, the model dropdown populates dynamically from `models.list` (`chatModelCatalog`) and selects `chatDefaultModel` (`agents.defaults.model.primary`) by default. Switching models mid-session updates the active session's model selection without losing context.\n\n## Workspace Drawer (`workspace.files` & `workspace.read`)\n\nOpen the collapsible **Workspace Drawer** beside the chat transcript to inspect files in the active agent workspace without switching editors:\n\n- Lists workspace entries cleanly via `workspace.files` (`WORKSPACE_LIST_MAX_ENTRIES = 120`, `WORKSPACE_LIST_MAX_DEPTH = 2`), automatically skipping `.git`, `node_modules`, `dist`, `.DS_Store`, `.cache`, and symlinks.\n- Opens read-only syntax-friendly file previews via `workspace.read` capped at `64 KB` (`WORKSPACE_PREVIEW_MAX_BYTES`) with path-boundary containment checks.\n\n## Slash & Skill Autocomplete (`commands.list`)\n\nTyping `/` in the message box triggers an interactive autocomplete menu merging built-in Web commands (`FALLBACK_WEB_SLASH_COMMANDS`) with live Gateway commands and enabled skills returned by `commands.list` (`{ surface: \"web\", includeSkills: true }`).\n\n## Image Attachments & Reasoning Toggles\n\n- **Drag-and-drop or clipboard paste**: Attach `image/png`, `image/jpeg`, `image/webp`, or `image/gif` images up to `5 MB` per file for multimodal inspection.\n- **Reasoning blocks**: Collapse or expand `<think>` reasoning sections inline cleanly per message bubble.\n\n## Inline Execution Approval Modal\n\nWhen an agent attempts a sensitive tool or host command requiring operator review, the Gateway emits `exec.approval.requested` / `plugin.approval.requested` and renders an inline `tool-approval-modal` inside Chat — allowing one-click **Allow Once**, **Allow Always**, or **Deny** decisions (`exec.approval.resolve` / `tools.approve`) without breaking flow.\n\n## Related Documentation\n\n- [Web Control UI](/web/web-ui)\n- [Streaming API](/api/streaming-api)\n- [Search API](/api/search-api)"
   },
   {
-    "title": "Web: Dashboard",
+    "title": "Web Dashboard",
     "route": "/web/dashboard",
     "path": "docs/web/dashboard.md",
     "section": "web",
-    "summary": "Web interface: dashboard.",
-    "content": "# Web: Dashboard\n\nWeb interface: dashboard."
+    "summary": "The **Overview** tab (`overview`) gives operators a unified live cockpit across Gateway connectivity, safety controls, Runtime Posture safeguards, scheduled tasks, and persistent `/goal` execution contracts.",
+    "content": "# Web Dashboard\n\nThe **Overview** tab (`overview`) gives operators a unified live cockpit across Gateway connectivity, safety controls, Runtime Posture safeguards, scheduled tasks, and persistent `/goal` execution contracts.\n\n## Gateway Connection & Quick Controls\n\nInspect active Gateway URL, shared token inputs, live protocol version (`gatewayVersion` from `hello-ok`), and real-time `Online` / `Offline` status chips. Trigger manual reconnects cleanly after editing connection parameters, or inspect **Channels** (`channels`), **Sessions** (`sessions`), **Cron** (`cron`), and **AI Agents** (`aiAgents`) status tiles at a glance.\n\n## Emergency Stop & Runtime Posture\n\n- **Emergency Stop (E-Stop)**: One-click safety toggle backed by `POST /api/corehub/system/estop` halts active tool execution and agent loops immediately across the Gateway until reset.\n- **Runtime Posture Indicators**: Displays live architectural posture badges directly on the dashboard:\n  - `dmScope: per-channel-peer` (isolated external DM sessions)\n  - `SQLite WAL + FTS5` (Cory local hybrid memory store)\n  - `AST Skill Guard` (`auditSkillSecurity` static skill scanning)\n  - `MCP Sovereign Bridge` (governed MCP server integration)\n\n## Autonomous `/goal` Contract Manager\n\nManage long-running autonomous goals from the Overview goal drawer (`goals.list`, `goals.set`, `goals.cancel` over WebSocket RPC): inspect progress metrics, monitor active CoreFlow runs, or cancel queued goals cleanly alongside live Kanban board state.\n\n## Stats Grid & Multi-Locale Switcher\n\nInspect active counts for paired instances, sessions, cron schedules, and recent events alongside an instant UI locale switcher and direct links into **Logs** (`logs`) and **Debug** (`debug`).\n\n## Related Documentation\n\n- [Web Control UI](/web/web-ui)\n- [Admin API](/api/admin-api)\n- [Gateway Monitoring](/gateway/monitoring)"
   },
   {
-    "title": "Web: Extension Manager",
+    "title": "Web Extension & MCP Manager",
     "route": "/web/extension-manager",
     "path": "docs/web/extension-manager.md",
     "section": "web",
-    "summary": "Web interface: extension manager.",
-    "content": "# Web: Extension Manager\n\nWeb interface: extension manager."
+    "summary": "Manage CoreBlow's modular capabilities visually through the **CoreHub** (`coreHub`) and **MCP** (`mcp`) Control UI tabs — covering both signed CoreHub storefront extensions and external Model Context Protocol (MCP) tool ",
+    "content": "# Web Extension & MCP Manager\n\nManage CoreBlow's modular capabilities visually through the **CoreHub** (`coreHub`) and **MCP** (`mcp`) Control UI tabs — covering both signed CoreHub storefront extensions and external Model Context Protocol (MCP) tool servers.\n\n## CoreHub Storefront & Tier Governance (`coreHub`)\n\nBackends under `/api/corehub/*` expose CoreBlow's microkernel extension controls cleanly in the **CoreHub** tab:\n\n- **Catalog & Consent**: Browse verified capabilities via `/api/corehub/storefront`, review declared permissions (`isCoreHubCapability`), approve consent (`/api/corehub/consent`), and install or activate packages (`/api/corehub/install`, `/api/corehub/activate`).\n- **Workspace Checkpoints & Rollback**: Create or restore verified checkpoints (`/api/corehub/checkpoints/rollback`) or roll back activated extensions cleanly (`/api/corehub/rollback`).\n- **Cory Memory & War Room**: Inspect Cory knowledge wiki layers (`/api/cory/layers`, `/api/corehub/memory-wiki`) and CoreFlow War Room sessions (`/api/corehub/war-room/rooms`).\n\n## MCP Sovereign Bridge (`mcp`)\n\nIn the **MCP** tab (`mcp`), connect and test external stdio or HTTP MCP servers backed by `/api/corehub/mcp/servers`:\n\n1. Browse or add entries from the built-in MCP catalog (`installFromCatalog`).\n2. Probe live server tool schemas (`probeMcpServer`) before exposing them inside agent sessions.\n3. Update environment overrides or remove server registrations cleanly without manual JSON surgery.\n\n## Related Documentation\n\n- [Extension API](/api/extension-api)\n- [Tool API](/api/tool-api)\n- [Web Control UI](/web/web-ui)"
   },
   {
-    "title": "Web: Model Explorer",
+    "title": "Web Model Explorer",
     "route": "/web/model-explorer",
     "path": "docs/web/model-explorer.md",
     "section": "web",
-    "summary": "Web interface: model explorer.",
-    "content": "# Web: Model Explorer\n\nWeb interface: model explorer."
+    "summary": "The **Models** tab (`models`) lets operators browse every discovered cloud, gateway-proxied, and local model catalog entry exposed by CoreBlow in one searchable view.",
+    "content": "# Web Model Explorer\n\nThe **Models** tab (`models`) lets operators browse every discovered cloud, gateway-proxied, and local model catalog entry exposed by CoreBlow in one searchable view.\n\n## Live Catalog Inspection (`models.list`)\n\nBacked by the `models.list` WebSocket RPC method, the **Models** view shows:\n\n- **Primary & Fallback Routing**: Clearly marks `agents.defaults.model.primary` (`defaultModel`) alongside configured fallback candidates.\n- **Model Capabilities**: Inspects context window capacity, vision/image support (`image/png`, `jpeg`, `webp`, `gif`), tool-calling support, and reasoning support per provider ID (e.g., `anthropic/claude-sonnet-4-6`, `openai/gpt-5.4`, `ollama/qwen3:32b`).\n- **Local Runtime Auto-Discovery**: Automatically lists reachable loopback inference servers detected via `autoDiscoverRuntimeEndpoints` (such as Ollama on port `11434`, vLLM, and LM Studio).\n\n## Managing Provider Key Pools\n\nNavigate between **Models** (`models`) and credential pool actions (`/api/corehub/providers/pools`) to check masked keys, rotation state, and fallback behavior without exposing raw secret strings in browser storage.\n\n## Related Documentation\n\n- [Provider Status](/web/provider-status)\n- [Provider API](/api/provider-api)\n- [OpenAI Compatibility](/gateway/openai-compat)"
   },
   {
-    "title": "Web: Provider Status",
+    "title": "Web Provider & Channel Status",
     "route": "/web/provider-status",
     "path": "docs/web/provider-status.md",
     "section": "web",
-    "summary": "Web interface: provider status.",
-    "content": "# Web: Provider Status\n\nWeb interface: provider status."
+    "summary": "Inspect live connectivity for upstream inference providers, credential rotation pools (`/api/corehub/providers/pools`), and configured messaging platforms (`channels` tab) directly inside the browser console.",
+    "content": "# Web Provider & Channel Status\n\nInspect live connectivity for upstream inference providers, credential rotation pools (`/api/corehub/providers/pools`), and configured messaging platforms (`channels` tab) directly inside the browser console.\n\n## Credential Pool Health (`/api/corehub/providers/pools`)\n\nFor providers configured with multiple API keys or OAuth profiles, the status panel reports:\n\n- **Masked key previews (`maskApiKey`)**: Displays safe suffixes/prefixes without ever leaking secret tokens to the DOM.\n- **Active vs. Cooldown profiles**: Highlights keys temporarily paused due to HTTP `429` limits so fallback rotation remains transparent.\n- **Auth & Secret Reloads**: Apply newly saved tokens without restarting active Gateway sessions (`secrets.reload`).\n\n## Live Channel Adapter Status (`channels` & `aiAgents`)\n\nThe **Channels** tab (`channels`) runs `channels.status` queries to display real-time adapter readiness, pairing/QR flows (such as WhatsApp Web link status), webhook verification state, and bound agent IDs configured in **AI Agents** (`aiAgents`).\n\n## Related Documentation\n\n- [Web Model Explorer](/web/model-explorer)\n- [Channel API](/api/channel-api)\n- [Provider API](/api/provider-api)"
   },
   {
-    "title": "Web: Settings Web",
+    "title": "Web Settings & Configuration",
     "route": "/web/settings-web",
     "path": "docs/web/settings-web.md",
     "section": "web",
-    "summary": "Web interface: settings web.",
-    "content": "# Web: Settings Web\n\nWeb interface: settings web."
+    "summary": "Manage live Gateway configuration (`config` tab), scheduled automations (`cron` tab), console appearance themes, and browser identity storage from the Control UI.",
+    "content": "# Web Settings & Configuration\n\nManage live Gateway configuration (`config` tab), scheduled automations (`cron` tab), console appearance themes, and browser identity storage from the Control UI.\n\n## Schema-Driven Config Editor (`config`)\n\nThe **Config** tab (`config`) fetches the Gateway's live JSON schema (`config.schema`) and active configuration (`config.get`) over `operator.admin` WebSocket RPC:\n\n- Switch effortlessly between structured form controls and raw JSON editing with inline schema validation.\n- Save mutations safely via `config.set`, `config.patch`, or `config.apply` with conflict detection against stale base revisions.\n- Reload dynamic secrets (`secrets.reload`) or trigger a controlled Gateway daemon restart (`gateway.restart.request`).\n\n## Cron Job Manager (`cron`)\n\nUnder the **Cron** tab (`cron`), inspect, create, pause, run immediately (`cron.run`), or remove scheduled agent jobs (`cron.add`, `cron.update`, `cron.remove`) without hand-editing crontab files.\n\n## Console Preferences & Device Keys\n\nLocal UI preferences — active Gateway WebSocket URL, UI theme (`core`, `obsidian`, `coredash`), dark/light mode, and locale — persist under `localStorage` key `coreblow.control.settings.v1`, separate from the browser's Ed25519 WebSocket signing key (`coreblow.control.device.ed25519.v1`).\n\n## Related Documentation\n\n- [Web Control UI](/web/web-ui)\n- [Admin API](/api/admin-api)\n- [Gateway Deployment](/gateway/deployment)"
   },
   {
-    "title": "Web: Skill Browser",
+    "title": "Web Skill Browser",
     "route": "/web/skill-browser",
     "path": "docs/web/skill-browser.md",
     "section": "web",
-    "summary": "Web interface: skill browser.",
-    "content": "# Web: Skill Browser\n\nWeb interface: skill browser."
+    "summary": "The **Skills** tab (`skills`) gives operators a visual catalog of built-in capabilities, workspace skills, and learned skill workflows — backed by CoreBlow's `AST Skill Guard` security scanner.",
+    "content": "# Web Skill Browser\n\nThe **Skills** tab (`skills`) gives operators a visual catalog of built-in capabilities, workspace skills, and learned skill workflows — backed by CoreBlow's `AST Skill Guard` security scanner.\n\n## Inspecting & Enabling Skills (`skills`)\n\nFrom the **Skills** view you can:\n\n- Inspect each skill's eligibility requirements (required binaries, environment keys, OS compatibility) and current enablement status.\n- Configure scoped API keys or toggle availability for **Chat** (`/`) slash autocomplete (`commands.list` with `includeSkills: true`).\n- Review learned skills synthesized by `CorySkillSynthesizerService` (`GET /api/corehub/skills/learned`) and lock validated versions (`/api/corehub/skills/lock`).\n\n## AST Skill Guard (`auditSkillSecurity`)\n\nBefore third-party or newly ingested skill code runs inside a workspace, CoreBlow inspects source files via `POST /api/corehub/skills/audit` (`auditSkillSecurity`) to detect unsafe shell execution, hidden network exfiltration, or obfuscated patterns — surfacing audit verdicts directly in the UI.\n\n## Related Documentation\n\n- [Plugin API](/api/plugin-api)\n- [Web Chat Interface](/web/chat-interface)\n- [Web Control UI](/web/web-ui)"
   },
   {
-    "title": "Web: Web Ui",
+    "title": "Web Control UI",
     "route": "/web/web-ui",
     "path": "docs/web/web-ui.md",
     "section": "web",
-    "summary": "Web interface: web ui.",
-    "content": "# Web: Web Ui\n\nWeb interface: web ui."
+    "summary": "The CoreBlow Web Control UI is a standalone browser control console bundled under `dist/control-ui/` (`pnpm ui:build` or `pnpm ui:dev` for live Vite HMR) and served directly by the Gateway on `http://127.0.0.1:18789`.",
+    "content": "# Web Control UI\n\nThe CoreBlow Web Control UI is a standalone browser control console bundled under `dist/control-ui/` (`pnpm ui:build` or `pnpm ui:dev` for live Vite HMR) and served directly by the Gateway on `http://127.0.0.1:18789`.\n\n## Opening & Authenticating Safely\n\nLaunch the dashboard directly from the terminal or open a tokenized URL cleanly:\n\n```bash\n# Open the Web Control UI with your configured gateway token\ncoreblow dashboard\n```\n\nWhen you visit `http://127.0.0.1:18789/?token=<token>` (or `#token=<token>`), the UI parses your Gateway token into `localStorage` (`coreblow.control.settings.v1`) and immediately strips `?token=` / `#token=` from the address bar via `history.replaceState` (`stripQueryTokenFromLocation`) so credentials never linger in screenshots or browser history.\n\nEach browser generates an Ed25519 device identity in `localStorage` (`coreblow.control.device.ed25519.v1`) to sign the v3 `connect` WebSocket challenge frame cleanly before receiving `hello-ok`.\n\n## Complete 14-Tab Console Navigation (`TAB_GROUPS`)\n\nEvery area of the Gateway control plane maps directly to the 14 primary tabs in `TAB_GROUPS`:\n\n| Tab Key | Label | Purpose |\n| :--- | :--- | :--- |\n| `chat` | Chat | Interactive streaming chat, model picker, Workspace Drawer, slash autocomplete, inline approvals |\n| `overview` | Overview | Runtime health, Emergency Stop, Runtime Posture chips, locale switcher, `/goal` manager |\n| `sessions` | Sessions | Active session transcripts, `per-channel-peer` scopes, compact/patch/reset controls |\n| `channels` | Channels | Channel adapter login, connection health, and per-account status |\n| `models` | Models | Provider model explorer, capability matrix, and fallback routing |\n| `mcp` | MCP | External MCP server installation, health probes, and stdio/SSE configuration |\n| `usage` | Usage | Token consumption, cache savings, cost breakdown, and model trends |\n| `cron` | Cron | Scheduled jobs, manual triggers, and execution run history |\n| `coreHub` | CoreHub | Sovereign App Storefront, consent gates, War Room, and Cory memory inspection |\n| `aiAgents` | AI Agents | Agent profiles, identity files, workspace roots, and subagent tools |\n| `skills` | Skills | Skill browser, `AST Skill Guard` verification, and enablement toggles |\n| `config` | Config | Schema-driven JSON/form editor backed by `config.get` and `config.apply` |\n| `debug` | Debug | Live `hello-ok` inspector, raw WebSocket RPC runner, and event monitor |\n| `logs` | Logs | Cursor-paginated structured Gateway JSONL log stream (`logs.tail`) |\n\n## Global Chrome, Themes & `⌘K` Command Palette\n\n- **Live Gateway Controls**: Displays live `gatewayVersion` synced from `hello-ok`, connection badge (`Gateway: Online` / `Gateway: Offline`), quick **Restart** (`gateway.restart.request`), and **Update** (`update.run`) controls.\n- **Themes**: Switch between `core`, `obsidian`, and `coredash` themes with automatic or manual light/dark polarity.\n- **Command Palette (`⌘K`)**: Jump immediately to any tab, session, or action from the keyboard.\n\n## Related Documentation\n\n- [Chat Interface](/web/chat-interface)\n- [Web Dashboard](/web/dashboard)\n- [Settings & Config UI](/web/settings-web)"
   }
 ];
 export const DOCS_CONFIG = {
@@ -5411,15 +5411,218 @@ export const DOCS_CONFIG = {
             "tab": "Gateway",
             "groups": [
               {
-                "group": "Gateway",
+                "group": "Control Plane",
                 "pages": [
                   {
                     "label": "Overview",
                     "page": "gateway/index"
                   },
                   {
+                    "label": "Gateway Architecture",
+                    "page": "gateway/overview"
+                  },
+                  {
+                    "label": "Deployment",
+                    "page": "gateway/deployment"
+                  },
+                  {
+                    "label": "Authentication",
+                    "page": "gateway/authentication-gw"
+                  },
+                  {
+                    "label": "Routing Rules",
+                    "page": "gateway/routing-rules"
+                  },
+                  {
+                    "label": "Rate Limiting",
+                    "page": "gateway/rate-limiting-gw"
+                  },
+                  {
+                    "label": "Load Balancing",
+                    "page": "gateway/load-balancing"
+                  },
+                  {
+                    "label": "Caching",
+                    "page": "gateway/caching-gw"
+                  },
+                  {
+                    "label": "Logging",
+                    "page": "gateway/logging-gw"
+                  },
+                  {
+                    "label": "Monitoring",
+                    "page": "gateway/monitoring"
+                  },
+                  {
+                    "label": "Scaling & A2A",
+                    "page": "gateway/scaling"
+                  },
+                  {
+                    "label": "Troubleshooting",
+                    "page": "gateway/troubleshooting"
+                  }
+                ]
+              },
+              {
+                "group": "Gateway Protocols & APIs",
+                "pages": [
+                  {
                     "label": "Gateway API",
                     "page": "gateway/api"
+                  },
+                  {
+                    "label": "API Reference",
+                    "page": "api-reference"
+                  },
+                  {
+                    "label": "OpenAI Compatibility",
+                    "page": "gateway/openai-compat"
+                  },
+                  {
+                    "label": "Streaming",
+                    "page": "gateway/streaming-gw"
+                  },
+                  {
+                    "label": "Webhooks",
+                    "page": "gateway/webhooks-gw"
+                  },
+                  {
+                    "label": "WebSocket API",
+                    "page": "api/websocket-api"
+                  },
+                  {
+                    "label": "REST API",
+                    "page": "api/rest-api"
+                  },
+                  {
+                    "label": "Agent API & A2A",
+                    "page": "api/agent-api"
+                  },
+                  {
+                    "label": "Admin API",
+                    "page": "api/admin-api"
+                  },
+                  {
+                    "label": "Channel API",
+                    "page": "api/channel-api"
+                  },
+                  {
+                    "label": "Extension API",
+                    "page": "api/extension-api"
+                  },
+                  {
+                    "label": "Memory API",
+                    "page": "api/memory-api"
+                  },
+                  {
+                    "label": "Plugin API",
+                    "page": "api/plugin-api"
+                  },
+                  {
+                    "label": "Provider API",
+                    "page": "api/provider-api"
+                  },
+                  {
+                    "label": "Search API",
+                    "page": "api/search-api"
+                  },
+                  {
+                    "label": "Streaming API",
+                    "page": "api/streaming-api"
+                  },
+                  {
+                    "label": "Tool API",
+                    "page": "api/tool-api"
+                  }
+                ]
+              },
+              {
+                "group": "Web Control UI",
+                "pages": [
+                  {
+                    "label": "Web Control UI",
+                    "page": "web/web-ui"
+                  },
+                  {
+                    "label": "Chat Interface",
+                    "page": "web/chat-interface"
+                  },
+                  {
+                    "label": "Dashboard & Overview",
+                    "page": "web/dashboard"
+                  },
+                  {
+                    "label": "Analytics & Usage",
+                    "page": "web/analytics-web"
+                  },
+                  {
+                    "label": "Model Explorer",
+                    "page": "web/model-explorer"
+                  },
+                  {
+                    "label": "Provider & Channel Status",
+                    "page": "web/provider-status"
+                  },
+                  {
+                    "label": "Extension & MCP Manager",
+                    "page": "web/extension-manager"
+                  },
+                  {
+                    "label": "Skill Browser",
+                    "page": "web/skill-browser"
+                  },
+                  {
+                    "label": "Settings & Cron UI",
+                    "page": "web/settings-web"
+                  },
+                  {
+                    "label": "Debug & Logs Console",
+                    "page": "web/api-playground"
+                  }
+                ]
+              },
+              {
+                "group": "Architecture & Network",
+                "pages": [
+                  {
+                    "label": "Gateway Concept",
+                    "page": "concepts/gateway"
+                  },
+                  {
+                    "label": "Middleware Concept",
+                    "page": "concepts/middleware"
+                  },
+                  {
+                    "label": "Session Management",
+                    "page": "concepts/sessions"
+                  },
+                  {
+                    "label": "Data Flow",
+                    "page": "design/data-flow"
+                  },
+                  {
+                    "label": "Message Pipeline",
+                    "page": "design/message-pipeline"
+                  },
+                  {
+                    "label": "Gateway Debugging",
+                    "page": "debug/gateway-debug"
+                  },
+                  {
+                    "label": "Network Debugging",
+                    "page": "debug/network-debug"
+                  },
+                  {
+                    "label": "Network & TLS",
+                    "page": "network"
+                  },
+                  {
+                    "label": "Proxy Configuration",
+                    "page": "proxy-config"
+                  },
+                  {
+                    "label": "Offline Mode",
+                    "page": "offline-mode"
                   }
                 ]
               }
@@ -5450,6 +5653,59 @@ export const DOCS_CONFIG = {
                   {
                     "label": "Gateway API Reference",
                     "page": "api-reference"
+                  }
+                ]
+              },
+              {
+                "group": "Protocol & Format Schemas",
+                "pages": [
+                  {
+                    "label": "Event Format",
+                    "page": "reference/event-format"
+                  },
+                  {
+                    "label": "Health Format",
+                    "page": "reference/health-format"
+                  },
+                  {
+                    "label": "Log Format",
+                    "page": "reference/log-format"
+                  },
+                  {
+                    "label": "Metrics Format",
+                    "page": "reference/metrics-format"
+                  },
+                  {
+                    "label": "Middleware Reference",
+                    "page": "reference/middleware-reference"
+                  },
+                  {
+                    "label": "Rate Limit Format",
+                    "page": "reference/rate-limit-format"
+                  },
+                  {
+                    "label": "Rate Limits Reference",
+                    "page": "reference/rate-limits-reference"
+                  },
+                  {
+                    "label": "Response Format",
+                    "page": "reference/response-format"
+                  },
+                  {
+                    "label": "HTTP Status Codes",
+                    "page": "reference/status-codes"
+                  },
+                  {
+                    "label": "Stream Format",
+                    "page": "reference/stream-format"
+                  },
+                  {
+                    "label": "Webhook Events",
+                    "page": "reference/webhook-events"
+                  },
+                  {
+                    "label": "Webhook Format",
+                    "page": "reference/webhook-format"
                   }
                 ]
               }
@@ -5604,8 +5860,67 @@ export const DOCS_CONFIG = {
     "docs/corehub/trust-model.md",
     "docs/corehub/publishing-roadmap.md",
     "docs/corehub/api.md",
+    "docs/api-reference.md",
     "docs/gateway/index.md",
+    "docs/gateway/overview.md",
     "docs/gateway/api.md",
+    "docs/gateway/deployment.md",
+    "docs/gateway/authentication-gw.md",
+    "docs/gateway/routing-rules.md",
+    "docs/gateway/rate-limiting-gw.md",
+    "docs/gateway/load-balancing.md",
+    "docs/gateway/caching-gw.md",
+    "docs/gateway/logging-gw.md",
+    "docs/gateway/monitoring.md",
+    "docs/gateway/scaling.md",
+    "docs/gateway/troubleshooting.md",
+    "docs/gateway/openai-compat.md",
+    "docs/gateway/streaming-gw.md",
+    "docs/gateway/webhooks-gw.md",
+    "docs/api/admin-api.md",
+    "docs/api/agent-api.md",
+    "docs/api/channel-api.md",
+    "docs/api/extension-api.md",
+    "docs/api/memory-api.md",
+    "docs/api/plugin-api.md",
+    "docs/api/provider-api.md",
+    "docs/api/rest-api.md",
+    "docs/api/search-api.md",
+    "docs/api/streaming-api.md",
+    "docs/api/tool-api.md",
+    "docs/api/websocket-api.md",
+    "docs/web/web-ui.md",
+    "docs/web/chat-interface.md",
+    "docs/web/dashboard.md",
+    "docs/web/analytics-web.md",
+    "docs/web/model-explorer.md",
+    "docs/web/provider-status.md",
+    "docs/web/extension-manager.md",
+    "docs/web/skill-browser.md",
+    "docs/web/settings-web.md",
+    "docs/web/api-playground.md",
+    "docs/concepts/gateway.md",
+    "docs/concepts/middleware.md",
+    "docs/concepts/sessions.md",
+    "docs/design/data-flow.md",
+    "docs/design/message-pipeline.md",
+    "docs/debug/gateway-debug.md",
+    "docs/debug/network-debug.md",
+    "docs/network.md",
+    "docs/proxy-config.md",
+    "docs/offline-mode.md",
+    "docs/reference/event-format.md",
+    "docs/reference/health-format.md",
+    "docs/reference/log-format.md",
+    "docs/reference/metrics-format.md",
+    "docs/reference/middleware-reference.md",
+    "docs/reference/rate-limit-format.md",
+    "docs/reference/rate-limits-reference.md",
+    "docs/reference/response-format.md",
+    "docs/reference/status-codes.md",
+    "docs/reference/stream-format.md",
+    "docs/reference/webhook-events.md",
+    "docs/reference/webhook-format.md",
     "docs/concepts/agents.md",
     "docs/concepts/tools.md",
     "docs/concepts/memory.md",

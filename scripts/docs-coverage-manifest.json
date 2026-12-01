@@ -28,7 +28,7 @@
     {
       "id": "gateway-web",
       "name": "Gateway Control Plane, Web Control UI & A2A",
-      "status": "in_progress",
+      "status": "enforced",
       "sourceOfTruth": [
         "webUiTabs"
       ],

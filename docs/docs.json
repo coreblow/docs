@@ -326,15 +326,218 @@
             "tab": "Gateway",
             "groups": [
               {
-                "group": "Gateway",
+                "group": "Control Plane",
                 "pages": [
                   {
                     "label": "Overview",
                     "page": "gateway/index"
                   },
                   {
+                    "label": "Gateway Architecture",
+                    "page": "gateway/overview"
+                  },
+                  {
+                    "label": "Deployment",
+                    "page": "gateway/deployment"
+                  },
+                  {
+                    "label": "Authentication",
+                    "page": "gateway/authentication-gw"
+                  },
+                  {
+                    "label": "Routing Rules",
+                    "page": "gateway/routing-rules"
+                  },
+                  {
+                    "label": "Rate Limiting",
+                    "page": "gateway/rate-limiting-gw"
+                  },
+                  {
+                    "label": "Load Balancing",
+                    "page": "gateway/load-balancing"
+                  },
+                  {
+                    "label": "Caching",
+                    "page": "gateway/caching-gw"
+                  },
+                  {
+                    "label": "Logging",
+                    "page": "gateway/logging-gw"
+                  },
+                  {
+                    "label": "Monitoring",
+                    "page": "gateway/monitoring"
+                  },
+                  {
+                    "label": "Scaling & A2A",
+                    "page": "gateway/scaling"
+                  },
+                  {
+                    "label": "Troubleshooting",
+                    "page": "gateway/troubleshooting"
+                  }
+                ]
+              },
+              {
+                "group": "Gateway Protocols & APIs",
+                "pages": [
+                  {
                     "label": "Gateway API",
                     "page": "gateway/api"
+                  },
+                  {
+                    "label": "API Reference",
+                    "page": "api-reference"
+                  },
+                  {
+                    "label": "OpenAI Compatibility",
+                    "page": "gateway/openai-compat"
+                  },
+                  {
+                    "label": "Streaming",
+                    "page": "gateway/streaming-gw"
+                  },
+                  {
+                    "label": "Webhooks",
+                    "page": "gateway/webhooks-gw"
+                  },
+                  {
+                    "label": "WebSocket API",
+                    "page": "api/websocket-api"
+                  },
+                  {
+                    "label": "REST API",
+                    "page": "api/rest-api"
+                  },
+                  {
+                    "label": "Agent API & A2A",
+                    "page": "api/agent-api"
+                  },
+                  {
+                    "label": "Admin API",
+                    "page": "api/admin-api"
+                  },
+                  {
+                    "label": "Channel API",
+                    "page": "api/channel-api"
+                  },
+                  {
+                    "label": "Extension API",
+                    "page": "api/extension-api"
+                  },
+                  {
+                    "label": "Memory API",
+                    "page": "api/memory-api"
+                  },
+                  {
+                    "label": "Plugin API",
+                    "page": "api/plugin-api"
+                  },
+                  {
+                    "label": "Provider API",
+                    "page": "api/provider-api"
+                  },
+                  {
+                    "label": "Search API",
+                    "page": "api/search-api"
+                  },
+                  {
+                    "label": "Streaming API",
+                    "page": "api/streaming-api"
+                  },
+                  {
+                    "label": "Tool API",
+                    "page": "api/tool-api"
+                  }
+                ]
+              },
+              {
+                "group": "Web Control UI",
+                "pages": [
+                  {
+                    "label": "Web Control UI",
+                    "page": "web/web-ui"
+                  },
+                  {
+                    "label": "Chat Interface",
+                    "page": "web/chat-interface"
+                  },
+                  {
+                    "label": "Dashboard & Overview",
+                    "page": "web/dashboard"
+                  },
+                  {
+                    "label": "Analytics & Usage",
+                    "page": "web/analytics-web"
+                  },
+                  {
+                    "label": "Model Explorer",
+                    "page": "web/model-explorer"
+                  },
+                  {
+                    "label": "Provider & Channel Status",
+                    "page": "web/provider-status"
+                  },
+                  {
+                    "label": "Extension & MCP Manager",
+                    "page": "web/extension-manager"
+                  },
+                  {
+                    "label": "Skill Browser",
+                    "page": "web/skill-browser"
+                  },
+                  {
+                    "label": "Settings & Cron UI",
+                    "page": "web/settings-web"
+                  },
+                  {
+                    "label": "Debug & Logs Console",
+                    "page": "web/api-playground"
+                  }
+                ]
+              },
+              {
+                "group": "Architecture & Network",
+                "pages": [
+                  {
+                    "label": "Gateway Concept",
+                    "page": "concepts/gateway"
+                  },
+                  {
+                    "label": "Middleware Concept",
+                    "page": "concepts/middleware"
+                  },
+                  {
+                    "label": "Session Management",
+                    "page": "concepts/sessions"
+                  },
+                  {
+                    "label": "Data Flow",
+                    "page": "design/data-flow"
+                  },
+                  {
+                    "label": "Message Pipeline",
+                    "page": "design/message-pipeline"
+                  },
+                  {
+                    "label": "Gateway Debugging",
+                    "page": "debug/gateway-debug"
+                  },
+                  {
+                    "label": "Network Debugging",
+                    "page": "debug/network-debug"
+                  },
+                  {
+                    "label": "Network & TLS",
+                    "page": "network"
+                  },
+                  {
+                    "label": "Proxy Configuration",
+                    "page": "proxy-config"
+                  },
+                  {
+                    "label": "Offline Mode",
+                    "page": "offline-mode"
                   }
                 ]
               }
@@ -365,6 +568,59 @@
                   {
                     "label": "Gateway API Reference",
                     "page": "api-reference"
+                  }
+                ]
+              },
+              {
+                "group": "Protocol & Format Schemas",
+                "pages": [
+                  {
+                    "label": "Event Format",
+                    "page": "reference/event-format"
+                  },
+                  {
+                    "label": "Health Format",
+                    "page": "reference/health-format"
+                  },
+                  {
+                    "label": "Log Format",
+                    "page": "reference/log-format"
+                  },
+                  {
+                    "label": "Metrics Format",
+                    "page": "reference/metrics-format"
+                  },
+                  {
+                    "label": "Middleware Reference",
+                    "page": "reference/middleware-reference"
+                  },
+                  {
+                    "label": "Rate Limit Format",
+                    "page": "reference/rate-limit-format"
+                  },
+                  {
+                    "label": "Rate Limits Reference",
+                    "page": "reference/rate-limits-reference"
+                  },
+                  {
+                    "label": "Response Format",
+                    "page": "reference/response-format"
+                  },
+                  {
+                    "label": "HTTP Status Codes",
+                    "page": "reference/status-codes"
+                  },
+                  {
+                    "label": "Stream Format",
+                    "page": "reference/stream-format"
+                  },
+                  {
+                    "label": "Webhook Events",
+                    "page": "reference/webhook-events"
+                  },
+                  {
+                    "label": "Webhook Format",
+                    "page": "reference/webhook-format"
                   }
                 ]
               }
@@ -519,8 +775,67 @@
     "docs/corehub/trust-model.md",
     "docs/corehub/publishing-roadmap.md",
     "docs/corehub/api.md",
+    "docs/api-reference.md",
     "docs/gateway/index.md",
+    "docs/gateway/overview.md",
     "docs/gateway/api.md",
+    "docs/gateway/deployment.md",
+    "docs/gateway/authentication-gw.md",
+    "docs/gateway/routing-rules.md",
+    "docs/gateway/rate-limiting-gw.md",
+    "docs/gateway/load-balancing.md",
+    "docs/gateway/caching-gw.md",
+    "docs/gateway/logging-gw.md",
+    "docs/gateway/monitoring.md",
+    "docs/gateway/scaling.md",
+    "docs/gateway/troubleshooting.md",
+    "docs/gateway/openai-compat.md",
+    "docs/gateway/streaming-gw.md",
+    "docs/gateway/webhooks-gw.md",
+    "docs/api/admin-api.md",
+    "docs/api/agent-api.md",
+    "docs/api/channel-api.md",
+    "docs/api/extension-api.md",
+    "docs/api/memory-api.md",
+    "docs/api/plugin-api.md",
+    "docs/api/provider-api.md",
+    "docs/api/rest-api.md",
+    "docs/api/search-api.md",
+    "docs/api/streaming-api.md",
+    "docs/api/tool-api.md",
+    "docs/api/websocket-api.md",
+    "docs/web/web-ui.md",
+    "docs/web/chat-interface.md",
+    "docs/web/dashboard.md",
+    "docs/web/analytics-web.md",
+    "docs/web/model-explorer.md",
+    "docs/web/provider-status.md",
+    "docs/web/extension-manager.md",
+    "docs/web/skill-browser.md",
+    "docs/web/settings-web.md",
+    "docs/web/api-playground.md",
+    "docs/concepts/gateway.md",
+    "docs/concepts/middleware.md",
+    "docs/concepts/sessions.md",
+    "docs/design/data-flow.md",
+    "docs/design/message-pipeline.md",
+    "docs/debug/gateway-debug.md",
+    "docs/debug/network-debug.md",
+    "docs/network.md",
+    "docs/proxy-config.md",
+    "docs/offline-mode.md",
+    "docs/reference/event-format.md",
+    "docs/reference/health-format.md",
+    "docs/reference/log-format.md",
+    "docs/reference/metrics-format.md",
+    "docs/reference/middleware-reference.md",
+    "docs/reference/rate-limit-format.md",
+    "docs/reference/rate-limits-reference.md",
+    "docs/reference/response-format.md",
+    "docs/reference/status-codes.md",
+    "docs/reference/stream-format.md",
+    "docs/reference/webhook-events.md",
+    "docs/reference/webhook-format.md",
     "docs/concepts/agents.md",
     "docs/concepts/tools.md",
     "docs/concepts/memory.md",
