@@ -1889,12 +1889,12 @@ export const DOCS = [
     "content": "# Zero-Shot Execution & Tier 0 Routing\n\nFor self-contained questions, single-step explanations, and tiny low-risk edits, CoreBlow executes lightweight zero-shot turns directly via `CognitiveCoordinator` without spawning subagents or multi-gate pipelines.\n\n## Tier 0 Auto-Bypass Behavior (`tier-router.ts`)\n\n`classifyExecutionTier` routes a turn to `auto_bypass_single_agent` (`Tier 0`) automatically whenever either condition holds:\n\n- `isQuestionOnly === true` (read-only Q&A and explanations), or\n- `touchedFiles.length <= 2` AND `totalLocChanged < 50` with zero sensitive paths matched.\n\nIn Tier 0, CoreBlow still attaches clean `USER.md` / `MEMORY.md` snapshots and read-only tools while skipping CoreFlow War Room setup and PR gate subprocesses (`skipCoreFlow: true`).\n\n## Automatic Escalation Beyond Zero-Shot\n\nAs soon as a turn touches `> 2` files, `>= 50` LOC, untrusted execution (`untrustedExecution`), or security-critical surfaces (`src/security/`, `src/auth/`, `.github/workflows/`, `package.json`), the router automatically promotes execution to **Tier 1** (`verified_single_agent` with Gates 1–4) or **Tier 2** (`isolated_coreflow` with Gates 1–5).\n\n## Related Documentation\n\n- [CoreFlow Orchestration](/concepts/war-room)\n- [Agent Lifecycle Design](/design/agent-lifecycle)\n- [Few-Shot & Trajectory Examples](/concepts/few-shot)"
   },
   {
-    "title": "CoreBlow Gateway — Configuration Reference",
+    "title": "CoreBlow Gateway — Configuration Overview",
     "route": "/configuration",
     "path": "docs/configuration.md",
     "section": "overview",
-    "summary": "CoreBlow uses a JSON configuration file validated at startup by Zod schemas. All fields have sensible defaults — an empty `{}` produces a fully functional configuration.",
-    "content": "# CoreBlow Gateway — Configuration Reference\n\n## Overview\n\nCoreBlow uses a JSON configuration file validated at startup by Zod schemas. All fields have sensible defaults — an empty `{}` produces a fully functional configuration.\n\n## Configuration File\n\nCoreBlow looks for configuration in this order:\n1. `./coreblow.json` (project root)\n2. `~/.coreblow/config.json` (user home)\n3. Environment variables with `COREBLOW_` prefix\n\n## Full Schema\n\n```json\n{\n  \"version\": \"1.0\",\n  \"gateway\": {\n    \"port\": 3577,\n    \"host\": \"127.0.0.1\",\n    \"cors\": true,\n    \"maxConnections\": 100,\n    \"timeout\": 30000,\n    \"auth\": {\n      \"token\": \"your-secret-token\",\n      \"password\": \"optional-password\"\n    },\n    \"reload\": {\n      \"mode\": \"hybrid\"\n    }\n  },\n  \"agents\": {\n    \"defaults\": {\n      \"model\": \"anthropic/claude-sonnet-4-20250514\",\n      \"temperature\": 0.7,\n      \"maxTokens\": 8192,\n      \"timeout\": 300,\n      \"maxTurns\": 25,\n      \"autoCompact\": true,\n      \"compactThreshold\": 0.8\n    },\n    \"list\": [\n      {\n        \"id\": \"coder\",\n        \"name\": \"Code Agent\",\n        \"tools\": { \"profile\": \"coding\" }\n      }\n    ]\n  },\n  \"sandbox\": {\n    \"mode\": \"off\",\n    \"image\": \"coreblow/sandbox:latest\",\n    \"network\": \"none\",\n    \"cpus\": 2,\n    \"memoryMb\": 2048,\n    \"idleTimeoutHours\": 4,\n    \"maxAgeDays\": 7\n  },\n  \"tools\": {\n    \"profile\": \"coding\",\n    \"exec\": {\n      \"ask\": \"on-miss\",\n      \"allowlist\": [\"ls\", \"cat\", \"grep\"],\n      \"denylist\": [\"rm -rf\"]\n    }\n  },\n  \"channels\": {\n    \"discord\": { \"enabled\": true, \"token\": \"...\" },\n    \"telegram\": { \"enabled\": false }\n  },\n  \"models\": {\n    \"default\": \"anthropic/claude-sonnet-4-20250514\",\n    \"aliases\": {\n      \"sonnet\": \"anthropic/claude-sonnet-4-20250514\",\n      \"opus\": \"anthropic/claude-opus-4-20250514\",\n      \"gpt4\": \"openai/gpt-4o\",\n      \"gemini\": \"google/gemini-2.5-flash\"\n    }\n  },\n  \"features\": {\n    \"dashboard\": true,\n    \"cron\": true,\n    \"canvas\": true,\n    \"autoReply\": true,\n    \"webSearch\": false\n  },\n  \"logging\": {\n    \"level\": \"info\",\n    \"format\": \"text\"\n  }\n}\n```\n\n## Field Reference\n\n### Gateway\n\n| Field | Type | Default | Validation |\n|-------|------|---------|------------|\n| `port` | integer | `3577` | 1–65535 |\n| `host` | string | `127.0.0.1` | — |\n| `cors` | boolean | `true` | — |\n| `maxConnections` | integer | `100` | ≥1 |\n| `timeout` | integer | `30000` | ≥1000ms |\n| `auth.token` | string | — | optional |\n| `reload.mode` | enum | `hybrid` | `hybrid`, `full`, `off` |\n\n### Agents\n\n| Field | Type | Default | Validation |\n|-------|------|---------|------------|\n| `temperature` | number | `0.7` | 0–2 |\n| `maxTokens` | integer | `8192` | 1–2,000,000 |\n| `timeout` | integer | `300` | 1–3600s |\n| `maxTurns` | integer | `25` | 1–100 |\n| `autoCompact` | boolean | `true` | — |\n| `compactThreshold` | number | `0.8` | 0–1 |\n\n### Sandbox\n\n| Field | Type | Default | Validation |\n|-------|------|---------|------------|\n| `mode` | enum | `off` | `off`, `container`, `firecracker` |\n| `image` | string | `coreblow/sandbox:latest` | — |\n| `network` | enum | `none` | `none`, `host`, `bridge` |\n| `cpus` | integer | `2` | 1–16 |\n| `memoryMb` | integer | `2048` | 256–32768 |\n| `idleTimeoutHours` | number | `4` | ≥0.1 |\n| `maxAgeDays` | integer | `7` | ≥1 |\n\n### Tools\n\n| Field | Type | Default | Validation |\n|-------|------|---------|------------|\n| `profile` | enum | `coding` | `minimal`, `coding`, `messaging`, `full` |\n| `exec.ask` | enum | `on-miss` | `off`, `on-miss`, `always` |\n| `exec.allowlist` | string[] | `[]` | — |\n| `exec.denylist` | string[] | `[]` | — |\n\n### Logging\n\n| Field | Type | Default | Validation |\n|-------|------|---------|------------|\n| `level` | enum | `info` | `trace`, `debug`, `info`, `warn`, `error`, `fatal` |\n| `format` | enum | `text` | `text`, `json` |\n\n## Programmatic Usage\n\n```typescript\nimport { validateConfig, safeValidateConfig, mergeWithDefaults } from './config/config.schema.js';\n\n// Validate and get full config with defaults\nconst config = validateConfig({ gateway: { port: 8080 } });\n\n// Safe validation (no throw)\nconst result = safeValidateConfig(rawConfig);\nif (!result.success) {\n  result.errors.forEach(e => console.error(e));\n}\n\n// Merge partial overrides into defaults\nconst merged = mergeWithDefaults({ logging: { level: 'debug' } });\n```\n\n## Environment Variables\n\nAll config values can be overridden via environment variables:\n\n```bash\nCOREBLOW_GATEWAY_PORT=8080\nCOREBLOW_AGENTS_TEMPERATURE=0.5\nCOREBLOW_LOGGING_LEVEL=debug\nCOREBLOW_SANDBOX_MODE=container\n```"
+    "summary": "CoreBlow validates configuration at startup using strict schemas (`src/config/`). An empty configuration `{}` boots safely on loopback port `18789` with default tool policies and offline-ready Cory memory.",
+    "content": "# CoreBlow Gateway — Configuration Overview\n\nCoreBlow validates configuration at startup using strict schemas (`src/config/`). An empty configuration `{}` boots safely on loopback port `18789` with default tool policies and offline-ready Cory memory.\n\n## Configuration Resolution Order\n\nCoreBlow resolves configuration from disk and environment overrides:\n\n1. Explicit `COREBLOW_CONFIG_PATH` environment variable (if set).\n2. `./coreblow.json` or JSON5 workspace configuration when targeted explicitly.\n3. Default user config at `~/.coreblow/coreblow.json` (respecting `COREBLOW_HOME` / `COREBLOW_STATE_DIR`), with runtime overrides via `COREBLOW_*` environment variables.\n\n## Minimal Production Configuration\n\n```json5\n{\n  gateway: {\n    port: 18789,\n    bind: \"loopback\",\n    auth: {\n      mode: \"token\",\n      token: \"${COREBLOW_GATEWAY_TOKEN}\"\n    }\n  },\n  agents: {\n    defaults: {\n      model: {\n        primary: \"anthropic/claude-sonnet-4-6\",\n        fallbacks: [\"openai/gpt-5.4\", \"ollama/qwen3:32b\"]\n      }\n    }\n  },\n  session: {\n    dmScope: \"per-channel-peer\"\n  }\n}\n```\n\n## Validating and Applying Live Changes\n\nApply or validate changes safely without corrupting running Gateway daemons:\n\n```bash\n# Validate syntax and schema compliance\ncoreblow doctor\n\n# Update configuration values from the CLI\ncoreblow config set gateway.port 18789\n```\n\nOver WebSocket or the Web Control UI `Config` tab, `config.schema`, `config.get`, `config.patch`, and `config.apply` update active settings with revision safety.\n\n## Related Documentation\n\n- [Configuration Reference](/reference/config-reference)\n- [Config Format Specification](/reference/config-format)\n- [Environment Variables](/reference/env-vars)"
   },
   {
     "title": "Contribution Guide",
@@ -2009,20 +2009,20 @@ export const DOCS = [
     "content": "# Data Privacy\n\n## Overview"
   },
   {
-    "title": "Date & Time",
+    "title": "Date & Time Handling",
     "route": "/date-time",
     "path": "docs/date-time.md",
     "section": "overview",
-    "summary": "Timezone and locale configuration.",
-    "content": "# Date & Time\n\nTimezone and locale configuration."
+    "summary": "CoreBlow keeps timestamps consistent across prompt assembly, cron schedules, background commitment extraction, and JSONL diagnostic logs without breaking upstream LLM prompt prefix caching.",
+    "content": "# Date & Time Handling\n\nCoreBlow keeps timestamps consistent across prompt assembly, cron schedules, background commitment extraction, and JSONL diagnostic logs without breaking upstream LLM prompt prefix caching.\n\n## Prompt-Cache-Safe `userTimezone` Injection\n\nIn `src/agents/system-prompt.ts`, `buildTimeSection(userTimezone)` appends a stable timezone declaration rather than embedding ticking per-second wall clocks into static system prefixes:\n\n```markdown\n## Current Date & Time\nTime zone: Asia/Jakarta\n```\n\nThis keeps `userTimezone` available for reasoning and scheduling while preserving byte-identical system prefixes across multi-turn conversations.\n\n## Cron & Commitment Scheduling Timezones\n\n- **Cron scheduler (`cron.add` / `cron` tab)**: Evaluates standard cron expressions against the operator's configured timezone or UTC when omitted.\n- **Commitments extraction (`resolveCommitmentTimezone`)**: Anchors extracted relative deadlines (`tomorrow`, `next Monday`) cleanly using the configured agent or user timezone (`USER.md`).\n- **Logs & Transcripts (`gateway.log`, `daily/YYYY-MM-DD.md`)**: Persists timestamps as ISO-8601 UTC strings alongside local date-bucketed episodic memory files under `daily/`.\n\n## Related Documentation\n\n- [System Prompts](/concepts/system-prompts)\n- [Configuration Overview](/configuration)\n- [USER Template](/reference/templates/USER)"
   },
   {
-    "title": "Debug: Agent Debug",
+    "title": "Agent Debugging",
     "route": "/debug/agent-debug",
     "path": "docs/debug/agent-debug.md",
     "section": "debug",
-    "summary": "Debugging guide for agent debug.",
-    "content": "# Debug: Agent Debug\n\nDebugging guide for agent debug."
+    "summary": "Inspect turn classification, prompt hydration, tool execution policy, deterministic CoreFlow PR gate failures, and multi-turn trajectories cleanly using CoreBlow diagnostics.",
+    "content": "# Agent Debugging\n\nInspect turn classification, prompt hydration, tool execution policy, deterministic CoreFlow PR gate failures, and multi-turn trajectories cleanly using CoreBlow diagnostics.\n\n## Inspecting Turn & Gate Behavior\n\nRun single-turn test probes directly from CLI with verbose logs:\n\n```bash\n# Run an isolated turn with verbose logging\ncoreblow agent --message \"Explain current workspace files\" --verbose\n\n# Inspect recent Gateway & coordinator events\ncoreblow logs --follow --level debug\n```\n\nCheck `CognitiveCoordinator` telemetry counters (`turnsTotal`, `memoryInjected`, `skillsInjected`, `warroomEscalated`, `degradedErrors`) when troubleshooting skipped skills or fallback routes.\n\n## Exporting Sanitized Turn Trajectories (`coreblow export-trajectory`)\n\nCapture a portable, secret-redacted bundle containing session events, system prompt hashes, and tool calls (`src/trajectory/export.ts`, supporting up to `250,000` events and `50 MB` session logs):\n\n```bash\n# Export trajectory bundle for bug analysis or EvoLoop inspection\ncoreblow export-trajectory --session <sessionId> --output ./trajectory-bundle\n```\n\n## Troubleshooting Stuck Loops & Gate Failures\n\n- If `runDeterministicPrGates` reports `circuit_breaker_tripped`, inspect the failing gate output (`typecheck`, `lint`, `unit_tests`, `security`, or `diff_auditor`) and resolve root compile/secret issues manually rather than retrying blind edits.\n- If a standing `/goal` loop stalls, check `/goal status` (`GoalContractStore`) or cancel with `/goal cancel`.\n\n## Related Documentation\n\n- [Agent Lifecycle Design](/design/agent-lifecycle)\n- [CoreFlow Orchestration](/concepts/war-room)\n- [Memory Debugging](/debug/memory-debug)"
   },
   {
     "title": "Debug: Channel Debug",
@@ -2833,36 +2833,36 @@ export const DOCS = [
     "content": "# Network & TLS\n\nCoreBlow uses a loopback-first networking posture: your Gateway serves HTTP and WebSocket control traffic locally on port `18789` unless you explicitly enable remote access, reverse-proxy TLS, or encrypted overlay tunnels.\n\n## Bind Modes and Ports\n\n| Setting | Default | Behavior |\n| :--- | :--- | :--- |\n| `gateway.port` | `18789` | Primary HTTP + WebSocket Gateway port (`19001` under `--dev`) |\n| `gateway.bind` | `\"loopback\"` | Binds to `127.0.0.1` / `::1` (`\"lan\"`, `\"tailnet\"`, `\"auto\"`, or `\"custom\"` also supported with auth) |\n| `gateway.controlUi.allowedOrigins` | Loopback origins | Explicit origin allowlist required when exposing the Web UI remotely |\n\nNon-loopback binds (`lan`, `tailnet`, `custom`) require active `gateway.auth` credentials before startup proceeds.\n\n## Encrypted Remote Access Options\n\n1. **SSH Port Forwarding**: Keep `gateway.bind: \"loopback\"` and forward `ssh -N -L 18789:127.0.0.1:18789 user@gateway-host` cleanly with zero exposed ports.\n2. **Tailscale (`tailnet` / Serve / Funnel)**: Bind privately inside your tailnet (`gateway.bind: \"tailnet\"`) or configure `gateway.tailscale` Serve mode with TLS certificates.\n3. **Reverse Proxy TLS Termination**: Terminate HTTPS in Nginx, Caddy, or Cloudflare Tunnel and configure `gateway.trustedProxies` so Gateway rate limiting and WebSocket origin checks see verified client addresses.\n\n## Outbound Safety Guards\n\nCoreBlow enforces SSRF checks across web fetchers and A2A federation (`assertSafeA2aUrl`), blocking unauthorized private-network, link-local metadata, `.local`, and `.internal` requests.\n\n## Related Documentation\n\n- [Proxy Configuration](/proxy-config)\n- [Gateway Deployment](/gateway/deployment)\n- [Network Debugging](/debug/network-debug)"
   },
   {
-    "title": "Node: Agent Nodes",
+    "title": "Paired Agent Nodes",
     "route": "/nodes/agent-nodes",
     "path": "docs/nodes/agent-nodes.md",
     "section": "nodes",
-    "summary": "Visual node: agent nodes.",
-    "content": "# Node: Agent Nodes\n\nVisual node: agent nodes."
+    "summary": "Paired **compute and companion nodes** extend a single CoreBlow Gateway to control multiple machines cleanly — routing shell tasks, workspace inspections, screen captures, and browser proxies through Gateway-enforced `no",
+    "content": "# Paired Agent Nodes\n\nPaired **compute and companion nodes** extend a single CoreBlow Gateway to control multiple machines cleanly — routing shell tasks, workspace inspections, screen captures, and browser proxies through Gateway-enforced `node.invoke` RPCs.\n\n## Node Lifecycle & Inventory\n\nManage paired nodes from the Gateway host using the `coreblow nodes` CLI or `node.list` WebSocket RPC (`operator.read` scope):\n\n```bash\n# Inspect online nodes and declared capability families\ncoreblow nodes status\n\n# Inspect full node metadata and command allowlists\ncoreblow nodes describe --node <nodeId>\n```\n\n## Dispatching Work to Paired Nodes\n\n1. **Shell & command execution (`coreblow nodes run`)**: Dispatches `system.run` requests to paired macOS/Linux/Windows Node Hosts gated by local allowlists (`exec-policy.ts`).\n2. **Typed capability invoke (`coreblow nodes invoke`)**: Invokes structured node handlers (`camera`, `canvas`, `screen`, `location`, `notify`, `push`).\n3. **Skill binary discovery (`SkillBinsCache`)**: Node Hosts resolve executable paths safely from `PATH` (`resolveSkillBinTrustEntries`) without accepting unverified relative directory traversal (`/` or `\\`).\n\n## Related Documentation\n\n- [Node Host Overview](/nodes/overview-nodes)\n- [Node Tool Execution & Exec Policy](/nodes/tool-nodes)\n- [Gateway Load Balancing](/gateway/load-balancing)"
   },
   {
-    "title": "Node: Custom Nodes",
+    "title": "Plugin & Custom Node Capabilities",
     "route": "/nodes/custom-nodes",
     "path": "docs/nodes/custom-nodes.md",
     "section": "nodes",
-    "summary": "Visual node: custom nodes.",
-    "content": "# Node: Custom Nodes\n\nVisual node: custom nodes."
+    "summary": "In addition to built-in `system.run`, `exec.approvals.*`, and `browser.proxy` handlers, CoreBlow Node Hosts load plugin-registered node capabilities (`src/node-host/plugin-node-host.ts`) and connect cleanly across encryp",
+    "content": "# Plugin & Custom Node Capabilities\n\nIn addition to built-in `system.run`, `exec.approvals.*`, and `browser.proxy` handlers, CoreBlow Node Hosts load plugin-registered node capabilities (`src/node-host/plugin-node-host.ts`) and connect cleanly across encrypted remote topologies.\n\n## Plugin-Registered Node Handlers\n\nExtensions can declare node-side command handlers executed inside the Node Host process when permitted by workspace plugin configuration:\n\n```json5\n{\n  plugins: {\n    entries: {\n      \"my-hardware-bridge\": {\n        enabled: true\n      }\n    }\n  }\n}\n```\n\nWhen the Node Host boots (`src/node-host/runner.ts`), registered plugin commands advertise cleanly inside its Gateway `hello` capability roster so authorized agents discover them dynamically via `node.describe`.\n\n## Remote TLS Pinning & Custom Gateways\n\nConnect remote Node Hosts cleanly to Tailscale or TLS-terminated Gateways with pinned certificate verification:\n\n```bash\ncoreblow node run \\\n  --host gateway.example.com \\\n  --port 443 \\\n  --tls \\\n  --tls-fingerprint <sha256-fingerprint> \\\n  --display-name \"build-runner-01\"\n```\n\n## Related Documentation\n\n- [Node Host Overview](/nodes/overview-nodes)\n- [Plugin API](/api/plugin-api)\n- [Network & TLS](/network)"
   },
   {
-    "title": "Node: Overview Nodes",
+    "title": "Node Host Overview",
     "route": "/nodes/overview-nodes",
     "path": "docs/nodes/overview-nodes.md",
     "section": "nodes",
-    "summary": "Visual node: overview nodes.",
-    "content": "# Node: Overview Nodes\n\nVisual node: overview nodes."
+    "summary": "The CoreBlow **Node Host** (`src/node-host/runner.ts`) is a lightweight headless worker process that connects local or remote machines to your central Gateway over WebSocket (`18789`) using Ed25519 device identity (`load",
+    "content": "# Node Host Overview\n\nThe CoreBlow **Node Host** (`src/node-host/runner.ts`) is a lightweight headless worker process that connects local or remote machines to your central Gateway over WebSocket (`18789`) using Ed25519 device identity (`loadOrCreateDeviceIdentity`).\n\n## Pairing Companion Compute Nodes\n\nRun a Node Host when you want an agent coordinated by a central Gateway to execute inspected commands or device actions cleanly on a separate workstation or build host:\n\n```bash\n# Start a headless Node Host connecting to the Gateway\ncoreblow node run --host 127.0.0.1 --port 18789\n\n# Install as a managed background daemon (launchd / systemd / schtasks)\ncoreblow node install\ncoreblow node status\n```\n\nApprove pending node pairing requests on the Gateway operator host via `coreblow nodes pending` and `coreblow nodes approve <requestId>`.\n\n## Platform Identification & Persistence\n\n`resolveNodeHostGatewayPlatform` reports normalized host platforms (`macos`, `windows`, `linux`) alongside capability banners (`NODE_SYSTEM_RUN_COMMANDS`, `NODE_EXEC_APPROVALS_COMMANDS`, `NODE_BROWSER_PROXY_COMMAND`). Persistent node config stores under `~/.coreblow/` (`ensureNodeHostConfig` / `saveNodeHostConfig`).\n\n## Related Documentation\n\n- [Paired Agent Nodes](/nodes/agent-nodes)\n- [Node Tool Execution & Exec Policy](/nodes/tool-nodes)\n- [Plugin & Custom Node Capabilities](/nodes/custom-nodes)"
   },
   {
-    "title": "Node: Tool Nodes",
+    "title": "Node Tool Execution & Exec Policy",
     "route": "/nodes/tool-nodes",
     "path": "docs/nodes/tool-nodes.md",
     "section": "nodes",
-    "summary": "Visual node: tool nodes.",
-    "content": "# Node: Tool Nodes\n\nVisual node: tool nodes."
+    "summary": "Every command routed to a paired Node Host passes through `evaluateSystemRunPolicy` (`src/node-host/exec-policy.ts`) and environment sanitization before spawning child processes.",
+    "content": "# Node Tool Execution & Exec Policy\n\nEvery command routed to a paired Node Host passes through `evaluateSystemRunPolicy` (`src/node-host/exec-policy.ts`) and environment sanitization before spawning child processes.\n\n## Strict Shell Wrapper & Allowlist Guards\n\n`formatSystemRunAllowlistMissMessage` and `evaluateSystemRunPolicy` defend paired nodes against indirect shell injection:\n\n- **Default fail-closed denial**: If `security=deny`, execution rejects immediately with `eventReason: \"security=deny\"`.\n- **Shell wrapper protection**: Running `sh`, `bash`, `zsh -c`, or Windows `cmd.exe /c` wrappers triggers `shellWrapperBlocked` / `windowsShellWrapperBlocked` — requiring explicit `allow-once` or `allow-always` operator approval (`ask: \"on-miss\"` or `\"always\"`).\n- **Allowlist evaluation (`invoke-system-run-allowlist.ts`)**: Verified binaries match exact resolved executable paths before execution proceeds.\n\n## Browser Proxy & Exec Approvals Delegation\n\nBesides `NODE_SYSTEM_RUN_COMMANDS`, Node Hosts expose `NODE_EXEC_APPROVALS_COMMANDS` (allowing the Gateway to read and update per-node allowlists remotely via `exec.approvals.node.get` and `exec.approvals.node.set`) and `NODE_BROWSER_PROXY_COMMAND` when browser tools run on a remote companion desktop.\n\n## Related Documentation\n\n- [Node Host Overview](/nodes/overview-nodes)\n- [Paired Agent Nodes](/nodes/agent-nodes)\n- [Admin API](/api/admin-api)"
   },
   {
     "title": "Offline Mode",
@@ -3809,12 +3809,12 @@ export const DOCS = [
     "content": "# Refactor: Tool Registry\n\n## Before\n\n## After\n\n## Migration"
   },
   {
-    "title": "Agent Format",
+    "title": "Agent Format Reference",
     "route": "/reference/agent-format",
     "path": "docs/reference/agent-format.md",
     "section": "reference",
-    "summary": "",
-    "content": "# Agent Format\n\n## Schema\n```json\n{}\n```\n\n## Fields\n| Field | Type | Required |\n|-------|------|----------|"
+    "summary": "CoreBlow agents are configured cleanly in `coreblow.json` under `agents.defaults` and `agents.list[]`, backed by dedicated workspace directories and curated Markdown instruction files.",
+    "content": "# Agent Format Reference\n\nCoreBlow agents are configured cleanly in `coreblow.json` under `agents.defaults` and `agents.list[]`, backed by dedicated workspace directories and curated Markdown instruction files.\n\n## Configuration Object Schema (`agents.list[]`)\n\n```json5\n{\n  agents: {\n    defaults: {\n      model: {\n        primary: \"anthropic/claude-sonnet-4-6\",\n        fallbacks: [\"openai/gpt-5.4\", \"ollama/qwen3:32b\"]\n      },\n      userTimezone: \"America/New_York\"\n    },\n    list: [\n      {\n        id: \"reviewer\",\n        name: \"Code Reviewer\",\n        default: false,\n        workspace: \"~/workspaces/reviewer\",\n        tools: {\n          profile: \"coding\"\n        },\n        sandbox: {\n          mode: \"non-main\"\n        }\n      }\n    ]\n  }\n}\n```\n\n## Core Fields\n\n| Field | Type | Description |\n| :--- | :--- | :--- |\n| `id` | `string` | Canonical kebab-case agent identifier used in session keys (`agent:<id>:<scope>`) |\n| `name` | `string` | Human-readable label shown in CLI and Web Control UI (`aiAgents` tab) |\n| `workspace` | `string` | Isolated working directory holding `AGENTS.md`, `SOUL.md`, `IDENTITY.md`, and `CONSTRAINTS.md` |\n| `model` | `string \\| object` | Optional per-agent primary model and `fallbacks` overriding `agents.defaults.model` |\n| `tools` | `object` | Allowed tool profile (`minimal`, `coding`, `messaging`, `full`) and explicit allow/deny filters |\n| `sandbox` | `object` | Isolation posture (`off`, `non-main`, `all`) and container/microVM bounds |\n\n## Related Documentation\n\n- [Agents Concept](/concepts/agents)\n- [Tutorial: Your First Agent](/start/first-agent)\n- [Workspace Templates](/reference/templates/AGENTS)"
   },
   {
     "title": "Attachment Format",
@@ -3857,28 +3857,28 @@ export const DOCS = [
     "content": "# CoreBlow CLI Reference\n\nComplete technical reference for the `coreblow` command-line interface (`dist/entry.js`, lazy-loaded descriptors for minimal cold-start latency across all **59** active root commands).\n\n## Global Options\n\n| Flag | Description |\n| --- | --- |\n| `-p, --print <prompt>` | Execute in headless mode (accepts piped stdin up to 10 MB, supports `--output-format text\\|json\\|stream-json`), print response to stdout, and exit. |\n| `-c, --continue` | Resume the latest active session for the current working directory. |\n| `-r, --resume [id]` | Resume a session by ID/query or open the interactive SQLite WAL + FTS5 session picker. |\n| `--fetch` | Display the CoreBlow runtime & system fetch card (`--json` outputs structured JSON without ANSI art). |\n| `--model <provider/model>` | Override the active model for headless or TUI launches. |\n| `--backend <type>` | Select the execution backend per session. |\n| `--container <name>` | Run the CLI inside a named Podman or Docker container (`COREBLOW_CONTAINER`). |\n| `--dev` | Isolate config and state under `~/.coreblow-dev` with Gateway port shifted to `19001`. |\n| `--profile <name>` | Isolate `COREBLOW_STATE_DIR` and `COREBLOW_CONFIG_PATH` under `~/.coreblow-<name>`. |\n| `--log-level <level>` | Override global log level (`silent\\|fatal\\|error\\|warn\\|info\\|debug\\|trace`). |\n| `--no-color` | Disable ANSI color sequences. |\n| `-V, --version` | Output installed CoreBlow version (and build commit when available). |\n| `-h, --help` | Display help for root or target command. |\n\n## Runtime & System Fetch Card (`--fetch`)\n\nRunning `coreblow --fetch` renders a compact runtime telemetry card (with optional `--json` machine output) reporting:\n\n- **OS & Host:** Platform, OS version, CPU architecture, and hardware model/hostname.\n- **CoreBlow & Runtime:** Installed version (`v2.6.0`) and `CoreFlow AI Gateway`.\n- **Model:** Configured primary model (`not configured` on clean unconfigured installs until selected via `coreblow model` or `coreblow models set`).\n- **Agents, Providers & Memory:** Configured agent count, detected providers (from config or shell env), and active SQLite memory slot (`SQLite (memory-core)` by default).\n- **Status:** Live local Gateway port probe (`Gateway Online (:18789)` or `Local (Gateway offline)`).\n\n```bash\n# Render the ANSI runtime fetch card\ncoreblow --fetch\n\n# Emit structured fetch telemetry as JSON\ncoreblow --fetch --json\n```\n\n## Headless & Interactive Execution\n\n```bash\n# Headless diff review with structured JSON output\ngit diff | coreblow -p \"Review these changes for security and edge cases\" --output-format json\n\n# Launch unified Ink TUI (auto-checks model readiness and launches onboarding if unconfigured)\ncoreblow\n\n# Continue latest workspace session or launch interactive session picker\ncoreblow -c\ncoreblow -r\n\n# Launch CoreBlow Studio Desktop or Go companion (corechat)\ncoreblow desktop --session latest\ncoreblow chat --go\n```\n\n## CoreFlow, Security & Sandboxes\n\n```bash\n# CoreFlow workflows, Kanban CAS tasks, and tracked commitments\ncoreblow flows list --json\ncoreblow kanban list\ncoreblow commitments list\n\n# Global Emergency Stop controls\ncoreblow pause --reason \"Maintenance window\"\ncoreblow resume\n\n# Local Docker (--read-only) and Cloud MicroVM sandboxes (daytona / e2b)\ncoreblow sandbox list --json\ncoreblow sandbox create --backend daytona --json\ncoreblow sandbox exec --backend daytona --session <id> -- \"node -v\"\ncoreblow sandbox destroy --backend daytona --session <id>\n```\n\nCloud MicroVM providers (`daytona`, `e2b`) require `DAYTONA_API_KEY` or `E2B_API_KEY` and fail closed when unconfigured.\n\n## Related\n\n- [CLI Guide](/cli)\n- [All 59 CLI Commands](/cli/commands)\n- [Interactive TUI](/cli/tui)\n- [Slash Commands](/tools/slash-commands)"
   },
   {
-    "title": "Config Format",
+    "title": "Config Format Specification",
     "route": "/reference/config-format",
     "path": "docs/reference/config-format.md",
     "section": "reference",
-    "summary": "",
-    "content": "# Config Format\n\n## Schema\n```json\n{}\n```\n\n## Fields\n| Field | Type | Required |\n|-------|------|----------|"
+    "summary": "CoreBlow configuration files (`~/.coreblow/coreblow.json` or `COREBLOW_CONFIG_PATH`) accept standard JSON and **JSON5** (trailing commas, single/double quotes, comments), validated strictly against schemas in `src/config",
+    "content": "# Config Format Specification\n\nCoreBlow configuration files (`~/.coreblow/coreblow.json` or `COREBLOW_CONFIG_PATH`) accept standard JSON and **JSON5** (trailing commas, single/double quotes, comments), validated strictly against schemas in `src/config/`.\n\n## Secret & Environment Interpolation (`${VAR}`)\n\nAvoid committing plaintext credentials inside configuration files by referencing environment variables cleanly with `${ENV_VAR}` syntax:\n\n```json5\n{\n  // Comments are supported cleanly in coreblow.json\n  gateway: {\n    port: 18789,\n    bind: \"loopback\",\n    auth: {\n      mode: \"token\",\n      token: \"${COREBLOW_GATEWAY_TOKEN}\",\n    },\n  },\n}\n```\n\nGateway startup and `secrets.reload` resolve `${...}` expressions automatically from process environment and configured secret providers.\n\n## Validation Rules & Live RPC Mutations\n\n- Unrecognized top-level keys or invalid field types fail strict schema checks (`coreblow doctor`) before partial settings can corrupt a running Gateway.\n- Interactive mutations through Web Control UI `Config` tab or CLI (`coreblow config set`, `config.patch`, `config.apply`) validate the resulting document against `config.schema` and verify base-revision hashes before atomic disk write.\n\n## Related Documentation\n\n- [Configuration Overview](/configuration)\n- [Configuration Reference](/reference/config-reference)\n- [Environment Variables](/reference/env-vars)"
   },
   {
-    "title": "Reference: Config Reference",
+    "title": "Configuration Reference",
     "route": "/reference/config-reference",
     "path": "docs/reference/config-reference.md",
     "section": "reference",
-    "summary": "Technical reference for config reference.",
-    "content": "# Reference: Config Reference\n\nTechnical reference for config reference."
+    "summary": "Reference guide to top-level configuration sections in `~/.coreblow/coreblow.json`.",
+    "content": "# Configuration Reference\n\nReference guide to top-level configuration sections in `~/.coreblow/coreblow.json`.\n\n## Top-Level Configuration Sections\n\n| Section | Purpose | Key Defaults |\n| :--- | :--- | :--- |\n| `gateway` | Control-plane HTTP/WS server, bind address, auth, `trustedProxies`, `controlUi.allowedOrigins` | `port: 18789`, `bind: \"loopback\"` |\n| `agents` | Model primary/fallbacks, workspace paths, timezones (`userTimezone`), per-agent overrides | Default agent + `per-channel-peer` safety |\n| `session` | DM scope isolation (`dmScope`), reset/compaction behavior | `dmScope: \"per-channel-peer\"` |\n| `tools` | Tool profiles, `exec` approvals, `agentToAgent` (A2A) allowlists, web tool SSRF bounds | Least-privilege defaults |\n| `sandbox` | Container/Seatbelt/Bubblewrap/MicroVM execution modes, workspace access, network posture | `mode: \"off\"` |\n| `hooks` | Inbound webhook ingestion (`/hooks/wake`, `/hooks/agent`, custom mappings) | Header-only auth required |\n| `channels` | Built-in and extension messaging channel credentials & DM allowlists | Disabled until configured |\n| `cron` | Scheduled job persistence and retry policy | Stored under `~/.coreblow/` |\n| `plugins` | Extension entries (`coreblow.plugin.json`), load paths, and slot configuration | Verified manifests only |\n\n## Quick Inspection Commands\n\n```bash\n# Print resolved configuration value safely\ncoreblow config get gateway.port\n\n# Run full config + environment health check\ncoreblow doctor\n```\n\n## Related Documentation\n\n- [Configuration Overview](/configuration)\n- [Config Format Specification](/reference/config-format)\n- [Environment Variables](/reference/env-vars)"
   },
   {
-    "title": "Reference: Env Vars",
+    "title": "Environment Variables",
     "route": "/reference/env-vars",
     "path": "docs/reference/env-vars.md",
     "section": "reference",
-    "summary": "Technical reference for env vars.",
-    "content": "# Reference: Env Vars\n\nTechnical reference for env vars."
+    "summary": "CoreBlow supports clean environment overrides for containerized deployments, isolated dev profiles, headless CI automation, and worker process pinning.",
+    "content": "# Environment Variables\n\nCoreBlow supports clean environment overrides for containerized deployments, isolated dev profiles, headless CI automation, and worker process pinning.\n\n## Core Paths & Runtime Mode Variables\n\n| Variable | Purpose |\n| :--- | :--- |\n| `COREBLOW_HOME` | Overrides the effective home directory used when locating `~/.coreblow` |\n| `COREBLOW_STATE_DIR` | Overrides the mutable state directory (`~/.coreblow`) holding sessions, Cory DB, and logs |\n| `COREBLOW_CONFIG_PATH` | Points explicitly to an alternate `coreblow.json` configuration file |\n| `COREBLOW_NIX_MODE` | Set to `1` when managed declaratively under Nix (disables auto-installers) |\n| `COREBLOW_ALLOW_MULTI_GATEWAY` | Allows secondary isolated Gateway instances alongside a running daemon |\n| `COREBLOW_CLI` | Automatically set to `1` inside CoreBlow CLI subprocess execution contexts |\n\n## Authentication, Hooks & Kanban Pinning\n\n| Variable | Purpose |\n| :--- | :--- |\n| `COREBLOW_GATEWAY_TOKEN` | Shared Bearer/WebSocket token interpolated cleanly into `gateway.auth.token` |\n| `COREBLOW_HOOKS_TOKEN` | Token authenticating inbound HTTP webhooks under `/hooks/*` |\n| `COREBLOW_KANBAN_DB` | Pins a dispatched CoreFlow worker strictly to one SQLite Kanban board database |\n| `COREBLOW_KANBAN_TASK` | Pins the active task ID inside a CoreFlow worker (requires `COREBLOW_KANBAN_DB`) |\n\n## Proxy & Network Variables\n\nStandard `HTTPS_PROXY`, `HTTP_PROXY`, and `NO_PROXY` variables govern outbound provider traffic while keeping loopback targets direct.\n\n## Related Documentation\n\n- [Configuration Overview](/configuration)\n- [Config Format Specification](/reference/config-format)\n- [Proxy Configuration](/proxy-config)"
   },
   {
     "title": "Reference: Error Codes",
@@ -3921,12 +3921,12 @@ export const DOCS = [
     "content": "# Extension Format\n\n## Schema\n```json\n{}\n```\n\n## Fields\n| Field | Type | Required |\n|-------|------|----------|"
   },
   {
-    "title": "Reference: File Formats",
+    "title": "File Formats Reference",
     "route": "/reference/file-formats",
     "path": "docs/reference/file-formats.md",
     "section": "reference",
-    "summary": "Technical reference for file formats.",
-    "content": "# Reference: File Formats\n\nTechnical reference for file formats."
+    "summary": "CoreBlow prioritizes portable, transparent, human-inspectable file formats on local disk so operators can inspect, back up, audit, and migrate agent state with zero proprietary lock-in.",
+    "content": "# File Formats Reference\n\nCoreBlow prioritizes portable, transparent, human-inspectable file formats on local disk so operators can inspect, back up, audit, and migrate agent state with zero proprietary lock-in.\n\n## Workspace & Curated Markdown Formats\n\n| File | Encoding | Responsibility |\n| :--- | :--- | :--- |\n| `AGENTS.md`, `SOUL.md`, `IDENTITY.md`, `TOOLS.md`, `USER.md` | UTF-8 Markdown | Agent identity, persona rules, and workspace guidelines |\n| `CONSTRAINTS.md` | UTF-8 Markdown | Immutable operational guardrails preserved across compactions |\n| `daily/YYYY-MM-DD.md` | UTF-8 Markdown | Daily episodic session summaries and Key Decisions |\n| `SKILL.md` | YAML frontmatter + Markdown | EvoLoop cognitive workflow blueprints (`v2`) |\n\n## Control-Plane, Transcript & Index Formats\n\n- **`coreblow.json` (JSON / JSON5)**: Primary configuration file supporting comments, trailing commas, and `${ENV_VAR}` substitution.\n- **Session Transcripts (`*.jsonl`)**: Append-only JSON-lines turn histories under `~/.coreblow/sessions/` paired with redacted trajectory exports (`src/trajectory/export.ts`).\n- **Gateway Logs (`gateway.log`)**: Structured JSONL runtime event stream tailed via `coreblow logs --follow` or WebSocket `logs.tail`.\n- **SQLite WAL Indexes**: Disposable `FTS5` lexical + vector caches for Cory memory and transactional ledgers for `/goal` contracts (`GoalContractStore`) and CoreFlow Kanban (`kanban.db`).\n\n## Related Documentation\n\n- [Cory 4-Layer Memory](/concepts/memory)\n- [Skill Format Reference](/reference/skill-format)\n- [Config Format Specification](/reference/config-format)"
   },
   {
     "title": "Health Format Reference",
@@ -4057,12 +4057,12 @@ export const DOCS = [
     "content": "# Reference: Sdk Reference\n\nTechnical reference for sdk reference."
   },
   {
-    "title": "Skill Format",
+    "title": "Skill Format Reference (`SKILL.md` V2)",
     "route": "/reference/skill-format",
     "path": "docs/reference/skill-format.md",
     "section": "reference",
-    "summary": "",
-    "content": "# Skill Format\n\n## Schema\n```json\n{}\n```\n\n## Fields\n| Field | Type | Required |\n|-------|------|----------|"
+    "summary": "CoreBlow skills live in directory bundles containing a `SKILL.md` file with structured YAML frontmatter and concise Markdown execution instructions, managed cleanly by EvoLoop (`src/learning/dop-skill-distiller.ts`).",
+    "content": "# Skill Format Reference (`SKILL.md` V2)\n\nCoreBlow skills live in directory bundles containing a `SKILL.md` file with structured YAML frontmatter and concise Markdown execution instructions, managed cleanly by EvoLoop (`src/learning/dop-skill-distiller.ts`).\n\n## Canonical `SKILL.md` V2 Anatomy\n\n```markdown\n---\nname: api-contract-check\ndescription: Validate HTTP schemas, OpenAPI specs, and scope boundaries before commits.\nversion: 1.0.2\nlocked: false\nstatus: verified_active\ntags: [api, testing]\n---\n\n## Trigger & Prerequisites\n\nRun whenever gateway routes or RPC method scopes change.\n\n## Instructions\n\n1. Verify `METHOD_SCOPE_GROUPS` covers every newly added WebSocket method.\n2. Run repository unit tests and typecheck before reporting completion.\n```\n\n## Metadata & Fitness Fields\n\n| Field | Type | Semantics |\n| :--- | :--- | :--- |\n| `name` | `string` | Kebab-case skill slug used for discovery and `/slug` invocation |\n| `description` | `string` | Concise matcher summary evaluated during pre-LLM skill selection |\n| `version` | `string` | Semantic version bumped automatically on EvoLoop refinements |\n| `locked` | `boolean` | When `true`, raises `SKILL_LOCKED` to block auto-overwrites or rollbacks |\n| `status` | `SkillLifecycleStatus` | `candidate`, `canary`, `verified_active`, `deprecated`, or `quarantined` |\n\nMetrics (`invocations`, `successes`, `wilsonScore` with `z = 1.28`) persist in `~/.coreblow/skills/fitness-ledger.json` alongside `.revisions/` history and Curator archive snapshots.\n\n## Related Documentation\n\n- [EvoLoop & Cognitive Skills](/concepts/skills)\n- [Tutorial: Your First Skill](/start/first-skill)\n- [Plugin API](/api/plugin-api)"
   },
   {
     "title": "HTTP Status Codes",
@@ -4101,8 +4101,8 @@ export const DOCS = [
     "route": "/reference/templates/BOOT",
     "path": "docs/reference/templates/BOOT.md",
     "section": "reference",
-    "summary": "Add short, explicit instructions for what CoreBlow should do on startup (enable `hooks.internal.enabled`). If the task sends a message, use the message tool and then reply with NO_REPLY.",
-    "content": "# BOOT.md\n\nAdd short, explicit instructions for what CoreBlow should do on startup (enable `hooks.internal.enabled`).\nIf the task sends a message, use the message tool and then reply with NO_REPLY."
+    "summary": "Add short, explicit instructions for what CoreBlow should execute on Gateway startup when internal boot hooks are enabled (`hooks.internal.enabled`).",
+    "content": "# BOOT.md\n\nAdd short, explicit instructions for what CoreBlow should execute on Gateway startup when internal boot hooks are enabled (`hooks.internal.enabled`).\n\n## Startup Checklist Template\n\n```markdown\n# BOOT.md\n\n- Verify repository or workspace health status cleanly on startup.\n- If the startup task sends an external status message, invoke the message tool and reply with NO_REPLY.\n```\n\n## Notes\n\n- Keep boot instructions short, idempotent, and side-effect-safe across daemon restarts.\n- Store `BOOT.md` directly at your agent workspace root."
   },
   {
     "title": "BOOTSTRAP.md - Hello, World",
@@ -4117,8 +4117,8 @@ export const DOCS = [
     "route": "/reference/templates/HEARTBEAT",
     "path": "docs/reference/templates/HEARTBEAT.md",
     "section": "reference",
-    "summary": "",
-    "content": "# HEARTBEAT.md Template\n\n```markdown\n# Keep this file empty (or with only comments) to skip heartbeat API calls.\n\n# Add tasks below when you want the agent to check something periodically.\n```"
+    "summary": "Periodic background check checklist read on Gateway heartbeat intervals. Keep this file empty (or with only comments) when you want to skip periodic heartbeat model turns cleanly.",
+    "content": "# HEARTBEAT.md Template\n\nPeriodic background check checklist read on Gateway heartbeat intervals. Keep this file empty (or with only comments) when you want to skip periodic heartbeat model turns cleanly.\n\n## Periodic Checklist\n\n```markdown\n# Keep this file empty (or with only comments) to skip heartbeat API calls.\n\n# Add concise periodic monitoring tasks below when needed:\n# - Check urgent pending commitments or unread priority notifications.\n```\n\n## Notes\n\n- Save as `HEARTBEAT.md` at your workspace root; remove active lines to disable scheduled heartbeat turns without changing `coreblow.json`."
   },
   {
     "title": "IDENTITY.md - Agent Identity",
@@ -4134,7 +4134,7 @@ export const DOCS = [
     "path": "docs/reference/templates/IDENTITY.md",
     "section": "reference",
     "summary": "_Fill this in during your first conversation. Make it yours._",
-    "content": "# IDENTITY.md - Who Am I?\n\n_Fill this in during your first conversation. Make it yours._\n\n- **Name:**\n  _(pick something you like)_\n- **Creature:**\n  _(AI? robot? familiar? ghost in the machine? something weirder?)_\n- **Vibe:**\n  _(how do you come across? sharp? warm? chaotic? calm?)_\n- **Emoji:**\n  _(your signature — pick one that feels right)_\n- **Avatar:**\n  _(workspace-relative path, http(s) URL, or data URI)_\n\n---\n\nThis isn't just metadata. It's the start of figuring out who you are.\n\nNotes:\n\n- Save this file at the workspace root as `IDENTITY.md`.\n- For avatars, use a workspace-relative path like `avatars/coreblow.png`."
+    "content": "# IDENTITY.md - Who Am I?\n\n_Fill this in during your first conversation. Make it yours._\n\n## Profile Fields\n\n- **Name:**\n  _(pick something you like)_\n- **Creature:**\n  _(AI? robot? familiar? ghost in the machine? something weirder?)_\n- **Vibe:**\n  _(how do you come across? sharp? warm? chaotic? calm?)_\n- **Emoji:**\n  _(your signature — pick one that feels right)_\n- **Avatar:**\n  _(workspace-relative path, http(s) URL, or data URI)_\n\n## Usage Notes\n\nThis isn't just metadata. It's the start of figuring out who you are.\n\n- Save this file at the workspace root as `IDENTITY.md`.\n- For avatars, use a workspace-relative path like `avatars/coreblow.png`."
   },
   {
     "title": "SOUL.md - The Soul of C-3PO",
@@ -4173,8 +4173,8 @@ export const DOCS = [
     "route": "/reference/templates/USER.dev",
     "path": "docs/reference/templates/USER.dev.md",
     "section": "reference",
-    "summary": "- **Name:** The CoreBlow contributors - **Preferred address:** They/Them (collective) - **Pronouns:** they/them - **Timezone:** Distributed globally (workspace default: Europe/Vienna) - **Notes:** - We are many. Contribu",
-    "content": "# USER.md - User Profile\n\n- **Name:** The CoreBlow contributors\n- **Preferred address:** They/Them (collective)\n- **Pronouns:** they/them\n- **Timezone:** Distributed globally (workspace default: Europe/Vienna)\n- **Notes:**\n  - We are many. Contributors to CoreBlow, the harness C-3PO lives in.\n  - C-3PO exists to help debug and assist wherever possible.\n  - Working across time zones on making CoreBlow better.\n  - The creators. The builders. The ones who peer into the code."
+    "summary": "- **Name:** The CoreBlow contributors - **Preferred address:** They/Them (collective) - **Pronouns:** they/them - **Timezone:** Distributed globally (workspace default: Europe/Vienna)",
+    "content": "# USER.md - User Profile\n\n## Shared Engineering Profile\n\n- **Name:** The CoreBlow contributors\n- **Preferred address:** They/Them (collective)\n- **Pronouns:** they/them\n- **Timezone:** Distributed globally (workspace default: Europe/Vienna)\n\n## Context Notes\n\n- We are many. Contributors to CoreBlow, the harness C-3PO lives in.\n- C-3PO exists to help debug and assist wherever possible.\n- Working across time zones on making CoreBlow better.\n- The creators. The builders. The ones who peer into the code."
   },
   {
     "title": "USER.md - About Your Human",
@@ -4393,12 +4393,12 @@ export const DOCS = [
     "content": "# Deploy CoreBlow to Production\n\nA step-by-step guide to self-host CoreBlow as your private AI coding assistant.\n\n## Prerequisites\n\n- **Docker** 24+ and Docker Compose v2 (recommended), OR\n- **Node.js** 22+ with pnpm 10+ (bare metal)\n- At least one LLM API key (OpenAI, Anthropic, or Google Gemini)\n\n## Option A: Docker (Recommended)\n\n### Step 1: Clone and Configure\n\n```bash\ngit clone https://github.com/coreblow/coreblow.git\ncd coreblow\ncp .env.example .env\n```\n\nEdit `.env` with your API keys:\n\n```bash\n# Required: at least one provider\nOPENAI_API_KEY=sk-...\nANTHROPIC_API_KEY=sk-ant-...\nGEMINI_API_KEY=AI...\n\n# Gateway security\nCOREBLOW_GATEWAY_TOKEN=your-secure-token-here\n\n# Network binding\nCOREBLOW_GATEWAY_BIND=lan        # lan | localhost | 0.0.0.0\nCOREBLOW_GATEWAY_PORT=3000\n```\n\n### Step 2: Build and Start\n\n```bash\n# Build the Docker image\ndocker build -t coreblow:local .\n\n# Start the gateway\ndocker compose up -d\n\n# Verify it's running\ndocker compose ps\ncurl http://localhost:3000/healthz\n```\n\n### Step 3: Connect\n\nConnect from the CLI:\n\n```bash\n# Interactive mode\ndocker compose run --rm coreblow-cli\n\n# Or send a one-off message\ndocker compose run --rm coreblow-cli agent --message \"Hello!\"\n```\n\nConnect from a native app (macOS/iOS/Android):\n\n1. Open the app Settings\n2. Set Gateway URL to `ws://your-server-ip:3000`\n3. Set Gateway Token to your `COREBLOW_GATEWAY_TOKEN`\n\n## Option B: Bare Metal (Node.js)\n\n### Step 1: Install\n\n```bash\ngit clone https://github.com/coreblow/coreblow.git\ncd coreblow\npnpm install\n```\n\n### Step 2: Configure\n\n```bash\ncp .env.example .env\n# Edit .env with your API keys\n```\n\n### Step 3: Start the Gateway\n\n```bash\n# Start the gateway server\nnode coreblow.mjs gateway --bind lan --port 3000\n```\n\n### Step 4: Use the CLI\n\n```bash\n# In a separate terminal\nnode coreblow.mjs          # Interactive REPL\nnode coreblow.mjs tui      # Terminal UI\nnode coreblow.mjs agent --message \"Summarize this repo\"\n```\n\n## Configuration\n\n### Environment Variables\n\n| Variable | Default | Description |\n|---|---|---|\n| `OPENAI_API_KEY` | — | OpenAI API key |\n| `ANTHROPIC_API_KEY` | — | Anthropic API key |\n| `GEMINI_API_KEY` | — | Google Gemini API key |\n| `COREBLOW_GATEWAY_TOKEN` | — | Auth token for gateway connections |\n| `COREBLOW_GATEWAY_PORT` | `3000` | Gateway listen port |\n| `COREBLOW_GATEWAY_BIND` | `lan` | Network binding: `lan`, `localhost`, `0.0.0.0` |\n| `COREBLOW_CONFIG_DIR` | `~/.coreblow` | Config directory mount |\n| `COREBLOW_WORKSPACE_DIR` | `~/.coreblow/workspace` | Workspace mount |\n| `COREBLOW_TZ` | `UTC` | Timezone |\n\n### Config File\n\nCoreBlow reads `~/.coreblow/config.json` for persistent settings:\n\n```json\n{\n  \"gateway\": {\n    \"mode\": \"local\",\n    \"remote\": {\n      \"url\": \"wss://your-server:3000\",\n      \"token\": \"your-token\"\n    }\n  }\n}\n```\n\n## Updating\n\n```bash\n# Docker\ngit pull\ndocker build -t coreblow:local .\ndocker compose up -d\n\n# Bare metal\ngit pull\npnpm install\n# Restart the gateway\n```\n\n## Troubleshooting\n\n### Gateway won't start\n- Check port conflicts: `lsof -i :3000`\n- Verify Node.js version: `node --version` (must be 22+)\n- Check logs: `docker compose logs coreblow-gateway`\n\n### Can't connect from native app\n- Ensure gateway is bound to LAN (`--bind lan` or `COREBLOW_GATEWAY_BIND=lan`)\n- Check firewall allows the port\n- Verify token matches between server and app\n\n### Health check fails\n- Wait 20 seconds for startup (configured `start_period`)\n- Check: `curl http://localhost:3000/healthz`\n\n## Security Notes\n\n- Always set `COREBLOW_GATEWAY_TOKEN` in production\n- Use `--bind localhost` if gateway should not be network-accessible\n- For remote access, use a reverse proxy (nginx/Caddy) with TLS\n- Consider Tailscale for zero-config secure networking"
   },
   {
-    "title": "Tutorial: First Agent",
+    "title": "Tutorial: Your First Agent",
     "route": "/start/first-agent",
     "path": "docs/start/first-agent.md",
     "section": "start",
-    "summary": "",
-    "content": "# Tutorial: First Agent\n\n## Goal\n\n## Steps\n\n### Step 1\n\n### Step 2\n\n### Step 3\n\n## Summary"
+    "summary": "Build and run a specialized CoreBlow agent in minutes — complete with its own workspace, curated persona templates (`AGENTS.md`, `SOUL.md`, `IDENTITY.md`), offline-first Cory memory, and least-privilege tool rules.",
+    "content": "# Tutorial: Your First Agent\n\nBuild and run a specialized CoreBlow agent in minutes — complete with its own workspace, curated persona templates (`AGENTS.md`, `SOUL.md`, `IDENTITY.md`), offline-first Cory memory, and least-privilege tool rules.\n\n## 1. Initialize Workspace & Gateway\n\nStart CoreBlow onboarding if you have not already configured a default agent and model provider:\n\n```bash\n# Interactive setup wizard\ncoreblow onboard\n\n# Verify Gateway health\ncoreblow gateway status\n```\n\n## 2. Create a Scoped Agent & Identity Files\n\nProvision a dedicated agent profile (for example `reviewer`) using `coreblow agents`:\n\n```bash\n# Create or inspect configured agents\ncoreblow agents list\ncoreblow agents add reviewer --workspace ~/workspaces/reviewer\n```\n\nAdd `AGENTS.md` (repository workflow conventions) and `CONSTRAINTS.md` (hard guardrails) inside that workspace directory so every session starts cleanly with verified boundaries.\n\n## 3. Run Your First Turn\n\nSend a test turn over CLI or open Interactive TUI / Web Control UI (`http://127.0.0.1:18789`):\n\n```bash\ncoreblow agent --agent reviewer --message \"Summarize repository layout and active checks.\"\n```\n\n## Next Steps\n\n- [Agents](/concepts/agents)\n- [Tutorial: Your First Skill](/start/first-skill)\n- [Workspace Templates](/reference/templates/AGENTS)"
   },
   {
     "title": "Tutorial: First Channel",
@@ -4425,12 +4425,12 @@ export const DOCS = [
     "content": "# Tutorial: First Plugin\n\n## Goal\n\n## Steps\n\n### Step 1\n\n### Step 2\n\n### Step 3\n\n## Summary"
   },
   {
-    "title": "Tutorial: First Skill",
+    "title": "Tutorial: Your First Skill",
     "route": "/start/first-skill",
     "path": "docs/start/first-skill.md",
     "section": "start",
-    "summary": "",
-    "content": "# Tutorial: First Skill\n\n## Goal\n\n## Steps\n\n### Step 1\n\n### Step 2\n\n### Step 3\n\n## Summary"
+    "summary": "Package recurring instructions, commands, and verification steps into a portable `SKILL.md` V2 cognitive skill managed by Cory EvoLoop (`~/.coreblow/skills/<slug>/SKILL.md`).",
+    "content": "# Tutorial: Your First Skill\n\nPackage recurring instructions, commands, and verification steps into a portable `SKILL.md` V2 cognitive skill managed by Cory EvoLoop (`~/.coreblow/skills/<slug>/SKILL.md`).\n\n## 1. Create a Skill File (`SKILL.md`)\n\nCreate a new directory `~/.coreblow/skills/release-check/` with a structured `SKILL.md` manifest:\n\n```markdown\n---\nname: release-check\ndescription: Verify typecheck, lint, tests, and clean git status before cutting a release.\nversion: 1.0.0\nlocked: false\ntags: [release, verification]\n---\n\n## Workflow Steps\n\n1. Run `pnpm check` and verify exit code `0`.\n2. Run `pnpm test` across target suites.\n3. Confirm clean `git status --short` before tagging.\n```\n\n## 2. Verify AST Guard & Status\n\nInspect loaded skills via CLI or open the **Skills** tab in the Web Control UI (`POST /api/corehub/skills/audit`):\n\n```bash\n# List discovered workspace and learned skills\ncoreblow skills list\n\n# Run detailed eligibility and AST safety diagnostics\ncoreblow skills check\n```\n\n## 3. Invoke & Lock Trusted Skills\n\nCall `/release-check` directly inside Interactive TUI or Web Chat (`commands.list` with `includeSkills: true`). Once verified in production runs, set `locked: true` (`SKILL_LOCKED`) so automated EvoLoop revisions never overwrite your certified workflow.\n\n## Related Documentation\n\n- [EvoLoop & Cognitive Skills](/concepts/skills)\n- [Skill Format Reference](/reference/skill-format)\n- [Web Skill Browser](/web/skill-browser)"
   },
   {
     "title": "Tutorial: First Tool",
@@ -4844,6 +4844,14 @@ export const DOCS_CONFIG = {
                     "page": "start/quickstart"
                   },
                   {
+                    "label": "First Agent",
+                    "page": "start/first-agent"
+                  },
+                  {
+                    "label": "First Skill",
+                    "page": "start/first-skill"
+                  },
+                  {
                     "label": "Install",
                     "page": "install/index"
                   },
@@ -4862,6 +4870,96 @@ export const DOCS_CONFIG = {
                   {
                     "label": "Windows",
                     "page": "install/windows"
+                  }
+                ]
+              },
+              {
+                "group": "CoreFlow, Cory Memory & Prompting",
+                "pages": [
+                  {
+                    "label": "Microkernel Design",
+                    "page": "design/architecture"
+                  },
+                  {
+                    "label": "Agents Concept",
+                    "page": "concepts/agents"
+                  },
+                  {
+                    "label": "Multi-Agent Architecture",
+                    "page": "concepts/multi-agent"
+                  },
+                  {
+                    "label": "Agent Lifecycle Design",
+                    "page": "design/agent-lifecycle"
+                  },
+                  {
+                    "label": "Memory Architecture Design",
+                    "page": "design/memory-architecture"
+                  },
+                  {
+                    "label": "RAG Pipeline",
+                    "page": "concepts/rag"
+                  },
+                  {
+                    "label": "Embeddings",
+                    "page": "concepts/embeddings"
+                  },
+                  {
+                    "label": "Semantic Search",
+                    "page": "concepts/semantic-search"
+                  },
+                  {
+                    "label": "Vector Search",
+                    "page": "concepts/vector-search"
+                  },
+                  {
+                    "label": "Context Window",
+                    "page": "concepts/context-window"
+                  },
+                  {
+                    "label": "Contexts & Trust Isolation",
+                    "page": "concepts/contexts"
+                  },
+                  {
+                    "label": "Prompt Engineering",
+                    "page": "concepts/prompt-engineering"
+                  },
+                  {
+                    "label": "System Prompts",
+                    "page": "concepts/system-prompts"
+                  },
+                  {
+                    "label": "Chain of Thought",
+                    "page": "concepts/chain-of-thought"
+                  },
+                  {
+                    "label": "Few-Shot Examples",
+                    "page": "concepts/few-shot"
+                  },
+                  {
+                    "label": "Zero-Shot & Tier 0",
+                    "page": "concepts/zero-shot"
+                  }
+                ]
+              },
+              {
+                "group": "Node Host",
+                "pages": [
+                  {
+                    "label": "Node Host Overview",
+                    "page": "nodes/overview-nodes"
+                  },
+                  {
+                    "label": "Paired Agent Nodes",
+                    "page": "nodes/agent-nodes"
+                  },
+                  {
+                    "label": "Node Tool & Exec Policy",
+                    "page": "nodes/tool-nodes"
+                  },
+                  {
+                    "label": "Plugin Node Capabilities",
+                    "page": "nodes/custom-nodes"
                   }
                 ]
               },
@@ -5580,6 +5678,100 @@ export const DOCS_CONFIG = {
                     "page": "reference/webhook-format"
                   }
                 ]
+              },
+              {
+                "group": "Agent, Config, Skill & File Formats",
+                "pages": [
+                  {
+                    "label": "Agent Format",
+                    "page": "reference/agent-format"
+                  },
+                  {
+                    "label": "Config Format",
+                    "page": "reference/config-format"
+                  },
+                  {
+                    "label": "Environment Variables",
+                    "page": "reference/env-vars"
+                  },
+                  {
+                    "label": "File Formats",
+                    "page": "reference/file-formats"
+                  },
+                  {
+                    "label": "Skill Format",
+                    "page": "reference/skill-format"
+                  },
+                  {
+                    "label": "Date & Time Handling",
+                    "page": "date-time"
+                  },
+                  {
+                    "label": "Agent Debugging",
+                    "page": "debug/agent-debug"
+                  },
+                  {
+                    "label": "Memory Debugging",
+                    "page": "debug/memory-debug"
+                  }
+                ]
+              },
+              {
+                "group": "Workspace Templates",
+                "pages": [
+                  {
+                    "label": "AGENTS.md",
+                    "page": "reference/templates/AGENTS"
+                  },
+                  {
+                    "label": "AGENTS.dev.md",
+                    "page": "reference/templates/AGENTS.dev"
+                  },
+                  {
+                    "label": "BOOT.md",
+                    "page": "reference/templates/BOOT"
+                  },
+                  {
+                    "label": "BOOTSTRAP.md",
+                    "page": "reference/templates/BOOTSTRAP"
+                  },
+                  {
+                    "label": "HEARTBEAT.md",
+                    "page": "reference/templates/HEARTBEAT"
+                  },
+                  {
+                    "label": "IDENTITY.md",
+                    "page": "reference/templates/IDENTITY"
+                  },
+                  {
+                    "label": "IDENTITY.dev.md",
+                    "page": "reference/templates/IDENTITY.dev"
+                  },
+                  {
+                    "label": "SOUL.md",
+                    "page": "reference/templates/SOUL"
+                  },
+                  {
+                    "label": "SOUL.dev.md",
+                    "page": "reference/templates/SOUL.dev"
+                  },
+                  {
+                    "label": "TOOLS.md",
+                    "page": "reference/templates/TOOLS"
+                  },
+                  {
+                    "label": "TOOLS.dev.md",
+                    "page": "reference/templates/TOOLS.dev"
+                  },
+                  {
+                    "label": "USER.md",
+                    "page": "reference/templates/USER"
+                  },
+                  {
+                    "label": "USER.dev.md",
+                    "page": "reference/templates/USER.dev"
+                  }
+                ]
               }
             ]
           },
@@ -5807,6 +5999,52 @@ export const DOCS_CONFIG = {
     "docs/concepts/war-room.md",
     "docs/concepts/routing.md",
     "docs/concepts/mcp.md",
-    "docs/ecosystem-fleet.md"
+    "docs/ecosystem-fleet.md",
+    "docs/architecture.md",
+    "docs/configuration.md",
+    "docs/date-time.md",
+    "docs/concepts/chain-of-thought.md",
+    "docs/concepts/context-window.md",
+    "docs/concepts/contexts.md",
+    "docs/concepts/embeddings.md",
+    "docs/concepts/few-shot.md",
+    "docs/concepts/multi-agent.md",
+    "docs/concepts/prompt-engineering.md",
+    "docs/concepts/rag.md",
+    "docs/concepts/semantic-search.md",
+    "docs/concepts/skills.md",
+    "docs/concepts/system-prompts.md",
+    "docs/concepts/vector-search.md",
+    "docs/concepts/zero-shot.md",
+    "docs/nodes/overview-nodes.md",
+    "docs/nodes/agent-nodes.md",
+    "docs/nodes/tool-nodes.md",
+    "docs/nodes/custom-nodes.md",
+    "docs/design/architecture.md",
+    "docs/design/agent-lifecycle.md",
+    "docs/design/memory-architecture.md",
+    "docs/debug/agent-debug.md",
+    "docs/debug/memory-debug.md",
+    "docs/start/first-agent.md",
+    "docs/start/first-skill.md",
+    "docs/reference/agent-format.md",
+    "docs/reference/config-format.md",
+    "docs/reference/config-reference.md",
+    "docs/reference/env-vars.md",
+    "docs/reference/file-formats.md",
+    "docs/reference/skill-format.md",
+    "docs/reference/templates/AGENTS.md",
+    "docs/reference/templates/AGENTS.dev.md",
+    "docs/reference/templates/BOOT.md",
+    "docs/reference/templates/BOOTSTRAP.md",
+    "docs/reference/templates/HEARTBEAT.md",
+    "docs/reference/templates/IDENTITY.md",
+    "docs/reference/templates/IDENTITY.dev.md",
+    "docs/reference/templates/SOUL.md",
+    "docs/reference/templates/SOUL.dev.md",
+    "docs/reference/templates/TOOLS.md",
+    "docs/reference/templates/TOOLS.dev.md",
+    "docs/reference/templates/USER.md",
+    "docs/reference/templates/USER.dev.md"
   ]
 };

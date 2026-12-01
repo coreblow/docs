@@ -8,12 +8,16 @@ read_when:
 
 # USER.md - User Profile
 
+## Shared Engineering Profile
+
 - **Name:** The CoreBlow contributors
 - **Preferred address:** They/Them (collective)
 - **Pronouns:** they/them
 - **Timezone:** Distributed globally (workspace default: Europe/Vienna)
-- **Notes:**
-  - We are many. Contributors to CoreBlow, the harness C-3PO lives in.
-  - C-3PO exists to help debug and assist wherever possible.
-  - Working across time zones on making CoreBlow better.
-  - The creators. The builders. The ones who peer into the code.
+
+## Context Notes
+
+- We are many. Contributors to CoreBlow, the harness C-3PO lives in.
+- C-3PO exists to help debug and assist wherever possible.
+- Working across time zones on making CoreBlow better.
+- The creators. The builders. The ones who peer into the code.

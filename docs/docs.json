@@ -73,6 +73,14 @@
                     "page": "start/quickstart"
                   },
                   {
+                    "label": "First Agent",
+                    "page": "start/first-agent"
+                  },
+                  {
+                    "label": "First Skill",
+                    "page": "start/first-skill"
+                  },
+                  {
                     "label": "Install",
                     "page": "install/index"
                   },
@@ -91,6 +99,96 @@
                   {
                     "label": "Windows",
                     "page": "install/windows"
+                  }
+                ]
+              },
+              {
+                "group": "CoreFlow, Cory Memory & Prompting",
+                "pages": [
+                  {
+                    "label": "Microkernel Design",
+                    "page": "design/architecture"
+                  },
+                  {
+                    "label": "Agents Concept",
+                    "page": "concepts/agents"
+                  },
+                  {
+                    "label": "Multi-Agent Architecture",
+                    "page": "concepts/multi-agent"
+                  },
+                  {
+                    "label": "Agent Lifecycle Design",
+                    "page": "design/agent-lifecycle"
+                  },
+                  {
+                    "label": "Memory Architecture Design",
+                    "page": "design/memory-architecture"
+                  },
+                  {
+                    "label": "RAG Pipeline",
+                    "page": "concepts/rag"
+                  },
+                  {
+                    "label": "Embeddings",
+                    "page": "concepts/embeddings"
+                  },
+                  {
+                    "label": "Semantic Search",
+                    "page": "concepts/semantic-search"
+                  },
+                  {
+                    "label": "Vector Search",
+                    "page": "concepts/vector-search"
+                  },
+                  {
+                    "label": "Context Window",
+                    "page": "concepts/context-window"
+                  },
+                  {
+                    "label": "Contexts & Trust Isolation",
+                    "page": "concepts/contexts"
+                  },
+                  {
+                    "label": "Prompt Engineering",
+                    "page": "concepts/prompt-engineering"
+                  },
+                  {
+                    "label": "System Prompts",
+                    "page": "concepts/system-prompts"
+                  },
+                  {
+                    "label": "Chain of Thought",
+                    "page": "concepts/chain-of-thought"
+                  },
+                  {
+                    "label": "Few-Shot Examples",
+                    "page": "concepts/few-shot"
+                  },
+                  {
+                    "label": "Zero-Shot & Tier 0",
+                    "page": "concepts/zero-shot"
+                  }
+                ]
+              },
+              {
+                "group": "Node Host",
+                "pages": [
+                  {
+                    "label": "Node Host Overview",
+                    "page": "nodes/overview-nodes"
+                  },
+                  {
+                    "label": "Paired Agent Nodes",
+                    "page": "nodes/agent-nodes"
+                  },
+                  {
+                    "label": "Node Tool & Exec Policy",
+                    "page": "nodes/tool-nodes"
+                  },
+                  {
+                    "label": "Plugin Node Capabilities",
+                    "page": "nodes/custom-nodes"
                   }
                 ]
               },
@@ -623,6 +721,100 @@
                     "page": "reference/webhook-format"
                   }
                 ]
+              },
+              {
+                "group": "Agent, Config, Skill & File Formats",
+                "pages": [
+                  {
+                    "label": "Agent Format",
+                    "page": "reference/agent-format"
+                  },
+                  {
+                    "label": "Config Format",
+                    "page": "reference/config-format"
+                  },
+                  {
+                    "label": "Environment Variables",
+                    "page": "reference/env-vars"
+                  },
+                  {
+                    "label": "File Formats",
+                    "page": "reference/file-formats"
+                  },
+                  {
+                    "label": "Skill Format",
+                    "page": "reference/skill-format"
+                  },
+                  {
+                    "label": "Date & Time Handling",
+                    "page": "date-time"
+                  },
+                  {
+                    "label": "Agent Debugging",
+                    "page": "debug/agent-debug"
+                  },
+                  {
+                    "label": "Memory Debugging",
+                    "page": "debug/memory-debug"
+                  }
+                ]
+              },
+              {
+                "group": "Workspace Templates",
+                "pages": [
+                  {
+                    "label": "AGENTS.md",
+                    "page": "reference/templates/AGENTS"
+                  },
+                  {
+                    "label": "AGENTS.dev.md",
+                    "page": "reference/templates/AGENTS.dev"
+                  },
+                  {
+                    "label": "BOOT.md",
+                    "page": "reference/templates/BOOT"
+                  },
+                  {
+                    "label": "BOOTSTRAP.md",
+                    "page": "reference/templates/BOOTSTRAP"
+                  },
+                  {
+                    "label": "HEARTBEAT.md",
+                    "page": "reference/templates/HEARTBEAT"
+                  },
+                  {
+                    "label": "IDENTITY.md",
+                    "page": "reference/templates/IDENTITY"
+                  },
+                  {
+                    "label": "IDENTITY.dev.md",
+                    "page": "reference/templates/IDENTITY.dev"
+                  },
+                  {
+                    "label": "SOUL.md",
+                    "page": "reference/templates/SOUL"
+                  },
+                  {
+                    "label": "SOUL.dev.md",
+                    "page": "reference/templates/SOUL.dev"
+                  },
+                  {
+                    "label": "TOOLS.md",
+                    "page": "reference/templates/TOOLS"
+                  },
+                  {
+                    "label": "TOOLS.dev.md",
+                    "page": "reference/templates/TOOLS.dev"
+                  },
+                  {
+                    "label": "USER.md",
+                    "page": "reference/templates/USER"
+                  },
+                  {
+                    "label": "USER.dev.md",
+                    "page": "reference/templates/USER.dev"
+                  }
+                ]
               }
             ]
           },
@@ -850,6 +1042,52 @@
     "docs/concepts/war-room.md",
     "docs/concepts/routing.md",
     "docs/concepts/mcp.md",
-    "docs/ecosystem-fleet.md"
+    "docs/ecosystem-fleet.md",
+    "docs/architecture.md",
+    "docs/configuration.md",
+    "docs/date-time.md",
+    "docs/concepts/chain-of-thought.md",
+    "docs/concepts/context-window.md",
+    "docs/concepts/contexts.md",
+    "docs/concepts/embeddings.md",
+    "docs/concepts/few-shot.md",
+    "docs/concepts/multi-agent.md",
+    "docs/concepts/prompt-engineering.md",
+    "docs/concepts/rag.md",
+    "docs/concepts/semantic-search.md",
+    "docs/concepts/skills.md",
+    "docs/concepts/system-prompts.md",
+    "docs/concepts/vector-search.md",
+    "docs/concepts/zero-shot.md",
+    "docs/nodes/overview-nodes.md",
+    "docs/nodes/agent-nodes.md",
+    "docs/nodes/tool-nodes.md",
+    "docs/nodes/custom-nodes.md",
+    "docs/design/architecture.md",
+    "docs/design/agent-lifecycle.md",
+    "docs/design/memory-architecture.md",
+    "docs/debug/agent-debug.md",
+    "docs/debug/memory-debug.md",
+    "docs/start/first-agent.md",
+    "docs/start/first-skill.md",
+    "docs/reference/agent-format.md",
+    "docs/reference/config-format.md",
+    "docs/reference/config-reference.md",
+    "docs/reference/env-vars.md",
+    "docs/reference/file-formats.md",
+    "docs/reference/skill-format.md",
+    "docs/reference/templates/AGENTS.md",
+    "docs/reference/templates/AGENTS.dev.md",
+    "docs/reference/templates/BOOT.md",
+    "docs/reference/templates/BOOTSTRAP.md",
+    "docs/reference/templates/HEARTBEAT.md",
+    "docs/reference/templates/IDENTITY.md",
+    "docs/reference/templates/IDENTITY.dev.md",
+    "docs/reference/templates/SOUL.md",
+    "docs/reference/templates/SOUL.dev.md",
+    "docs/reference/templates/TOOLS.md",
+    "docs/reference/templates/TOOLS.dev.md",
+    "docs/reference/templates/USER.md",
+    "docs/reference/templates/USER.dev.md"
   ]
 }
