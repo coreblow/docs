@@ -1,136 +1,46 @@
-# CoreBlow Gateway — Security Model
+---
+title: CoreBlow Security Model
+description: Multi-layered trust architecture covering OWASP ASI01-ASI10, Trust Zones 0/1/2, Persistent RBAC, Encrypted Credential Vault, Emergency Stop, and Sandboxing.
+---
 
-## Overview
+# CoreBlow Security Model
 
-CoreBlow implements a defense-in-depth security model with multiple overlapping protection layers. Every user input passes through sanitization, content filtering, and optional sandbox isolation before reaching agent execution.
+CoreBlow builds zero-trust isolation directly into the Gateway microkernel (`src/security/` and `src/sandbox/`), protecting operator credentials, local filesystems, and external messaging surfaces.
 
-## Security Architecture
+## Defense-in-Depth Pipeline
 
-```
-             User Input
-                 │
-         ┌───────▼───────┐
-         │ Input Sanitizer│ ← XSS, SQL Injection, Command Injection
-         └───────┬───────┘
-         ┌───────▼───────┐
-         │ Rate Limiter   │ ← Token Bucket per-key limiting
-         └───────┬───────┘
-         ┌───────▼───────┐
-         │ RBAC Check     │ ← Role-based permission enforcement
-         └───────┬───────┘
-         ┌───────▼───────┐
-         │ Guardrails     │ ← Toxicity + Bias + PII + Content filter
-         └───────┬───────┘
-         ┌───────▼───────┐
-         │ Sandbox        │ ← Docker / Native process isolation
-         └───────┬───────┘
-                 │
-           Agent Execution
-```
-
-## Components
-
-### 1. Input Sanitizer (`security/input-sanitizer.ts`)
-
-Protects against injection attacks at the boundary:
-
-| Attack Type | Protection |
-|-------------|-----------|
-| XSS | HTML tag stripping with optional allowlist |
-| SQL Injection | Pattern detection for `DROP`, `UNION SELECT`, `OR 1=1` |
-| Command Injection | Shell metacharacter + dangerous command detection |
-| Path Traversal | `../` stripping, null byte removal |
-| URL Injection | Protocol blocking (`javascript:`, `data:`, `file:`) |
-
-**Functions:**
-- `sanitizeText(input, options)` — Strip HTML, path traversal, null bytes
-- `sanitizeShellArg(input)` — Single-quote wrapping for safe shell use
-- `sanitizePath(input)` — Remove traversal sequences
-- `sanitizeUrl(url)` — Block dangerous protocols
-- `detectInjection(input)` — Multi-vector injection detection
-- `sanitizeObject(obj)` — Recursive deep sanitization
-
-### 2. Guardrails Engine (`security/guardrails.ts`)
-
-Unified safety pipeline with configurable enforcement policies:
-
-**Policies:**
-| Policy | Toxicity | Bias | PII | Content | Behavior |
-|--------|----------|------|-----|---------|----------|
-| `strict` | Block (0.3) | Block (0.3) | Block + Mask | Block | Maximum safety |
-| `standard` | Block (0.5) | Monitor (0.4) | Mask only | Block | Balanced |
-| `permissive` | Monitor (0.7) | Monitor (0.6) | Mask only | Monitor | Minimal blocking |
-| `monitor` | Log (0.5) | Log (0.4) | Log only | Log | Observation only |
-
-**Sub-detectors:**
-- **ToxicityDetector**: Multi-category scoring (insult, threat, sexual, hate_speech, harassment, spam, violence, self_harm, dangerous_content)
-- **BiasDetector**: Gender, racial, age, disability bias detection with recommendations
-- **PIIScanner**: Email, phone, SSN, credit card, IP detection with masking
-- **ContentFilter**: Violation detection with severity classification
-
-### 3. RBAC System (`security/rbac.ts`)
-
-Role-based access control with hierarchical inheritance:
-
-```
-owner (wildcard: *.*)
-  └── admin (agents.rwe, channels.rw, config.rw, users.r)
-       └── user (agents.re, channels.r)
-            └── guest (agents.r)
+```text
+  Inbound Request / Turn (Zone 0 Public | Zone 1 Authenticated | Zone 2 Operator)
+         │
+         ▼
+  1. Gateway Auth, Origin Check & Auth Rate Limiter (trustedProxies deny-by-default)
+         │
+         ▼
+  2. Persistent SQLite WAL RBAC (rbac.db, mode 0600, fail-closed on corruption)
+         │
+         ▼
+  3. OWASP ASI01-ASI10 Guardrails & Emergency Stop Gate (coreblow pause / resume)
+         │
+         ▼
+  4. Tool Policy, Exec Approvals & Sandboxed Runtime (Seatbelt / bwrap / Docker / MicroVM)
+         │
+         ▼
+  5. Secret Redactor & Tamper-Evident Audit Logger (0600 hash-chained logs)
 ```
 
-**Features:**
-- Built-in roles: `owner`, `admin`, `user`, `guest`
-- Custom role creation with permission grants
-- Role inheritance (e.g., `moderator` inherits from `user`)
-- Multi-role assignment per user
-- Circular inheritance protection
+## Trust Zones (`src/security/trust-zones.ts`)
 
-### 4. Rate Limiting (`security/token-bucket.ts`)
+- **Zone `0` (`public`)**: Group chats, unverified webhooks, and external web content; cannot silently mutate private Cory `USER.md` / durable `MEMORY.md` layers or promote EvoLoop skills.
+- **Zone `1` (`authenticated`)**: Known paired peers isolated by `dmScope: "per-channel-peer"` with read/write policies bounded by configured tool profiles.
+- **Zone `2` (`operator`)**: Local CLI, authenticated Control UI sessions, and approved nodes permitted to apply config (`operator.admin`), manage checkpoints (`/rollback`), and resolve execution approvals.
 
-Token bucket algorithm for per-key rate limiting:
+## Emergency Stop & Pre-Mutation Checkpoints
 
-- Configurable capacity and refill rates
-- Per-key isolation (user-level, API-key-level)
-- Burst handling with configurable maximums
-- Wait time calculation for retry-after headers
-- Stats tracking (consumed, rejected)
+- **Emergency Stop (`src/security/emergency-stop.ts`)**: `coreblow pause` (or Control UI E-Stop) atomically halts ReAct tool loops and agent execution across the Gateway until `coreblow resume`.
+- **Checkpoint Manager (`src/security/checkpoint-manager.ts`)**: Captures file hashes and backups before `write_file`/`patch`/`multi_patch`, supporting instant `/rollback`.
 
-### 5. Sandbox (`security/sandbox.ts`)
+## Related Documentation
 
-Process isolation for command execution:
-
-- **Docker mode**: Full container isolation with resource limits
-- **Native mode**: Process-level isolation with command blocklist
-- **Blocked commands**: `rm -rf /`, `mkfs`, `dd`, `shutdown`, `reboot`, fork bombs
-- Configurable timeout, memory limit, and network access
-
-### 6. Audit Logging (`security/audit-logger.ts`)
-
-Comprehensive audit trail:
-- All security decisions logged with timestamps
-- Configurable retention periods
-- Query interface for compliance reporting
-
-## Zod Validation Schemas
-
-Runtime validation is enforced at all API boundaries:
-
-| Schema | File | Coverage |
-|--------|------|----------|
-| Config | `config/config.schema.ts` | Gateway, agents, sandbox, tools, channels, models, features, logging |
-| Plugin | `plugins/manifest.schema.ts` | Name, version (semver), permissions, tools, hooks, commands |
-| API | `gateway/api.schema.ts` | ChatCompletion, session, cron, exec approval, health |
-| Webhook | `channels/webhook.schema.ts` | Telegram, Discord, Slack, WhatsApp, generic |
-
-## Security Test Coverage
-
-| Suite | Tests | Coverage |
-|-------|-------|----------|
-| Guardrails Pipeline | 18 | All policies, PII types, batch, stats |
-| PII Scanner Deep | 19 | Email, phone, SSN, CC, IP, custom, masking |
-| Input Sanitizer | 28 | XSS, SQLi, CMDi, path, URL, shell, math |
-| RBAC | 13 | Hierarchy, inheritance, multi-role, revoke |
-| Toxicity & Bias | 18 | Detection, severity, thresholds, batch |
-| Rate Limiter | 15 | Bucket, refill, burst, per-key, stats |
-| **Total** | **111** | |
+- [Security Design Model](/design/security-model)
+- [Guardrails & OWASP ASI01–ASI10](/concepts/guardrails)
+- [Execution Sandboxing](/security/sandboxing)

@@ -1,6 +1,11 @@
+---
+title: Tools & Security Scanning Guide
+description: Complete guide to CoreBlow's ToolRegistry, ToolExecutor, TypeScript AST Skill Scanner, Plugin Dependency Denylist, PII/content filters, and Guardrails engine.
+---
+
 # CoreBlow Tools & Scanning — Usage Guide
 
-> Complete guide for using CoreBlow's tool infrastructure and scanning systems.
+> Complete guide for using CoreBlow's tool infrastructure, TypeScript AST skill scanning, and plugin dependency denylist enforcement (`src/plugins/dependency-denylist.ts`, blocking disallowed packages such as `plain-crypto-js` across manifests, `overrides`, and nested `node_modules`).
 
 ---
 

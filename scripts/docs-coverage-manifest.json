@@ -108,7 +108,7 @@
     {
       "id": "security-sandboxes",
       "name": "Security, Vault & Execution Sandboxes",
-      "status": "in_progress",
+      "status": "enforced",
       "sourceOfTruth": [],
       "globs": [
         "docs/security/**",

@@ -193,6 +193,95 @@
                 ]
               },
               {
+                "group": "Security & Sandboxes",
+                "pages": [
+                  {
+                    "label": "Security Overview",
+                    "page": "security/index"
+                  },
+                  {
+                    "label": "Security Architecture",
+                    "page": "design/security-model"
+                  },
+                  {
+                    "label": "Guardrails & OWASP ASI01-ASI10",
+                    "page": "concepts/guardrails"
+                  },
+                  {
+                    "label": "Security Hardening",
+                    "page": "start/security-hardening"
+                  },
+                  {
+                    "label": "Data Privacy & Retention",
+                    "page": "data-privacy"
+                  },
+                  {
+                    "label": "Tools & Security Scanning",
+                    "page": "tools-scanning-guide"
+                  },
+                  {
+                    "label": "RBAC (rbac.db)",
+                    "page": "security/rbac"
+                  },
+                  {
+                    "label": "Execution Sandboxing",
+                    "page": "security/sandboxing"
+                  },
+                  {
+                    "label": "Secrets & Credential Vault",
+                    "page": "security/secrets"
+                  },
+                  {
+                    "label": "Encryption & Key Hygiene",
+                    "page": "security/encryption"
+                  },
+                  {
+                    "label": "Audit Logging",
+                    "page": "security/audit-logging"
+                  },
+                  {
+                    "label": "Authentication",
+                    "page": "security/authentication"
+                  },
+                  {
+                    "label": "Authorization & Scopes",
+                    "page": "security/authorization"
+                  },
+                  {
+                    "label": "API Keys & SecretRefs",
+                    "page": "security/api-keys"
+                  },
+                  {
+                    "label": "Compliance & Disclosure",
+                    "page": "security/compliance"
+                  },
+                  {
+                    "label": "CORS & Origin Checks",
+                    "page": "security/cors"
+                  },
+                  {
+                    "label": "CSP & Security Headers",
+                    "page": "security/csp"
+                  },
+                  {
+                    "label": "IP Filtering & SSRF",
+                    "page": "security/ip-filtering"
+                  },
+                  {
+                    "label": "Rate Limiting & Quotas",
+                    "page": "security/rate-limiting"
+                  },
+                  {
+                    "label": "TLS Transport",
+                    "page": "security/tls"
+                  },
+                  {
+                    "label": "Tokens & Signatures",
+                    "page": "security/tokens"
+                  }
+                ]
+              },
+              {
                 "group": "Cookbook",
                 "pages": [
                   {
@@ -815,6 +904,27 @@
                     "page": "reference/templates/USER.dev"
                   }
                 ]
+              },
+              {
+                "group": "Security, Auth & Errors",
+                "pages": [
+                  {
+                    "label": "Auth Format",
+                    "page": "reference/auth-format"
+                  },
+                  {
+                    "label": "Permissions Reference",
+                    "page": "reference/permissions-reference"
+                  },
+                  {
+                    "label": "Security Error Codes",
+                    "page": "reference/error-codes"
+                  },
+                  {
+                    "label": "Error Format",
+                    "page": "reference/error-format"
+                  }
+                ]
               }
             ]
           },
@@ -954,8 +1064,31 @@
     "docs/channels/telegram.md",
     "docs/channels/whatsapp.md",
     "docs/security/index.md",
+    "docs/security-model.md",
+    "docs/design/security-model.md",
+    "docs/concepts/guardrails.md",
+    "docs/start/security-hardening.md",
+    "docs/data-privacy.md",
+    "docs/tools-scanning-guide.md",
+    "docs/security/api-keys.md",
+    "docs/security/audit-logging.md",
     "docs/security/authentication.md",
+    "docs/security/authorization.md",
+    "docs/security/compliance.md",
+    "docs/security/cors.md",
+    "docs/security/csp.md",
     "docs/security/encryption.md",
+    "docs/security/ip-filtering.md",
+    "docs/security/rate-limiting.md",
+    "docs/security/rbac.md",
+    "docs/security/sandboxing.md",
+    "docs/security/secrets.md",
+    "docs/security/tls.md",
+    "docs/security/tokens.md",
+    "docs/reference/auth-format.md",
+    "docs/reference/error-codes.md",
+    "docs/reference/error-format.md",
+    "docs/reference/permissions-reference.md",
     "docs/plugins/index.md",
     "docs/plugins/sdk.md",
     "docs/corehub/index.md",
