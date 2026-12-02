@@ -1,6 +1,10 @@
 ---
 title: coreblow gateway
 description: Run, inspect, query, and manage the CoreBlow WebSocket and HTTP Gateway service.
+read_when:
+  - Starting, stopping, restarting, or probing the CoreBlow Gateway service
+  - Calling Gateway WebSocket RPC methods from CLI with coreblow gateway call
+  - Troubleshooting Gateway port conflicts or remote reachability
 ---
 
 # coreblow gateway
@@ -58,7 +62,20 @@ coreblow gateway probe
 
 # Call a Gateway RPC method directly
 coreblow gateway call health
+
+# Check local and remote reachability
+coreblow gateway probe
 ```
+
+`coreblow gateway health --json` returns the `HealthSummary` envelope (`{ "ok": true, "defaultAgentId": "main", "channels": {}, "sessions": { "count": 1 } }`).
+
+## Failure & Recovery
+
+| Failure Symptom | Likely Cause | Recovery Action |
+| --- | --- | --- |
+| Port `18789` already in use (`EADDRINUSE`) | Existing listener running on port `18789` | Run `coreblow gateway run --force` or stop old daemon with `coreblow gateway stop` |
+| Gateway refuses to start unconfigured | Missing `gateway.mode=local` in config | Run `coreblow onboard` or pass `--allow-unconfigured` for ephemeral runs |
+| RPC `Unauthorized` error | Missing or mismatched `COREBLOW_GATEWAY_TOKEN` | Export active `COREBLOW_GATEWAY_TOKEN` or inspect config via `coreblow config get gateway.auth` |
 
 ## Related
 

@@ -1,6 +1,9 @@
 ---
 title: coreblow config
 description: Non-interactive configuration helpers (get, set, unset, file, schema, validate).
+read_when:
+  - Reading, mutating, validating, or dry-running ~/.coreblow/coreblow.json in scripts
+  - Binding SecretRefs cleanly with --ref-provider, --ref-source, and --ref-id
 ---
 
 # coreblow config
@@ -52,9 +55,16 @@ coreblow config set gateway.port 19001 --strict-json
 coreblow config set channels.discord.token \
   --ref-provider default --ref-source env --ref-id DISCORD_BOT_TOKEN
 
-# Preview a batch update without modifying disk
+# Preview a batch update without modifying disk (pass --allow-exec to probe exec SecretRefs)
 coreblow config set --batch-file ./config-set.batch.json --dry-run
 ```
+
+## Failure & Recovery
+
+| Failure Symptom | Likely Cause | Recovery Action |
+| --- | --- | --- |
+| String interpreted wrong or coercion rejected | Unquoted complex JSON without `--strict-json` | Pass `--strict-json` alongside valid JSON literals (`coreblow config set ... --strict-json`) |
+| `coreblow config validate` exits `1` | Schema typo, unknown key, or invalid SecretRef reference | Run `coreblow config schema` or `coreblow doctor` to pinpoint invalid path |
 
 ## Related
 

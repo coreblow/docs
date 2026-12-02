@@ -1,6 +1,9 @@
 ---
 title: coreblow chat
 description: Start an interactive CoreBlow chat session using the Ink TUI, simple REPL, or Go companion.
+read_when:
+  - Launching interactive Ink TUI, --simple REPL, or --go corechat sessions
+  - Switching active session keys or models from the command line
 ---
 
 # coreblow chat
@@ -47,8 +50,15 @@ coreblow chat --simple
 coreblow chat --go
 ```
 
+## Failure & Recovery
+
+| Failure Symptom | Likely Cause | Recovery Action |
+| --- | --- | --- |
+| No active model error on launch | Fresh install leaves `defaultModel` unset (`null`) | Select one via `coreblow model` or pass `-m <provider>/<model>` |
+| `--go` companion not found in `$PATH` | `corechat` binary not installed locally | Remove `--go` to use built-in Node Ink TUI, or install `corechat` |
+
 ## Related
 
 - [coreblow tui](/cli/tui)
-- [Slash Commands](/tools/slash-commands)
+- [Slash Commands](/cli/slash-commands)
 - [coreblow desktop](/cli/desktop)

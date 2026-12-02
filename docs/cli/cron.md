@@ -1,6 +1,9 @@
 ---
 title: coreblow cron
 description: Manage scheduled 24/7 CoreFlow cron jobs, runs, and history via the Gateway scheduler.
+read_when:
+  - Creating, pausing, triggering, or inspecting 24/7 scheduled cron jobs
+  - Reviewing JSONL cron run history and failure states
 ---
 
 # coreblow cron
@@ -37,8 +40,15 @@ coreblow cron list
 
 # Trigger a cron job immediately and inspect run history
 coreblow cron run <job-id>
-coreblow cron runs
+coreblow cron runs --json
 ```
+
+## Failure & Recovery
+
+| Failure Symptom | Likely Cause | Recovery Action |
+| --- | --- | --- |
+| Job fires up to `5` minutes past `:00` | Default `DEFAULT_TOP_OF_HOUR_STAGGER_MS` load protection | Pass `--exact` or custom `--stagger <duration>` when exact minute precision is required |
+| Scheduled run silently skipped/failed | Missing channel target or Gateway scheduler offline | Inspect `coreblow cron runs --id <job-id> --json` and confirm Gateway running |
 
 ## Related
 

@@ -1,6 +1,9 @@
 ---
 title: coreblow models
 description: Discover, scan, configure, and manage model defaults, fallbacks, aliases, and auth profiles.
+read_when:
+  - Managing persistent default models, fallback chains, aliases, and auth profiles
+  - Running non-interactive model readiness probes in scripts
 ---
 
 # coreblow models
@@ -55,6 +58,13 @@ coreblow models fallbacks add openai/gpt-4o-mini
 # Scan OpenRouter models for tool calling support
 coreblow models scan
 ```
+
+## Failure & Recovery
+
+| Failure Symptom | Likely Cause | Recovery Action |
+| --- | --- | --- |
+| Fallback never triggers on HTTP `429` | Fallback chain empty or model ID misspelled | Inspect chain with `coreblow models fallbacks list` and probe candidates |
+| Legacy `openai-codex/*` model warning | Outdated config model identifier | Update via `coreblow doctor --fix` or `coreblow models set openai/<model>` |
 
 ## Related
 

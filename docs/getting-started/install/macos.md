@@ -1,6 +1,6 @@
 ---
 title: macOS Installation & Platform Guide
-description: Install CoreBlow v2.6.0 on Apple Silicon or Intel Macs via install.sh, Homebrew, or CoreBlow Studio Desktop DMG, LaunchAgents, and CoreBar.
+description: Install CoreBlow on Apple Silicon or Intel Macs via install.sh, Homebrew, or CoreBlow Studio Desktop DMG, LaunchAgents, and CoreBar.
 read_when:
   - Installing CoreBlow on macOS (Apple Silicon arm64 or Intel x64)
   - Configuring LaunchAgents, Seatbelt sandboxing, iMessage permissions, or CoreBar

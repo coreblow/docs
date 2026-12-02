@@ -1,6 +1,6 @@
 ---
 title: Windows & WSL2 Installation
-description: Install CoreBlow v2.6.0 natively on Windows 10/11 via PowerShell or CoreBlow Studio Desktop (.exe), or run inside Ubuntu/Debian WSL2 with systemd.
+description: Install CoreBlow natively on Windows 10/11 via PowerShell or CoreBlow Studio Desktop (.exe), or run inside Ubuntu/Debian WSL2 with systemd.
 read_when:
   - Installing CoreBlow on Windows 10/11 (x64 or arm64)
   - Choosing between native Windows PowerShell and WSL2 Linux workflows

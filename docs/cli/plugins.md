@@ -1,6 +1,9 @@
 ---
 title: coreblow plugins
 description: Install, verify, consent, inspect, rollback, update, and audit CoreBlow plugins and CoreHub packages.
+read_when:
+  - Installing, auditing, granting capability consent, or rolling back plugins
+  - Inspecting CoreHub trust proofs or marketplace plugin entries
 ---
 
 # coreblow plugins
@@ -28,7 +31,7 @@ coreblow plugins --help
 | `verify <id>` | Show recorded CoreHub trust proof (`--refresh`, `--json`) |
 | `rollback <id>` | Roll back a plugin to a prior installed snapshot |
 | `policy` | Show the active CoreHub plugin install policy |
-| `marketplace` | Inspect Claude-compatible plugin marketplaces |
+| `marketplace` | Inspect compatible plugin marketplaces (`marketplace list --json`) |
 | `doctor` | Report plugin load and dependency issues |
 
 ## Dependency Denylist Enforcement
@@ -53,6 +56,13 @@ coreblow plugins consent my-plugin --grant network filesystem
 # Roll back an upgrade if needed
 coreblow plugins rollback my-plugin
 ```
+
+## Failure & Recovery
+
+| Failure Symptom | Likely Cause | Recovery Action |
+| --- | --- | --- |
+| Install blocked with `blocked_dependency` | Manifest or nested `node_modules` matches dependency denylist | Inspect offending package in output and remove/replace unapproved dependency |
+| Extension loaded but capabilities rejected | Missing operator capability consent (`network`, `filesystem`, `shell`, etc.) | Grant required scopes via `coreblow plugins consent <id> --grant <caps...>` |
 
 ## Related
 

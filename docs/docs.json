@@ -1007,7 +1007,7 @@
                 "pages": [
                   {
                     "label": "Introduction & Architecture Overview",
-                    "page": "getting-started/index"
+                    "page": "getting-started"
                   },
                   {
                     "label": "Quickstart",
@@ -1020,6 +1020,10 @@
                   {
                     "label": "Troubleshooting Hub",
                     "page": "getting-started/troubleshooting"
+                  },
+                  {
+                    "label": "Support & Community",
+                    "page": "getting-started/support"
                   }
                 ]
               },
@@ -1112,6 +1116,22 @@
                   {
                     "label": "Sessions, Threading & Message Pipeline",
                     "page": "user-guide/sessions-and-threading"
+                  },
+                  {
+                    "label": "Architecture Overview",
+                    "page": "user-guide/architecture"
+                  },
+                  {
+                    "label": "Configuration Overview",
+                    "page": "user-guide/configuration"
+                  },
+                  {
+                    "label": "Date & Time Handling",
+                    "page": "user-guide/date-time"
+                  },
+                  {
+                    "label": "Offline Mode",
+                    "page": "user-guide/offline-mode"
                   }
                 ]
               },
@@ -1124,7 +1144,7 @@
                   },
                   {
                     "label": "Gateway Architecture & Lifecycle",
-                    "page": "user-guide/gateway/index"
+                    "page": "user-guide/gateway"
                   },
                   {
                     "label": "Gateway Configuration & Bind Modes",
@@ -1141,6 +1161,14 @@
                   {
                     "label": "HTTP, OpenAI API & Streaming",
                     "page": "user-guide/gateway/http-and-openai-api"
+                  },
+                  {
+                    "label": "Network & TLS",
+                    "page": "user-guide/gateway/network-and-tls"
+                  },
+                  {
+                    "label": "Reverse Proxy Configuration",
+                    "page": "user-guide/gateway/proxy-config"
                   }
                 ]
               },
@@ -1185,6 +1213,51 @@
                     "page": "user-guide/mobile-android"
                   }
                 ]
+              },
+              {
+                "group": "Built-In Tools",
+                "pages": [
+                  {
+                    "label": "Api And Data Analysis",
+                    "page": "user-guide/tools/api-and-data-analysis"
+                  },
+                  {
+                    "label": "Browser And Web Search",
+                    "page": "user-guide/tools/browser-and-web-search"
+                  },
+                  {
+                    "label": "Custom Tools",
+                    "page": "user-guide/tools/custom-tools"
+                  },
+                  {
+                    "label": "Files And Databases",
+                    "page": "user-guide/tools/files-and-databases"
+                  },
+                  {
+                    "label": "Firecrawl",
+                    "page": "user-guide/tools/firecrawl"
+                  },
+                  {
+                    "label": "Index",
+                    "page": "user-guide/tools"
+                  },
+                  {
+                    "label": "Mcp Tools",
+                    "page": "user-guide/tools/mcp-tools"
+                  },
+                  {
+                    "label": "Media And Speech",
+                    "page": "user-guide/tools/media-and-speech"
+                  },
+                  {
+                    "label": "Open Prose",
+                    "page": "user-guide/tools/open-prose"
+                  },
+                  {
+                    "label": "Shell And Code Execution",
+                    "page": "user-guide/tools/shell-and-code-execution"
+                  }
+                ]
               }
             ]
           },
@@ -1225,6 +1298,10 @@
                   {
                     "label": "Backup, Restore & Performance Tuning",
                     "page": "guides/operations/backup-and-performance"
+                  },
+                  {
+                    "label": "Linux VPS Setup (Caddy + systemd)",
+                    "page": "guides/deploy/vps"
                   }
                 ]
               },
@@ -1233,7 +1310,7 @@
                 "pages": [
                   {
                     "label": "Security Architecture Overview",
-                    "page": "guides/security/index"
+                    "page": "guides/security"
                   },
                   {
                     "label": "Execution Sandboxing",
@@ -1254,6 +1331,18 @@
                   {
                     "label": "Auditing & OWASP Compliance",
                     "page": "guides/security/auditing-and-compliance"
+                  },
+                  {
+                    "label": "CoreBlow Security Model",
+                    "page": "guides/security/security-model"
+                  },
+                  {
+                    "label": "Data Privacy & Retention",
+                    "page": "guides/security/data-privacy"
+                  },
+                  {
+                    "label": "Tools & Security Scanning Guide",
+                    "page": "guides/security/tools-scanning"
                   }
                 ]
               },
@@ -1275,6 +1364,14 @@
                   {
                     "label": "Profiling & Resource Debugging",
                     "page": "guides/observability/profiling-and-resources"
+                  },
+                  {
+                    "label": "Logging Configuration & Redaction",
+                    "page": "guides/observability/logging-config"
+                  },
+                  {
+                    "label": "Telemetry & Observability Overview",
+                    "page": "guides/observability/telemetry-overview"
                   }
                 ]
               },
@@ -1420,7 +1517,7 @@
                 "pages": [
                   {
                     "label": "CLI Overview",
-                    "page": "cli/index"
+                    "page": "cli"
                   },
                   {
                     "label": "All 59 Commands",
@@ -1461,6 +1558,10 @@
                   {
                     "label": "Docs Search",
                     "page": "cli/docs"
+                  },
+                  {
+                    "label": "Slash Commands (36)",
+                    "page": "cli/slash-commands"
                   }
                 ]
               },
@@ -1703,7 +1804,7 @@
                 "pages": [
                   {
                     "label": "Overview",
-                    "page": "channels/index"
+                    "page": "channels"
                   },
                   {
                     "label": "BlueBubbles",
@@ -1846,7 +1947,7 @@
                 "pages": [
                   {
                     "label": "Plugin Overview",
-                    "page": "plugins/index"
+                    "page": "plugins"
                   },
                   {
                     "label": "Plugin SDK (@coreblow/plugin-sdk)",
@@ -1924,7 +2025,7 @@
                 "pages": [
                   {
                     "label": "Built-in Tools Directory",
-                    "page": "tools/index"
+                    "page": "tools"
                   },
                   {
                     "label": "Tools Overview (75 Tools)",
@@ -1990,7 +2091,7 @@
                 "pages": [
                   {
                     "label": "Providers Overview",
-                    "page": "providers/index"
+                    "page": "providers"
                   },
                   {
                     "label": "Model Selection Guide",
@@ -2166,7 +2267,7 @@
                 "pages": [
                   {
                     "label": "Overview",
-                    "page": "corehub/index"
+                    "page": "corehub"
                   },
                   {
                     "label": "Quickstart",
@@ -2616,6 +2717,81 @@
                     "page": "adr/015-api-design"
                   }
                 ]
+              },
+              {
+                "group": "Config Schemas",
+                "pages": [
+                  {
+                    "label": "Agent And Model Schema",
+                    "page": "reference/config/agent-and-model-schema"
+                  },
+                  {
+                    "label": "Environment Variables",
+                    "page": "reference/config/environment-variables"
+                  },
+                  {
+                    "label": "Index",
+                    "page": "reference/config"
+                  },
+                  {
+                    "label": "Permissions And Files",
+                    "page": "reference/config/permissions-and-files"
+                  }
+                ]
+              },
+              {
+                "group": "Gateway & SDK APIs",
+                "pages": [
+                  {
+                    "label": "Agent Admin And Search",
+                    "page": "reference/api/agent-admin-and-search"
+                  },
+                  {
+                    "label": "Channels Plugins Tools Providers",
+                    "page": "reference/api/channels-plugins-tools-providers"
+                  },
+                  {
+                    "label": "Cli And Sdk",
+                    "page": "reference/api/cli-and-sdk"
+                  },
+                  {
+                    "label": "Index",
+                    "page": "reference/api"
+                  },
+                  {
+                    "label": "Status And Error Codes",
+                    "page": "reference/api/status-and-error-codes"
+                  },
+                  {
+                    "label": "Websocket And Rest",
+                    "page": "reference/api/websocket-and-rest"
+                  }
+                ]
+              },
+              {
+                "group": "Wire Formats",
+                "pages": [
+                  {
+                    "label": "Channels Extensions Tools",
+                    "page": "reference/formats/channels-extensions-tools"
+                  },
+                  {
+                    "label": "Events Health Logs Metrics",
+                    "page": "reference/formats/events-health-logs-metrics"
+                  },
+                  {
+                    "label": "Index",
+                    "page": "reference/formats"
+                  },
+                  {
+                    "label": "Messages And Attachments",
+                    "page": "reference/formats/messages-and-attachments"
+                  },
+                  {
+                    "label": "Webhooks",
+                    "page": "reference/formats/webhooks"
+                  }
+                ]
               }
             ]
           },
@@ -2694,6 +2870,359 @@
                   {
                     "label": "Testing Guide",
                     "page": "testing-guide"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "Integrations",
+            "groups": [
+              {
+                "group": "Integrations Overview",
+                "pages": [
+                  {
+                    "label": "Integrations Hub",
+                    "page": "integrations"
+                  }
+                ]
+              },
+              {
+                "group": "Messaging Channels",
+                "pages": [
+                  {
+                    "label": "Bluebubbles",
+                    "page": "integrations/channels/bluebubbles"
+                  },
+                  {
+                    "label": "Discord",
+                    "page": "integrations/channels/discord"
+                  },
+                  {
+                    "label": "Feishu",
+                    "page": "integrations/channels/feishu"
+                  },
+                  {
+                    "label": "Googlechat",
+                    "page": "integrations/channels/googlechat"
+                  },
+                  {
+                    "label": "Imessage",
+                    "page": "integrations/channels/imessage"
+                  },
+                  {
+                    "label": "Index",
+                    "page": "integrations/channels"
+                  },
+                  {
+                    "label": "Irc",
+                    "page": "integrations/channels/irc"
+                  },
+                  {
+                    "label": "Line",
+                    "page": "integrations/channels/line"
+                  },
+                  {
+                    "label": "Matrix",
+                    "page": "integrations/channels/matrix"
+                  },
+                  {
+                    "label": "Mattermost",
+                    "page": "integrations/channels/mattermost"
+                  },
+                  {
+                    "label": "Media And Reactions",
+                    "page": "integrations/channels/media-and-reactions"
+                  },
+                  {
+                    "label": "Mqtt",
+                    "page": "integrations/channels/mqtt"
+                  },
+                  {
+                    "label": "Msteams",
+                    "page": "integrations/channels/msteams"
+                  },
+                  {
+                    "label": "Nextcloud Talk",
+                    "page": "integrations/channels/nextcloud-talk"
+                  },
+                  {
+                    "label": "Nostr",
+                    "page": "integrations/channels/nostr"
+                  },
+                  {
+                    "label": "Routing And Bridges",
+                    "page": "integrations/channels/routing-and-bridges"
+                  },
+                  {
+                    "label": "Security And Pairing",
+                    "page": "integrations/channels/security-and-pairing"
+                  },
+                  {
+                    "label": "Signal",
+                    "page": "integrations/channels/signal"
+                  },
+                  {
+                    "label": "Slack",
+                    "page": "integrations/channels/slack"
+                  },
+                  {
+                    "label": "Synology Chat",
+                    "page": "integrations/channels/synology-chat"
+                  },
+                  {
+                    "label": "Telegram",
+                    "page": "integrations/channels/telegram"
+                  },
+                  {
+                    "label": "Threading And Webhooks",
+                    "page": "integrations/channels/threading-and-webhooks"
+                  },
+                  {
+                    "label": "Tlon",
+                    "page": "integrations/channels/tlon"
+                  },
+                  {
+                    "label": "Twitch",
+                    "page": "integrations/channels/twitch"
+                  },
+                  {
+                    "label": "Voice",
+                    "page": "integrations/channels/voice"
+                  },
+                  {
+                    "label": "Whatsapp",
+                    "page": "integrations/channels/whatsapp"
+                  },
+                  {
+                    "label": "Zalo",
+                    "page": "integrations/channels/zalo"
+                  }
+                ]
+              },
+              {
+                "group": "Model & Search Providers",
+                "pages": [
+                  {
+                    "label": "Anthropic",
+                    "page": "integrations/providers/anthropic"
+                  },
+                  {
+                    "label": "Bedrock And Azure",
+                    "page": "integrations/providers/bedrock-and-azure"
+                  },
+                  {
+                    "label": "Custom Models",
+                    "page": "integrations/providers/custom-models"
+                  },
+                  {
+                    "label": "Deepseek And Mistral",
+                    "page": "integrations/providers/deepseek-and-mistral"
+                  },
+                  {
+                    "label": "Fast Inference",
+                    "page": "integrations/providers/fast-inference"
+                  },
+                  {
+                    "label": "Google And Vertex",
+                    "page": "integrations/providers/google-and-vertex"
+                  },
+                  {
+                    "label": "Index",
+                    "page": "integrations/providers"
+                  },
+                  {
+                    "label": "Local Models",
+                    "page": "integrations/providers/local-models"
+                  },
+                  {
+                    "label": "Minimax",
+                    "page": "integrations/providers/minimax"
+                  },
+                  {
+                    "label": "Model Selection And Reliability",
+                    "page": "integrations/providers/model-selection-and-reliability"
+                  },
+                  {
+                    "label": "Multimodal And Embeddings",
+                    "page": "integrations/providers/multimodal-and-embeddings"
+                  },
+                  {
+                    "label": "Ollama",
+                    "page": "integrations/providers/ollama"
+                  },
+                  {
+                    "label": "Openai",
+                    "page": "integrations/providers/openai"
+                  },
+                  {
+                    "label": "Openrouter And Gateways",
+                    "page": "integrations/providers/openrouter-and-gateways"
+                  },
+                  {
+                    "label": "Qwen Moonshot Stepfun Zhipu",
+                    "page": "integrations/providers/qwen-moonshot-stepfun-zhipu"
+                  },
+                  {
+                    "label": "Search Providers",
+                    "page": "integrations/providers/search-providers"
+                  },
+                  {
+                    "label": "Vllm",
+                    "page": "integrations/providers/vllm"
+                  }
+                ]
+              },
+              {
+                "group": "Plugins & CoreHub",
+                "pages": [
+                  {
+                    "label": "Corehub Cli And Catalog",
+                    "page": "integrations/plugins/corehub-cli-and-catalog"
+                  },
+                  {
+                    "label": "Corehub Trust And Artifacts",
+                    "page": "integrations/plugins/corehub-trust-and-artifacts"
+                  },
+                  {
+                    "label": "Index",
+                    "page": "integrations/plugins"
+                  },
+                  {
+                    "label": "Plugins Management",
+                    "page": "integrations/plugins/plugins-management"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "Developer Guide",
+            "groups": [
+              {
+                "group": "Overview & Workflow",
+                "pages": [
+                  {
+                    "label": "Developer Guide Overview",
+                    "page": "developer-guide"
+                  },
+                  {
+                    "label": "Web Control UI Development",
+                    "page": "developer-guide/web-ui-development"
+                  },
+                  {
+                    "label": "Hello Agent Cookbook",
+                    "page": "developer-guide/cookbook/hello-agent"
+                  },
+                  {
+                    "label": "Contributing & Coding Style",
+                    "page": "developer-guide/contributing-guide"
+                  },
+                  {
+                    "label": "CI, Testing & Releases",
+                    "page": "developer-guide/ci-testing-and-releases"
+                  },
+                  {
+                    "label": "Ecosystem & Satellite Fleet",
+                    "page": "developer-guide/fleet-and-satellites"
+                  }
+                ]
+              },
+              {
+                "group": "Plugin Authoring & SDK",
+                "pages": [
+                  {
+                    "label": "Hooks And Events",
+                    "page": "developer-guide/plugins/hooks-and-events"
+                  },
+                  {
+                    "label": "Lifecycle Permissions Storage",
+                    "page": "developer-guide/plugins/lifecycle-permissions-storage"
+                  },
+                  {
+                    "label": "Manifests And Dependencies",
+                    "page": "developer-guide/plugins/manifests-and-dependencies"
+                  },
+                  {
+                    "label": "Overview",
+                    "page": "developer-guide/plugins/overview"
+                  },
+                  {
+                    "label": "Sdk And Subpaths",
+                    "page": "developer-guide/plugins/sdk-and-subpaths"
+                  },
+                  {
+                    "label": "Testing And Publishing",
+                    "page": "developer-guide/plugins/testing-and-publishing"
+                  }
+                ]
+              },
+              {
+                "group": "Architecture Decisions (ADRs)",
+                "pages": [
+                  {
+                    "label": "001 Monorepo Structure",
+                    "page": "developer-guide/adr/001-monorepo-structure"
+                  },
+                  {
+                    "label": "002 Provider Abstraction",
+                    "page": "developer-guide/adr/002-provider-abstraction"
+                  },
+                  {
+                    "label": "003 Channel Interface",
+                    "page": "developer-guide/adr/003-channel-interface"
+                  },
+                  {
+                    "label": "004 Extension System",
+                    "page": "developer-guide/adr/004-extension-system"
+                  },
+                  {
+                    "label": "005 Plugin Architecture",
+                    "page": "developer-guide/adr/005-plugin-architecture"
+                  },
+                  {
+                    "label": "006 Memory Backends",
+                    "page": "developer-guide/adr/006-memory-backends"
+                  },
+                  {
+                    "label": "007 Agent Framework",
+                    "page": "developer-guide/adr/007-agent-framework"
+                  },
+                  {
+                    "label": "008 Tool System",
+                    "page": "developer-guide/adr/008-tool-system"
+                  },
+                  {
+                    "label": "009 Security Model",
+                    "page": "developer-guide/adr/009-security-model"
+                  },
+                  {
+                    "label": "010 Deployment Strategy",
+                    "page": "developer-guide/adr/010-deployment-strategy"
+                  },
+                  {
+                    "label": "011 Testing Strategy",
+                    "page": "developer-guide/adr/011-testing-strategy"
+                  },
+                  {
+                    "label": "012 Logging System",
+                    "page": "developer-guide/adr/012-logging-system"
+                  },
+                  {
+                    "label": "013 Error Handling",
+                    "page": "developer-guide/adr/013-error-handling"
+                  },
+                  {
+                    "label": "014 Config System",
+                    "page": "developer-guide/adr/014-config-system"
+                  },
+                  {
+                    "label": "015 Api Design",
+                    "page": "developer-guide/adr/015-api-design"
+                  },
+                  {
+                    "label": "Index",
+                    "page": "developer-guide/adr"
                   }
                 ]
               }
@@ -3052,6 +3581,122 @@
     "docs/guides/migrations/v1-to-v2.md",
     "docs/guides/migrations/deployment-and-state.md",
     "docs/guides/migrations/plugins-and-sdk.md",
-    "docs/guides/migrations/providers-and-channels.md"
+    "docs/guides/migrations/providers-and-channels.md",
+    "docs/cli/slash-commands.md",
+    "docs/developer-guide/adr/001-monorepo-structure.md",
+    "docs/developer-guide/adr/002-provider-abstraction.md",
+    "docs/developer-guide/adr/003-channel-interface.md",
+    "docs/developer-guide/adr/004-extension-system.md",
+    "docs/developer-guide/adr/005-plugin-architecture.md",
+    "docs/developer-guide/adr/006-memory-backends.md",
+    "docs/developer-guide/adr/007-agent-framework.md",
+    "docs/developer-guide/adr/008-tool-system.md",
+    "docs/developer-guide/adr/009-security-model.md",
+    "docs/developer-guide/adr/010-deployment-strategy.md",
+    "docs/developer-guide/adr/011-testing-strategy.md",
+    "docs/developer-guide/adr/012-logging-system.md",
+    "docs/developer-guide/adr/013-error-handling.md",
+    "docs/developer-guide/adr/014-config-system.md",
+    "docs/developer-guide/adr/015-api-design.md",
+    "docs/developer-guide/adr/index.md",
+    "docs/developer-guide/ci-testing-and-releases.md",
+    "docs/developer-guide/contributing-guide-guide.md",
+    "docs/developer-guide/cookbook/hello-agent.md",
+    "docs/developer-guide/fleet-and-satellites.md",
+    "docs/developer-guide/index.md",
+    "docs/developer-guide/plugins/hooks-and-events.md",
+    "docs/developer-guide/plugins/lifecycle-permissions-storage.md",
+    "docs/developer-guide/plugins/manifests-and-dependencies.md",
+    "docs/developer-guide/plugins/overview.md",
+    "docs/developer-guide/plugins/sdk-and-subpaths.md",
+    "docs/developer-guide/plugins/testing-and-publishing.md",
+    "docs/developer-guide/web-ui-development.md",
+    "docs/getting-started/support.md",
+    "docs/guides/deploy/vps.md",
+    "docs/guides/observability/logging-config.md",
+    "docs/guides/observability/telemetry-overview.md",
+    "docs/guides/security/data-privacy.md",
+    "docs/guides/security/security-model.md",
+    "docs/guides/security/tools-scanning.md",
+    "docs/integrations/channels/bluebubbles.md",
+    "docs/integrations/channels/discord.md",
+    "docs/integrations/channels/feishu.md",
+    "docs/integrations/channels/googlechat.md",
+    "docs/integrations/channels/imessage.md",
+    "docs/integrations/channels/index.md",
+    "docs/integrations/channels/irc.md",
+    "docs/integrations/channels/line.md",
+    "docs/integrations/channels/matrix.md",
+    "docs/integrations/channels/mattermost.md",
+    "docs/integrations/channels/media-and-reactions.md",
+    "docs/integrations/channels/mqtt.md",
+    "docs/integrations/channels/msteams.md",
+    "docs/integrations/channels/nextcloud-talk.md",
+    "docs/integrations/channels/nostr.md",
+    "docs/integrations/channels/routing-and-bridges.md",
+    "docs/integrations/channels/security-and-pairing.md",
+    "docs/integrations/channels/signal.md",
+    "docs/integrations/channels/slack.md",
+    "docs/integrations/channels/synology-chat.md",
+    "docs/integrations/channels/telegram.md",
+    "docs/integrations/channels/threading-and-webhooks.md",
+    "docs/integrations/channels/tlon.md",
+    "docs/integrations/channels/twitch.md",
+    "docs/integrations/channels/voice.md",
+    "docs/integrations/channels/whatsapp.md",
+    "docs/integrations/channels/zalo.md",
+    "docs/integrations/index.md",
+    "docs/integrations/plugins/corehub-cli-and-catalog.md",
+    "docs/integrations/plugins/corehub-trust-and-artifacts.md",
+    "docs/integrations/plugins/index.md",
+    "docs/integrations/plugins/plugins-management.md",
+    "docs/integrations/providers/anthropic.md",
+    "docs/integrations/providers/bedrock-and-azure.md",
+    "docs/integrations/providers/custom-models.md",
+    "docs/integrations/providers/deepseek-and-mistral.md",
+    "docs/integrations/providers/fast-inference.md",
+    "docs/integrations/providers/google-and-vertex.md",
+    "docs/integrations/providers/index.md",
+    "docs/integrations/providers/local-models.md",
+    "docs/integrations/providers/minimax.md",
+    "docs/integrations/providers/model-selection-and-reliability.md",
+    "docs/integrations/providers/multimodal-and-embeddings.md",
+    "docs/integrations/providers/ollama.md",
+    "docs/integrations/providers/openai.md",
+    "docs/integrations/providers/openrouter-and-gateways.md",
+    "docs/integrations/providers/qwen-moonshot-stepfun-zhipu.md",
+    "docs/integrations/providers/search-providers.md",
+    "docs/integrations/providers/vllm.md",
+    "docs/reference/api/agent-admin-and-search.md",
+    "docs/reference/api/channels-plugins-tools-providers.md",
+    "docs/reference/api/cli-and-sdk.md",
+    "docs/reference/api/index.md",
+    "docs/reference/api/status-and-error-codes.md",
+    "docs/reference/api/websocket-and-rest.md",
+    "docs/reference/config/agent-and-model-schema.md",
+    "docs/reference/config/environment-variables.md",
+    "docs/reference/config/index.md",
+    "docs/reference/config/permissions-and-files.md",
+    "docs/reference/formats/channels-extensions-tools.md",
+    "docs/reference/formats/events-health-logs-metrics.md",
+    "docs/reference/formats/index.md",
+    "docs/reference/formats/messages-and-attachments.md",
+    "docs/reference/formats/webhooks.md",
+    "docs/user-guide/architecture.md",
+    "docs/user-guide/configuration.md",
+    "docs/user-guide/date-time.md",
+    "docs/user-guide/gateway/network-and-tls.md",
+    "docs/user-guide/gateway/proxy-config.md",
+    "docs/user-guide/offline-mode.md",
+    "docs/user-guide/tools/api-and-data-analysis.md",
+    "docs/user-guide/tools/browser-and-web-search.md",
+    "docs/user-guide/tools/custom-tools.md",
+    "docs/user-guide/tools/files-and-databases.md",
+    "docs/user-guide/tools/firecrawl.md",
+    "docs/user-guide/tools/index.md",
+    "docs/user-guide/tools/mcp-tools.md",
+    "docs/user-guide/tools/media-and-speech.md",
+    "docs/user-guide/tools/open-prose.md",
+    "docs/user-guide/tools/shell-and-code-execution.md"
   ]
 }

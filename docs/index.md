@@ -1,11 +1,11 @@
 ---
 title: CoreBlow Documentation
-description: Enterprise-grade documentation for CoreBlow v2.6.0 across CLI, TUI, Gateway, CoreFlow, Cory Memory, plugins, channels, and security.
+description: Enterprise-grade documentation for CoreBlow across CLI, TUI, Gateway, CoreFlow, Cory Memory, plugins, channels, and security.
 ---
 
 # CoreBlow Documentation
 
-Welcome to **CoreBlow v2.6.0** — One sovereign brain. Every surface.
+Welcome to **CoreBlow** — One sovereign brain. Every surface.
 
 CoreBlow is the self-hosted AI Agent-OS and Enterprise Gateway for terminal, desktop, web, and 24/7 messaging channels — built with security by default.
 

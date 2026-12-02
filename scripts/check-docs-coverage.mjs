@@ -24,7 +24,7 @@ const REQUIRED_SNAPSHOT_COUNTS = [
   "pluginSdkSubpaths",
 ];
 
-const CLI_INDEX_FILES = new Set(["docs/cli/index.md", "docs/cli/commands.md"]);
+const CLI_INDEX_FILES = new Set(["docs/cli/index.md", "docs/cli/commands.md", "docs/cli/slash-commands.md"]);
 
 export function normalizeSlashes(value) {
   return value.replace(/\\/g, "/");
@@ -458,11 +458,11 @@ export function runDocsCoverageCheck(options = {}) {
       }
 
       if (pillar.sourceOfTruth.includes("slashCommands")) {
-        const slashDoc = fileContents.get("docs/tools/slash-commands.md") ?? "";
+        const slashDoc = fileContents.get("docs/cli/slash-commands.md") ?? "";
         for (const cmd of snapshot.slashCommands) {
           if (!slashDoc.includes(cmd)) {
             errors.push(
-              `Enforced pillar "${pillar.id}": docs/tools/slash-commands.md missing slash command ${cmd}`,
+              `Enforced pillar "${pillar.id}": docs/cli/slash-commands.md missing slash command ${cmd}`,
             );
           }
         }

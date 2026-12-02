@@ -1,6 +1,9 @@
 ---
 title: coreblow skills
 description: List, inspect, check, install, search, update, and curate CoreBlow bundled and workspace skills.
+read_when:
+  - Checking skill eligibility across binaries and environment keys
+  - Searching CoreHub skills or previewing EvoLoop skill curation (--dry-run)
 ---
 
 # coreblow skills
@@ -43,8 +46,15 @@ coreblow skills install deploy-checklist
 coreblow skills curate --dry-run --json
 ```
 
+## Failure & Recovery
+
+| Failure Symptom | Likely Cause | Recovery Action |
+| --- | --- | --- |
+| Skill missing from eligible list | Required binary or environment key absent | Run `coreblow skills check` and `coreblow skills info <slug>` to see unmet requirements |
+| Workspace skill overwrite blocked | Target skill already exists locally | Pass `--force` to `coreblow skills install <slug>` when intentionally upgrading |
+
 ## Related
 
 - [EvoLoop Skills](/user-guide/tools-and-skills)
-- [Slash Commands](/tools/slash-commands)
+- [Slash Commands](/cli/slash-commands)
 - [coreblow plugins](/cli/plugins)

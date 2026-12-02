@@ -1,6 +1,6 @@
 ---
 title: Linux Distributions (Alpine, Arch, CentOS/RHEL, Fedora)
-description: Distribution-specific instructions and compatibility notes for running CoreBlow v2.6.0 on Alpine Linux, Arch Linux, CentOS/RHEL/Rocky, and Fedora.
+description: Distribution-specific instructions and compatibility notes for running CoreBlow on Alpine Linux, Arch Linux, CentOS/RHEL/Rocky, and Fedora.
 read_when:
   - Installing CoreBlow on Alpine musl, Arch Linux, CentOS Stream, RHEL, Rocky, or Fedora
   - Configuring SELinux Docker mounts (:Z) or musl container fallbacks

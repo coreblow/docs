@@ -1,6 +1,6 @@
 ---
 title: BSD & NAS Appliances (FreeBSD, OpenBSD, Synology, TrueNAS, Unraid)
-description: Install and supervise CoreBlow v2.6.0 on FreeBSD, OpenBSD, Synology DSM Container Manager, TrueNAS SCALE, and Unraid.
+description: Install and supervise CoreBlow on FreeBSD, OpenBSD, Synology DSM Container Manager, TrueNAS SCALE, and Unraid.
 read_when:
   - Installing CoreBlow CLI/Gateway on FreeBSD or OpenBSD
   - Hosting 24/7 CoreBlow containers on Synology NAS, TrueNAS SCALE, or Unraid

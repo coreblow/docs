@@ -1,6 +1,9 @@
 ---
 title: coreblow onboard
 description: Interactive or non-interactive onboarding for Gateway, workspace, providers, channels, and skills.
+read_when:
+  - Running initial interactive setup or non-interactive headless onboarding
+  - Storing onboarding API keys as SecretRefs (--secret-input-mode ref)
 ---
 
 # coreblow onboard
@@ -33,8 +36,8 @@ coreblow onboard --help
 | --- | --- |
 | `--gateway-port <port>` | Gateway WebSocket/HTTP port (default: `18789`) |
 | `--gateway-bind <mode>` | Bind mode: `loopback`, `tailnet`, `lan`, `auto`, or `custom` |
-| `--gateway-auth <mode>` | Gateway auth mode: `credential` or `passphrase` |
-| `--gateway-token <token>` | Shared Gateway credential for `credential` auth |
+| `--gateway-auth <mode>` | Gateway auth mode: `token` or `password` |
+| `--gateway-token <token>` | Shared Gateway token for `token` auth |
 | `--gateway-token-ref-env <name>` | Environment variable name for Gateway CredentialRef |
 | `--install-daemon` / `--no-install-daemon` | Install or skip background Gateway daemon service |
 | `--daemon-runtime <runtime>` | Service runtime: `node` or `bun` |
@@ -60,6 +63,13 @@ coreblow onboard --non-interactive --accept-risk --flow quickstart --auth-choice
 # Store credentials as environment SecretRefs instead of plaintext
 coreblow onboard --secret-input-mode ref
 ```
+
+## Failure & Recovery
+
+| Failure Symptom | Likely Cause | Recovery Action |
+| --- | --- | --- |
+| `--non-interactive` exits immediately | Missing explicit `--accept-risk` acknowledgement | Pass `--accept-risk` alongside `--non-interactive` and `--flow` |
+| Daemon service installation fails | Missing OS service permissions (for example systemd `--user` linger disabled) | Run `loginctl enable-linger $USER` on Linux or pass `--skip-daemon` |
 
 ## Related
 

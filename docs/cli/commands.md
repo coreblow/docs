@@ -5,7 +5,7 @@ description: Complete alphabetical index of all 59 active CoreBlow CLI commands 
 
 # CLI Commands Reference
 
-Complete alphabetical reference for all **59** active root CLI commands in CoreBlow v2.6.0 (`57` descriptor-registered commands plus `browser` and `memory` registered by default-active bundled plugins). Run `coreblow <command> --help` for full subcommand trees and flags.
+Complete alphabetical reference for all **59** active root CLI commands in CoreBlow (`57` descriptor-registered commands plus `browser` and `memory` registered by default-active bundled plugins). Run `coreblow <command> --help` for full subcommand trees and flags.
 
 ## Root Usage
 

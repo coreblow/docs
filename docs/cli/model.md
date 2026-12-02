@@ -1,6 +1,9 @@
 ---
 title: coreblow model
 description: Interactively select or inspect the active AI model and reasoning effort.
+read_when:
+  - Choosing or switching your primary or session-only AI model
+  - Probing ready cloud providers and local Ollama/vLLM endpoints via JSON
 ---
 
 # coreblow model
@@ -46,6 +49,13 @@ coreblow model --provider ollama
 # Inspect current model readiness as JSON
 coreblow model --json
 ```
+
+## Failure & Recovery
+
+| Failure Symptom | Likely Cause | Recovery Action |
+| --- | --- | --- |
+| Zero ready models reported | No provider API key or local Ollama/vLLM endpoint reachable | Export provider credentials (`coreblow auth`) or start Ollama on `11434` |
+| Picker does not open in CI | Non-interactive TTY detected | Run `coreblow models set <provider/model>` directly for scripted workflows |
 
 ## Related
 

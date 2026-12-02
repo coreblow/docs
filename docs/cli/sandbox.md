@@ -1,6 +1,9 @@
 ---
 title: coreblow sandbox
 description: Manage local Docker isolation containers and persistent Cloud MicroVM sandboxes (daytona, e2b).
+read_when:
+  - Creating, pausing, resuming, or inspecting Docker and Cloud MicroVM sandboxes
+  - Auditing effective per-agent sandbox policies with coreblow sandbox explain
 ---
 
 # coreblow sandbox
@@ -44,6 +47,13 @@ coreblow sandbox create --backend daytona --json
 coreblow sandbox exec --backend daytona --session <id> -- "node -v"
 coreblow sandbox destroy --backend daytona --session <id>
 ```
+
+## Failure & Recovery
+
+| Failure Symptom | Likely Cause | Recovery Action |
+| --- | --- | --- |
+| Cloud backend creation fails | Missing `DAYTONA_API_KEY` / `E2B_API_KEY` or unsupported backend ID (`modal`/`vercel`) | Export valid backend key and choose `docker`, `daytona`, `e2b`, or local VM |
+| Container runs with stale image/config | Old cached Docker sandbox container still attached to session/agent | Force clean rebuild with `coreblow sandbox recreate --agent <id>` |
 
 ## Related
 

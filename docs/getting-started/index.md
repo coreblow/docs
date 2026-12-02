@@ -1,6 +1,6 @@
 ---
 title: Getting Started & Installation Overview
-description: Install CoreBlow v2.6.0 across npm, universal install scripts, Homebrew, Nix Flakes, Docker, Linux, macOS, Windows, and CoreBlow Studio Desktop.
+description: Install CoreBlow across npm, universal install scripts, Homebrew, Nix Flakes, Docker, Linux, macOS, Windows, and CoreBlow Studio Desktop.
 read_when:
   - Installing CoreBlow for the first time
   - Choosing between CLI, Desktop Studio, Docker, Homebrew, or NixOS
@@ -9,7 +9,7 @@ read_when:
 
 # Getting Started & Installation Overview
 
-**CoreBlow v2.6.0** is a local-first autonomous Agent-OS and multi-channel AI Gateway (`Node.js >= 22.12.0`). All configuration, credentials, pairing approvals, Cory 4-layer memory indexes, and session histories live under `~/.coreblow` (`COREBLOW_STATE_DIR`) on hardware you control.
+**CoreBlow** is a local-first autonomous Agent-OS and multi-channel AI Gateway (`Node.js >= 22.12.0`). All configuration, credentials, pairing approvals, Cory 4-layer memory indexes, and session histories live under `~/.coreblow` (`COREBLOW_STATE_DIR`) on hardware you control.
 
 ## Installation Paths at a Glance
 
@@ -60,13 +60,13 @@ pnpm coreblow --help
 
 ## CoreBlow Studio Desktop & Supply-Chain Integrity
 
-Every tagged **v2.6.0+** release publishes pre-built installers for **CoreBlow Studio Desktop** (`apps/desktop/`) on [GitHub Releases](https://github.com/coreblow/coreblow/releases):
+Tagged releases publish pre-built installers for **CoreBlow Studio Desktop** (`apps/desktop/`) on [GitHub Releases](https://github.com/coreblow/coreblow/releases):
 
 - **macOS (`12.0.0+`):** `CoreBlow-2.6.0-darwin-arm64.dmg`, `x64.dmg`, and `.zip` archives with built-in Menu Bar Tray (`latest-mac.yml`)
 - **Linux:** `CoreBlow-2.6.0-linux-x64.AppImage`, `arm64.AppImage`, and `.deb` packages (`latest-linux.yml`)
 - **Windows:** `CoreBlow-2.6.0-win-x64.exe` NSIS installer and portable binary (`latest.yml`)
 
-All official v2.4.0+ and v2.6.0 releases ship alongside `SHA256SUMS.txt`, a CycloneDX 1.5 SBOM (`sbom.cdx.json`), and GitHub OIDC build provenance attestations (`actions/attest-build-provenance`).
+Official releases ship alongside `SHA256SUMS.txt`, a CycloneDX 1.5 SBOM (`sbom.cdx.json`), and GitHub OIDC build provenance attestations (`actions/attest-build-provenance`).
 
 ## Next Steps
 

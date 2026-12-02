@@ -22,7 +22,9 @@
         "docs/cookbook/**",
         "docs/index.md",
         "docs/getting-started/index.md",
-        "docs/getting-started/quickstart.md"
+        "docs/getting-started/quickstart.md",
+        "docs/reference/api/cli-and-sdk.md",
+        "docs/developer-guide/cookbook/**"
       ]
     },
     {
@@ -52,7 +54,13 @@
         "docs/reference/webhook-format.md",
         "docs/user-guide/sessions-and-threading.md",
         "docs/user-guide/web-control-ui.md",
-        "docs/user-guide/gateway/**"
+        "docs/user-guide/gateway/**",
+        "docs/user-guide/offline-mode.md",
+        "docs/reference/api/index.md",
+        "docs/reference/api/websocket-and-rest.md",
+        "docs/reference/api/agent-admin-and-search.md",
+        "docs/reference/formats/events-health-logs-metrics.md",
+        "docs/reference/formats/webhooks.md"
       ]
     },
     {
@@ -78,7 +86,13 @@
         "docs/user-guide/agent-workspaces.md",
         "docs/user-guide/memory-and-rag.md",
         "docs/user-guide/context-and-prompting.md",
-        "docs/user-guide/nodes.md"
+        "docs/user-guide/nodes.md",
+        "docs/user-guide/architecture.md",
+        "docs/user-guide/configuration.md",
+        "docs/user-guide/date-time.md",
+        "docs/reference/config/index.md",
+        "docs/reference/config/environment-variables.md",
+        "docs/reference/config/permissions-and-files.md"
       ]
     },
     {
@@ -94,7 +108,8 @@
         "docs/reference/error-codes.md",
         "docs/reference/error-format.md",
         "docs/reference/permissions-reference.md",
-        "docs/guides/security/**"
+        "docs/guides/security/**",
+        "docs/reference/api/status-and-error-codes.md"
       ]
     },
     {
@@ -115,7 +130,9 @@
         "docs/reference/routing-reference.md",
         "docs/user-guide/providers-and-routing.md",
         "docs/user-guide/model-parameters.md",
-        "docs/guides/custom-provider.md"
+        "docs/guides/custom-provider.md",
+        "docs/integrations/providers/**",
+        "docs/reference/config/agent-and-model-schema.md"
       ]
     },
     {
@@ -140,7 +157,13 @@
         "docs/reference/tool-format.md",
         "docs/reference/types-reference.md",
         "docs/user-guide/tools-and-skills.md",
-        "docs/user-guide/mcp-and-plugins.md"
+        "docs/user-guide/mcp-and-plugins.md",
+        "docs/integrations/index.md",
+        "docs/integrations/plugins/**",
+        "docs/developer-guide/plugins/**",
+        "docs/user-guide/tools/**",
+        "docs/reference/api/channels-plugins-tools-providers.md",
+        "docs/reference/formats/channels-extensions-tools.md"
       ],
       "excludes": [
         "docs/tools/slash-commands.md"
@@ -158,7 +181,10 @@
         "docs/reference/channel-format.md",
         "docs/reference/message-format.md",
         "docs/user-guide/channels-overview.md",
-        "docs/guides/automation/**"
+        "docs/guides/automation/**",
+        "docs/integrations/channels/**",
+        "docs/reference/formats/index.md",
+        "docs/reference/formats/messages-and-attachments.md"
       ]
     },
     {
@@ -195,7 +221,14 @@
         "docs/guides/operations/**",
         "docs/guides/observability/**",
         "docs/guides/migrations/**",
-        "docs/guides/testing-suites.md"
+        "docs/guides/testing-suites.md",
+        "docs/getting-started/support.md",
+        "docs/developer-guide/index.md",
+        "docs/developer-guide/web-ui-development.md",
+        "docs/developer-guide/fleet-and-satellites.md",
+        "docs/developer-guide/contributing-guide.md",
+        "docs/developer-guide/ci-testing-and-releases.md",
+        "docs/developer-guide/adr/**"
       ]
     }
   ]

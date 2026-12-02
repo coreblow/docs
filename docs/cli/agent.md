@@ -1,6 +1,9 @@
 ---
 title: coreblow agent
 description: Run one agent turn via the Gateway or embedded local runtime.
+read_when:
+  - Executing non-interactive one-shot agent turns with coreblow agent --json
+  - Routing automated outputs directly to Slack, Telegram, Discord, or other channels
 ---
 
 # coreblow agent
@@ -48,6 +51,13 @@ coreblow agent --local --message "List workspace files"
 # Execute and deliver the reply to a Slack channel
 coreblow agent --agent ops --message "Daily status" --deliver --reply-channel slack --reply-to "#reports"
 ```
+
+## Failure & Recovery
+
+| Failure Symptom | Likely Cause | Recovery Action |
+| --- | --- | --- |
+| Gateway connection failure | Daemon stopped and `--local` not set | Start Gateway (`coreblow gateway start`) or pass `--local` with env credentials |
+| Timeout exceeded (`600` s default) | Long-running multi-step turn timed out | Increase `--timeout <seconds>` cleanly or split work into smaller prompts |
 
 ## Related
 

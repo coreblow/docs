@@ -1,6 +1,10 @@
 ---
 title: CLI Guide
-description: Complete overview of the coreblow command-line interface, unified TUI entrypoint, global flags, and 59 active commands.
+description: Complete overview of the coreblow command-line interface, unified TUI entrypoint, global flags, --json contract, exit codes, and 59 active commands.
+read_when:
+  - Looking up global CLI flags, headless -p scripting, or --json output separation
+  - Navigating all 59 root CLI commands and interactive slash commands
+  - Troubleshooting CLI exit codes or parse errors
 ---
 
 # CLI Guide
@@ -50,6 +54,22 @@ pnpm coreblow gateway run
 | `--no-color` | Disable ANSI color output. |
 | `-V, --version` | Print the installed CoreBlow version. |
 | `-h, --help` | Show command help. |
+
+## `--json` Contract & Exit Codes
+
+- **Clean `stdout` JSON (`isCommandJsonOutputMode` / `routeLogsToStderr`)**: When a subcommand is invoked with `--json` (for example `coreblow health --json`, `coreblow config validate --json`, `coreblow doctor --json`), CoreBlow automatically routes startup banners and console diagnostics to `stderr` so pipes like `jq` receive clean valid JSON on `stdout`.
+- **Exit codes (`src/cli/run-main.ts`)**:
+  - `0` — Command completed cleanly (`--version` / `-h` / passing command).
+  - `1` — Parse error, validation failure, unhandled command error, or failed gate.
+  - When delegating via `--container <name>`, the container command's non-zero exit code propagates directly to the host shell.
+
+## Failure & Recovery
+
+| Failure Symptom | Likely Cause | Recovery Action |
+| --- | --- | --- |
+| `CoreBlow does not know the command "<cmd>"` | Typo or plugin command not installed/enabled | Run `coreblow --help` and check `coreblow plugins list` |
+| Invalid JSON when piping `--json` output | Parsing `stderr` together with `stdout` (`2>&1`) | Capture `stdout` separately from `stderr` (`cmd --json > out.json`) |
+| Unexpected workspace/state writes | Missing profile isolation flag | Isolate dev or test state with `--dev` or `--profile <name>` |
 
 ## Command Groups (59 Active Root Commands)
 
@@ -133,5 +153,5 @@ pnpm coreblow gateway run
 ## Related
 
 - [CLI Commands Reference](/cli/commands)
-- [Slash Commands](/tools/slash-commands)
+- [Slash Commands (36 Canonical Commands)](/cli/slash-commands)
 - [Quick Start](/getting-started/quickstart)

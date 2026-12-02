@@ -1,6 +1,6 @@
 ---
 title: End-to-End Quickstart
-description: Go from zero to a working CoreBlow v2.6.0 Gateway, authenticated model, interactive TUI/Control UI session, and first /goal automation in five minutes.
+description: Go from zero to a working CoreBlow Gateway, authenticated model, interactive TUI/Control UI session, and first /goal automation in five minutes.
 read_when:
   - Setting up CoreBlow immediately after installation
   - Running coreblow onboard and selecting your first AI model
@@ -9,7 +9,7 @@ read_when:
 
 # End-to-End Quickstart
 
-Follow this walkthrough to install **CoreBlow v2.6.0**, authenticate an AI model provider or local runtime, verify Gateway health, and run your first interactive conversation and `/goal` task.
+Follow this walkthrough to install **CoreBlow**, authenticate an AI model provider or local runtime, verify Gateway health, and run your first interactive conversation and `/goal` task.
 
 ## Step 1: Install & Check Runtime Requirements
 
@@ -48,7 +48,29 @@ coreblow health --json
 coreblow models status --probe
 ```
 
-Expected healthy checks show the Gateway reachable on `127.0.0.1:18789` and at least one probed model provider ready.
+A healthy JSON health response (`HealthSummary` from `coreblow health --json`) confirms the Gateway RPC succeeded (`"ok": true`), lists configured channel summaries, and reports active agent heartbeats and session counts:
+
+```json
+{
+  "ok": true,
+  "ts": 1764633600000,
+  "durationMs": 14,
+  "heartbeatSeconds": 60,
+  "defaultAgentId": "main",
+  "channels": {},
+  "agents": [
+    {
+      "agentId": "main",
+      "isDefault": true
+    }
+  ],
+  "sessions": {
+    "count": 1
+  }
+}
+```
+
+At least one configured cloud credential pool or reachable local Ollama/vLLM runtime must report ready in `coreblow models status --probe`.
 
 ## Step 4: Start Chatting Across Three Surfaces
 
@@ -87,6 +109,15 @@ coreblow channels add --channel telegram --token "$TELEGRAM_BOT_TOKEN"
 # Run full baseline security & permissions check
 coreblow security audit --deep
 ```
+
+## Common Failures & Recovery
+
+| Failure Symptom | Likely Cause | Recovery Action |
+| --- | --- | --- |
+| `ECONNREFUSED 127.0.0.1:18789` | Gateway daemon is not running or failed startup | Run `coreblow doctor`, then start/restart with `coreblow gateway start` |
+| No ready model configured | Fresh install intentionally leaves `defaultModel` unset (`null`) | Run `coreblow model` or configure `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` / Ollama |
+| `Unauthorized` / `401` on Control UI | Missing or stale `COREBLOW_GATEWAY_TOKEN` | Reopen via `coreblow dashboard` or verify token with `coreblow gateway token` |
+| Non-interactive onboarding rejected | Running `--non-interactive` without risk acknowledgement | Pass `--accept-risk` alongside `--non-interactive` and `--flow quickstart` |
 
 ## Next Steps
 

@@ -11,7 +11,7 @@ read_when:
 ## General Platform Questions
 
 ### What Node.js version does CoreBlow require?
-CoreBlow v2.6.0 requires **`Node.js >= 22.12.0`** (`package.json` `engines.node`). The universal installer (`https://coreblow.com/install.sh`) automatically installs Node 22 if missing.
+CoreBlow requires **`Node.js >= 22.12.0`** (`package.json` `engines.node`). The universal installer (`https://coreblow.com/install.sh`) automatically installs Node 22 if missing.
 
 ### Where are configuration, memory, credentials, and sessions stored?
 All persistent state defaults to `~/.coreblow/` (`COREBLOW_STATE_DIR`): JSON5 configuration (`coreblow.json`), pairing `allowFrom` stores (`credentials/`), encrypted browser vault (`vault.enc`), SQLite RBAC ledger (`rbac.db`), Cory 4-layer memory SQLite WAL stores, and JSONL session transcripts (`sessions/`).

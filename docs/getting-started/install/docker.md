@@ -1,6 +1,6 @@
 ---
 title: Docker & Compose Installation
-description: Deploy CoreBlow v2.6.0 using the official multi-stage Dockerfile, docker-compose.yml (port 3000), GHCR images, and sandbox containers.
+description: Deploy CoreBlow using the official multi-stage Dockerfile, docker-compose.yml (port 3000), GHCR images, and sandbox containers.
 read_when:
   - Running CoreBlow Gateway inside Docker, Docker Compose, or Podman
   - Mapping host ~/.coreblow state volumes or configuring UID 1000 permissions

@@ -1,6 +1,9 @@
 ---
 title: coreblow channels
 description: Manage connected chat channels, accounts, capabilities, login sessions, and probes.
+read_when:
+  - Adding channel accounts, linking WhatsApp Web QR, or probing live adapters
+  - Debugging offline channels or resolving channel/peer IDs
 ---
 
 # coreblow channels
@@ -43,6 +46,13 @@ coreblow channels add --channel telegram --token "$TELEGRAM_BOT_TOKEN"
 # Link a WhatsApp Web account
 coreblow channels login --channel whatsapp
 ```
+
+## Failure & Recovery
+
+| Failure Symptom | Likely Cause | Recovery Action |
+| --- | --- | --- |
+| Adapter stuck `offline` in `status --probe` | Expired bot token, invalid webhook secret, or second poller racing | Rotate token in config/`SecretRef`, ensure single poller, and inspect `coreblow channels logs` |
+| Unknown DM sender receives pairing challenge | Default `dmPolicy: "pairing"` active | Approve the 8-character code cleanly via `coreblow pairing approve <channel> <code>` |
 
 ## Related
 

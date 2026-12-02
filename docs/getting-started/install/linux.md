@@ -1,6 +1,6 @@
 ---
 title: Linux Installation & Platform Guide
-description: Install and run CoreBlow v2.6.0 on Linux with systemd user services, loginctl lingering, Bubblewrap OS sandboxing, and Studio Desktop AppImage/deb.
+description: Install and run CoreBlow on Linux with systemd user services, loginctl lingering, Bubblewrap OS sandboxing, and Studio Desktop AppImage/deb.
 read_when:
   - Installing CoreBlow on Ubuntu, Debian, or general Linux workstations and servers
   - Configuring 24/7 systemd user daemon lingering

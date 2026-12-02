@@ -1,6 +1,9 @@
 ---
 title: coreblow doctor
 description: Run health checks, network probes, and guided repairs for Gateway, channels, and plugins.
+read_when:
+  - Diagnosing config issues, device pairing mismatches, or plugin registry drift
+  - Running automated health/network RTT checks with --net or --json
 ---
 
 # coreblow doctor
@@ -30,7 +33,7 @@ coreblow doctor --help
 | `--no-workspace-suggestions` | Skip workspace memory system suggestions. |
 | `--json` | Output diagnostics in JSON format. |
 
-## Diagnostics in v2.6.0
+## Extended Diagnostics & Repairs
 
 - **Codex route warnings and repair**: Scans config and agent session stores for legacy `openai-codex/*` model references, unsupported Codex compaction overrides, and disabled Codex plugin routes, offering canonical `openai/*` route repairs.
 - **Device pairing health**: Inspects pending and paired devices (via the running Gateway or local pairing state) for first-time approvals, public-key repairs, role or scope upgrade requests, and local device token mismatches.
@@ -41,6 +44,13 @@ coreblow doctor --help
 ```bash
 pnpm coreblow doctor --help
 ```
+
+## Failure & Recovery
+
+| Failure Symptom | Likely Cause | Recovery Action |
+| --- | --- | --- |
+| `--net` RTT probe fails | Gateway not reachable at default `http://127.0.0.1:18789/health` | Pass `--net-url <url>` or start Gateway with `coreblow gateway start` |
+| Prompt hangs in CI automation | Interactive repair confirmation waiting on TTY | Run `coreblow doctor --non-interactive --yes` or `coreblow doctor --fix` |
 
 ## Related
 
