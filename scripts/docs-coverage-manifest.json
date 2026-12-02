@@ -22,7 +22,9 @@
         "docs/start/quickstart.md",
         "docs/start/hello-world.md",
         "docs/cookbook/**",
-        "docs/index.md"
+        "docs/index.md",
+        "docs/getting-started/index.md",
+        "docs/getting-started/quickstart.md"
       ]
     },
     {
@@ -58,7 +60,10 @@
         "docs/reference/status-codes.md",
         "docs/reference/stream-format.md",
         "docs/reference/webhook-events.md",
-        "docs/reference/webhook-format.md"
+        "docs/reference/webhook-format.md",
+        "docs/user-guide/sessions-and-threading.md",
+        "docs/user-guide/web-control-ui.md",
+        "docs/user-guide/gateway/**"
       ]
     },
     {
@@ -102,7 +107,13 @@
         "docs/reference/env-vars.md",
         "docs/reference/file-formats.md",
         "docs/reference/skill-format.md",
-        "docs/reference/templates/**"
+        "docs/reference/templates/**",
+        "docs/user-guide/coreflow-microkernel.md",
+        "docs/user-guide/agents-and-lifecycle.md",
+        "docs/user-guide/agent-workspaces.md",
+        "docs/user-guide/memory-and-rag.md",
+        "docs/user-guide/context-and-prompting.md",
+        "docs/user-guide/nodes.md"
       ]
     },
     {
@@ -121,7 +132,8 @@
         "docs/reference/error-codes.md",
         "docs/reference/error-format.md",
         "docs/reference/permissions-reference.md",
-        "docs/start/security-hardening.md"
+        "docs/start/security-hardening.md",
+        "docs/guides/security/**"
       ]
     },
     {
@@ -152,7 +164,10 @@
         "docs/reference/provider-api.md",
         "docs/reference/provider-format.md",
         "docs/reference/routing-reference.md",
-        "docs/start/custom-provider.md"
+        "docs/start/custom-provider.md",
+        "docs/user-guide/providers-and-routing.md",
+        "docs/user-guide/model-parameters.md",
+        "docs/guides/custom-provider.md"
       ]
     },
     {
@@ -186,7 +201,9 @@
         "docs/reference/types-reference.md",
         "docs/start/first-extension.md",
         "docs/start/first-plugin.md",
-        "docs/start/first-tool.md"
+        "docs/start/first-tool.md",
+        "docs/user-guide/tools-and-skills.md",
+        "docs/user-guide/mcp-and-plugins.md"
       ],
       "excludes": [
         "docs/tools/slash-commands.md"
@@ -208,7 +225,9 @@
         "docs/reference/channel-format.md",
         "docs/reference/message-format.md",
         "docs/start/first-channel.md",
-        "docs/start/multi-channel.md"
+        "docs/start/multi-channel.md",
+        "docs/user-guide/channels-overview.md",
+        "docs/guides/automation/**"
       ]
     },
     {
@@ -247,7 +266,19 @@
         "docs/support-channels.md",
         "docs/telemetry.md",
         "docs/testing-guide.md",
-        "docs/vps.md"
+        "docs/vps.md",
+        "docs/getting-started/install/**",
+        "docs/getting-started/upgrading-and-rollbacks.md",
+        "docs/getting-started/troubleshooting.md",
+        "docs/getting-started/faq.md",
+        "docs/getting-started/faq/**",
+        "docs/user-guide/desktop-studio.md",
+        "docs/user-guide/mobile-android.md",
+        "docs/guides/deploy/**",
+        "docs/guides/operations/**",
+        "docs/guides/observability/**",
+        "docs/guides/migrations/**",
+        "docs/guides/testing-suites.md"
       ]
     }
   ]

@@ -5,51 +5,507 @@
   "description": "CoreBlow documentation for installation, CLI, channels, plugins, CoreHub, gateway, and operations.",
   "version": "0.1.0",
   "redirects": [
-    { "source": "/discord", "destination": "/channels/discord" },
-    { "source": "/slack", "destination": "/channels/slack" },
-    { "source": "/telegram", "destination": "/channels/telegram" },
-    { "source": "/whatsapp", "destination": "/channels/whatsapp" },
-    { "source": "/signal", "destination": "/channels/signal" },
-    { "source": "/imessage", "destination": "/channels/imessage" },
-    { "source": "/mattermost", "destination": "/channels/mattermost" },
-    { "source": "/channels/pairing", "destination": "/channels/channel-security" },
-    { "source": "/channels/zalouser", "destination": "/channels/zalo" },
-    { "source": "/cli/voicecall", "destination": "/channels/voice" },
-    { "source": "/gateway/configuration", "destination": "/configuration" },
-    { "source": "/gateway/discovery", "destination": "/network" },
-    { "source": "/gateway/health", "destination": "/diagnostics/health-checks" },
-    { "source": "/gateway/remote", "destination": "/network" },
-    { "source": "/gateway/sandboxing", "destination": "/security/sandboxing" },
-    { "source": "/gateway/security", "destination": "/security" },
-    { "source": "/gateway/tailscale", "destination": "/network" },
-    { "source": "/gateway/trusted-proxy-auth", "destination": "/gateway/authentication-gw" },
-    { "source": "/install/nix", "destination": "/install/nixos" },
-    { "source": "/windows", "destination": "/install/windows" },
-    { "source": "/providers/vllm", "destination": "/providers/local-models-guide" },
-    { "source": "/plugins/community", "destination": "/corehub" },
-    { "source": "/plugins/developing-plugins", "destination": "/plugin-development" },
-    { "source": "/plugins/sdk-migration", "destination": "/migration/sdk-migration" },
-    { "source": "/plugin", "destination": "/plugins" },
-    { "source": "/tools/plugin", "destination": "/plugins" },
-    { "source": "/tools/web", "destination": "/tools/web-search" },
-    { "source": "/tools/firecrawl", "destination": "/tools/web-search" },
-    { "source": "/skills", "destination": "/concepts/skills" },
-    { "source": "/sandbox", "destination": "/security/sandboxing" },
-    { "source": "/security/emergency-stop", "destination": "/cli/pause" },
-    { "source": "/faq", "destination": "/help/faq" },
-    { "source": "/start/faq", "destination": "/help/faq" },
-    { "source": "/troubleshooting", "destination": "/help/troubleshooting" },
-    { "source": "/automation/hooks", "destination": "/concepts/hooks" },
-    { "source": "/web", "destination": "/web/web-ui" },
-    { "source": "/web/control-ui", "destination": "/web/web-ui" },
-    { "source": "/concepts/agent-workspace", "destination": "/concepts/agents" },
-    { "source": "/concepts/session", "destination": "/concepts/sessions" }
+    {
+      "source": "/discord",
+      "destination": "/channels/discord"
+    },
+    {
+      "source": "/slack",
+      "destination": "/channels/slack"
+    },
+    {
+      "source": "/telegram",
+      "destination": "/channels/telegram"
+    },
+    {
+      "source": "/whatsapp",
+      "destination": "/channels/whatsapp"
+    },
+    {
+      "source": "/signal",
+      "destination": "/channels/signal"
+    },
+    {
+      "source": "/imessage",
+      "destination": "/channels/imessage"
+    },
+    {
+      "source": "/mattermost",
+      "destination": "/channels/mattermost"
+    },
+    {
+      "source": "/channels/pairing",
+      "destination": "/channels/channel-security"
+    },
+    {
+      "source": "/channels/zalouser",
+      "destination": "/channels/zalo"
+    },
+    {
+      "source": "/cli/voicecall",
+      "destination": "/channels/voice"
+    },
+    {
+      "source": "/gateway/configuration",
+      "destination": "/configuration"
+    },
+    {
+      "source": "/gateway/discovery",
+      "destination": "/network"
+    },
+    {
+      "source": "/gateway/health",
+      "destination": "/diagnostics/health-checks"
+    },
+    {
+      "source": "/gateway/remote",
+      "destination": "/network"
+    },
+    {
+      "source": "/gateway/sandboxing",
+      "destination": "/security/sandboxing"
+    },
+    {
+      "source": "/gateway/security",
+      "destination": "/security"
+    },
+    {
+      "source": "/gateway/tailscale",
+      "destination": "/network"
+    },
+    {
+      "source": "/gateway/trusted-proxy-auth",
+      "destination": "/gateway/authentication-gw"
+    },
+    {
+      "source": "/install/nix",
+      "destination": "/install/nixos"
+    },
+    {
+      "source": "/windows",
+      "destination": "/install/windows"
+    },
+    {
+      "source": "/providers/vllm",
+      "destination": "/providers/local-models-guide"
+    },
+    {
+      "source": "/plugins/community",
+      "destination": "/corehub"
+    },
+    {
+      "source": "/plugins/developing-plugins",
+      "destination": "/plugin-development"
+    },
+    {
+      "source": "/plugins/sdk-migration",
+      "destination": "/migration/sdk-migration"
+    },
+    {
+      "source": "/plugin",
+      "destination": "/plugins"
+    },
+    {
+      "source": "/tools/plugin",
+      "destination": "/plugins"
+    },
+    {
+      "source": "/tools/web",
+      "destination": "/tools/web-search"
+    },
+    {
+      "source": "/tools/firecrawl",
+      "destination": "/tools/web-search"
+    },
+    {
+      "source": "/skills",
+      "destination": "/concepts/skills"
+    },
+    {
+      "source": "/sandbox",
+      "destination": "/security/sandboxing"
+    },
+    {
+      "source": "/security/emergency-stop",
+      "destination": "/cli/pause"
+    },
+    {
+      "source": "/faq",
+      "destination": "/help/faq"
+    },
+    {
+      "source": "/start/faq",
+      "destination": "/help/faq"
+    },
+    {
+      "source": "/troubleshooting",
+      "destination": "/help/troubleshooting"
+    },
+    {
+      "source": "/automation/hooks",
+      "destination": "/concepts/hooks"
+    },
+    {
+      "source": "/web",
+      "destination": "/web/web-ui"
+    },
+    {
+      "source": "/web/control-ui",
+      "destination": "/web/web-ui"
+    },
+    {
+      "source": "/concepts/agent-workspace",
+      "destination": "/concepts/agents"
+    },
+    {
+      "source": "/concepts/session",
+      "destination": "/concepts/sessions"
+    }
   ],
   "navigation": {
     "languages": [
       {
         "language": "en",
         "tabs": [
+          {
+            "tab": "Getting Started",
+            "groups": [
+              {
+                "group": "Overview & Quickstart",
+                "pages": [
+                  {
+                    "label": "Introduction & Architecture Overview",
+                    "page": "getting-started/index"
+                  },
+                  {
+                    "label": "Quickstart",
+                    "page": "getting-started/quickstart"
+                  },
+                  {
+                    "label": "Upgrading & Rollbacks",
+                    "page": "getting-started/upgrading-and-rollbacks"
+                  },
+                  {
+                    "label": "Troubleshooting Hub",
+                    "page": "getting-started/troubleshooting"
+                  }
+                ]
+              },
+              {
+                "group": "Installation",
+                "pages": [
+                  {
+                    "label": "Docker",
+                    "page": "getting-started/install/docker"
+                  },
+                  {
+                    "label": "Linux",
+                    "page": "getting-started/install/linux"
+                  },
+                  {
+                    "label": "macOS",
+                    "page": "getting-started/install/macos"
+                  },
+                  {
+                    "label": "Windows & WSL2",
+                    "page": "getting-started/install/windows"
+                  },
+                  {
+                    "label": "NixOS",
+                    "page": "getting-started/install/nixos"
+                  },
+                  {
+                    "label": "Linux Distros (Alpine, Arch, Fedora, CentOS)",
+                    "page": "getting-started/install/linux-distros"
+                  },
+                  {
+                    "label": "BSD & NAS Appliances",
+                    "page": "getting-started/install/bsd-and-nas"
+                  }
+                ]
+              },
+              {
+                "group": "FAQ",
+                "pages": [
+                  {
+                    "label": "General FAQ",
+                    "page": "getting-started/faq"
+                  },
+                  {
+                    "label": "Auth & Providers FAQ",
+                    "page": "getting-started/faq/auth-and-providers"
+                  },
+                  {
+                    "label": "Channels & Connections FAQ",
+                    "page": "getting-started/faq/channels-and-connections"
+                  },
+                  {
+                    "label": "Deployment & Docker FAQ",
+                    "page": "getting-started/faq/deployment-and-docker"
+                  },
+                  {
+                    "label": "Memory & Performance FAQ",
+                    "page": "getting-started/faq/memory-and-performance"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "User Guide",
+            "groups": [
+              {
+                "group": "Core Runtime & Agents",
+                "pages": [
+                  {
+                    "label": "CoreFlow Orchestration & Microkernel",
+                    "page": "user-guide/coreflow-microkernel"
+                  },
+                  {
+                    "label": "Agents & Cognitive Lifecycle",
+                    "page": "user-guide/agents-and-lifecycle"
+                  },
+                  {
+                    "label": "Agent Workspaces & Bootstrap Files",
+                    "page": "user-guide/agent-workspaces"
+                  },
+                  {
+                    "label": "Memory & RAG Architecture",
+                    "page": "user-guide/memory-and-rag"
+                  },
+                  {
+                    "label": "Context Windows & Prompting",
+                    "page": "user-guide/context-and-prompting"
+                  },
+                  {
+                    "label": "Sessions, Threading & Message Pipeline",
+                    "page": "user-guide/sessions-and-threading"
+                  }
+                ]
+              },
+              {
+                "group": "Gateway & Web Control UI",
+                "pages": [
+                  {
+                    "label": "Web Control UI (14 Tabs)",
+                    "page": "user-guide/web-control-ui"
+                  },
+                  {
+                    "label": "Gateway Architecture & Lifecycle",
+                    "page": "user-guide/gateway/index"
+                  },
+                  {
+                    "label": "Gateway Configuration & Bind Modes",
+                    "page": "user-guide/gateway/configuration"
+                  },
+                  {
+                    "label": "Remote Access & Tailscale",
+                    "page": "user-guide/gateway/remote-and-tailscale"
+                  },
+                  {
+                    "label": "Trusted Proxy Authentication",
+                    "page": "user-guide/gateway/trusted-proxy-auth"
+                  },
+                  {
+                    "label": "HTTP, OpenAI API & Streaming",
+                    "page": "user-guide/gateway/http-and-openai-api"
+                  }
+                ]
+              },
+              {
+                "group": "Tools, Channels & Models",
+                "pages": [
+                  {
+                    "label": "Tools, AST Guard & EvoLoop Skills",
+                    "page": "user-guide/tools-and-skills"
+                  },
+                  {
+                    "label": "MCP Bridge & Plugin Architecture",
+                    "page": "user-guide/mcp-and-plugins"
+                  },
+                  {
+                    "label": "Messaging Channels & Pairing Guard",
+                    "page": "user-guide/channels-overview"
+                  },
+                  {
+                    "label": "Model Providers & Decision Router",
+                    "page": "user-guide/providers-and-routing"
+                  },
+                  {
+                    "label": "Model Parameters & Thinking",
+                    "page": "user-guide/model-parameters"
+                  }
+                ]
+              },
+              {
+                "group": "Nodes & Companion Apps",
+                "pages": [
+                  {
+                    "label": "Paired Nodes & Headless Node Host",
+                    "page": "user-guide/nodes"
+                  },
+                  {
+                    "label": "CoreBlow Studio Desktop",
+                    "page": "user-guide/desktop-studio"
+                  },
+                  {
+                    "label": "Android Companion & Termux",
+                    "page": "user-guide/mobile-android"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "Guides",
+            "groups": [
+              {
+                "group": "Deployments & Operations",
+                "pages": [
+                  {
+                    "label": "Production Deployment Checklist",
+                    "page": "guides/deploy/production-checklist"
+                  },
+                  {
+                    "label": "AWS Deployment",
+                    "page": "guides/deploy/aws"
+                  },
+                  {
+                    "label": "Microsoft Azure Deployment",
+                    "page": "guides/deploy/azure"
+                  },
+                  {
+                    "label": "Google Cloud (GCP) Deployment",
+                    "page": "guides/deploy/gcp"
+                  },
+                  {
+                    "label": "Fly.io, Render & Railway",
+                    "page": "guides/deploy/fly-io-render-railway"
+                  },
+                  {
+                    "label": "Kubernetes Deployment",
+                    "page": "guides/deploy/kubernetes"
+                  },
+                  {
+                    "label": "Raspberry Pi & ARM64 Home Hub",
+                    "page": "guides/deploy/raspberry-pi"
+                  },
+                  {
+                    "label": "Backup, Restore & Performance Tuning",
+                    "page": "guides/operations/backup-and-performance"
+                  }
+                ]
+              },
+              {
+                "group": "Security & Hardening",
+                "pages": [
+                  {
+                    "label": "Security Architecture Overview",
+                    "page": "guides/security/index"
+                  },
+                  {
+                    "label": "Execution Sandboxing",
+                    "page": "guides/security/sandboxing"
+                  },
+                  {
+                    "label": "Authentication, Scopes & RBAC",
+                    "page": "guides/security/authentication-and-rbac"
+                  },
+                  {
+                    "label": "Secrets Vault & SecretRefs",
+                    "page": "guides/security/secrets-and-encryption"
+                  },
+                  {
+                    "label": "Network Hardening, CORS & CSP",
+                    "page": "guides/security/network-hardening"
+                  },
+                  {
+                    "label": "Auditing & OWASP Compliance",
+                    "page": "guides/security/auditing-and-compliance"
+                  }
+                ]
+              },
+              {
+                "group": "Observability & Debugging",
+                "pages": [
+                  {
+                    "label": "Monitoring, Probes & Alerting",
+                    "page": "guides/observability/monitoring-and-health"
+                  },
+                  {
+                    "label": "Logging, Redaction & Support Bundles",
+                    "page": "guides/observability/logging-and-errors"
+                  },
+                  {
+                    "label": "Telemetry, Metrics & OTLP Tracing",
+                    "page": "guides/observability/telemetry-metrics-tracing"
+                  },
+                  {
+                    "label": "Profiling & Resource Debugging",
+                    "page": "guides/observability/profiling-and-resources"
+                  }
+                ]
+              },
+              {
+                "group": "Automation & Custom Providers",
+                "pages": [
+                  {
+                    "label": "Scheduled Cron Jobs (24/7)",
+                    "page": "guides/automation/cron-scheduled-tasks"
+                  },
+                  {
+                    "label": "Heartbeats & Proactive Wakeups",
+                    "page": "guides/automation/heartbeats-and-events"
+                  },
+                  {
+                    "label": "Workspace & Plugin Hooks",
+                    "page": "guides/automation/hooks"
+                  },
+                  {
+                    "label": "Webhooks & Gmail Pub/Sub",
+                    "page": "guides/automation/webhooks"
+                  },
+                  {
+                    "label": "Workflows & Durable TaskFlows",
+                    "page": "guides/automation/workflows-and-taskflows"
+                  },
+                  {
+                    "label": "API & CI/CD Automation",
+                    "page": "guides/automation/api-and-ci-automation"
+                  },
+                  {
+                    "label": "Add a Custom Model Provider",
+                    "page": "guides/custom-provider"
+                  },
+                  {
+                    "label": "Testing Suites & Live Harnesses",
+                    "page": "guides/testing-suites"
+                  }
+                ]
+              },
+              {
+                "group": "Migrations",
+                "pages": [
+                  {
+                    "label": "Upgrading to v2.x & Schema Migrations",
+                    "page": "guides/migrations/v1-to-v2"
+                  },
+                  {
+                    "label": "Cloud, Docker & SQLite Migrations",
+                    "page": "guides/migrations/deployment-and-state"
+                  },
+                  {
+                    "label": "Plugin, Extension & SDK Migrations",
+                    "page": "guides/migrations/plugins-and-sdk"
+                  },
+                  {
+                    "label": "Channel & Provider Migrations",
+                    "page": "guides/migrations/providers-and-channels"
+                  }
+                ]
+              }
+            ]
+          },
           {
             "tab": "Start",
             "groups": [
@@ -565,93 +1021,279 @@
               {
                 "group": "Getting Started & Setup",
                 "pages": [
-                  { "label": "CLI Overview", "page": "cli/index" },
-                  { "label": "All 59 Commands", "page": "cli/commands" },
-                  { "label": "Setup", "page": "cli/setup" },
-                  { "label": "Onboard", "page": "cli/onboard" },
-                  { "label": "Configure", "page": "cli/configure" },
-                  { "label": "Config", "page": "cli/config" },
-                  { "label": "Auth", "page": "cli/auth" },
-                  { "label": "Crestodian", "page": "cli/crestodian" },
-                  { "label": "Migrate", "page": "cli/migrate" },
-                  { "label": "Completion", "page": "cli/completion" },
-                  { "label": "Docs Search", "page": "cli/docs" }
+                  {
+                    "label": "CLI Overview",
+                    "page": "cli/index"
+                  },
+                  {
+                    "label": "All 59 Commands",
+                    "page": "cli/commands"
+                  },
+                  {
+                    "label": "Setup",
+                    "page": "cli/setup"
+                  },
+                  {
+                    "label": "Onboard",
+                    "page": "cli/onboard"
+                  },
+                  {
+                    "label": "Configure",
+                    "page": "cli/configure"
+                  },
+                  {
+                    "label": "Config",
+                    "page": "cli/config"
+                  },
+                  {
+                    "label": "Auth",
+                    "page": "cli/auth"
+                  },
+                  {
+                    "label": "Crestodian",
+                    "page": "cli/crestodian"
+                  },
+                  {
+                    "label": "Migrate",
+                    "page": "cli/migrate"
+                  },
+                  {
+                    "label": "Completion",
+                    "page": "cli/completion"
+                  },
+                  {
+                    "label": "Docs Search",
+                    "page": "cli/docs"
+                  }
                 ]
               },
               {
                 "group": "Chat, TUI & Models",
                 "pages": [
-                  { "label": "Interactive TUI", "page": "cli/tui" },
-                  { "label": "Slash Commands", "page": "tools/slash-commands" },
-                  { "label": "Chat", "page": "cli/chat" },
-                  { "label": "Desktop", "page": "cli/desktop" },
-                  { "label": "Model Picker", "page": "cli/model" },
-                  { "label": "Models", "page": "cli/models" },
-                  { "label": "Agent", "page": "cli/agent" },
-                  { "label": "Agents", "page": "cli/agents" },
-                  { "label": "Sessions", "page": "cli/sessions" },
-                  { "label": "Memory", "page": "cli/memory" }
+                  {
+                    "label": "Interactive TUI",
+                    "page": "cli/tui"
+                  },
+                  {
+                    "label": "Slash Commands",
+                    "page": "tools/slash-commands"
+                  },
+                  {
+                    "label": "Chat",
+                    "page": "cli/chat"
+                  },
+                  {
+                    "label": "Desktop",
+                    "page": "cli/desktop"
+                  },
+                  {
+                    "label": "Model Picker",
+                    "page": "cli/model"
+                  },
+                  {
+                    "label": "Models",
+                    "page": "cli/models"
+                  },
+                  {
+                    "label": "Agent",
+                    "page": "cli/agent"
+                  },
+                  {
+                    "label": "Agents",
+                    "page": "cli/agents"
+                  },
+                  {
+                    "label": "Sessions",
+                    "page": "cli/sessions"
+                  },
+                  {
+                    "label": "Memory",
+                    "page": "cli/memory"
+                  }
                 ]
               },
               {
                 "group": "Gateway & Operations",
                 "pages": [
-                  { "label": "Gateway", "page": "cli/gateway" },
-                  { "label": "Status", "page": "cli/status" },
-                  { "label": "Health", "page": "cli/health" },
-                  { "label": "Logs", "page": "cli/logs" },
-                  { "label": "Dashboard", "page": "cli/dashboard" },
-                  { "label": "System", "page": "cli/system" },
-                  { "label": "Doctor", "page": "cli/doctor" },
-                  { "label": "Backup", "page": "cli/backup" },
-                  { "label": "Update", "page": "cli/update" },
-                  { "label": "Reset", "page": "cli/reset" },
-                  { "label": "Uninstall", "page": "cli/uninstall" },
-                  { "label": "Daemon (Legacy)", "page": "cli/daemon" }
+                  {
+                    "label": "Gateway",
+                    "page": "cli/gateway"
+                  },
+                  {
+                    "label": "Status",
+                    "page": "cli/status"
+                  },
+                  {
+                    "label": "Health",
+                    "page": "cli/health"
+                  },
+                  {
+                    "label": "Logs",
+                    "page": "cli/logs"
+                  },
+                  {
+                    "label": "Dashboard",
+                    "page": "cli/dashboard"
+                  },
+                  {
+                    "label": "System",
+                    "page": "cli/system"
+                  },
+                  {
+                    "label": "Doctor",
+                    "page": "cli/doctor"
+                  },
+                  {
+                    "label": "Backup",
+                    "page": "cli/backup"
+                  },
+                  {
+                    "label": "Update",
+                    "page": "cli/update"
+                  },
+                  {
+                    "label": "Reset",
+                    "page": "cli/reset"
+                  },
+                  {
+                    "label": "Uninstall",
+                    "page": "cli/uninstall"
+                  },
+                  {
+                    "label": "Daemon (Legacy)",
+                    "page": "cli/daemon"
+                  }
                 ]
               },
               {
                 "group": "CoreFlow & Automation",
                 "pages": [
-                  { "label": "CoreFlow TaskFlows", "page": "cli/flows" },
-                  { "label": "Kanban", "page": "cli/kanban" },
-                  { "label": "Commitments", "page": "cli/commitments" },
-                  { "label": "Cron", "page": "cli/cron" },
-                  { "label": "MCP", "page": "cli/mcp" },
-                  { "label": "Plugins", "page": "cli/plugins" },
-                  { "label": "Skills", "page": "cli/skills" },
-                  { "label": "Hooks", "page": "cli/hooks" },
-                  { "label": "Webhooks", "page": "cli/webhooks" },
-                  { "label": "ACP", "page": "cli/acp" },
-                  { "label": "Browser", "page": "cli/browser" }
+                  {
+                    "label": "CoreFlow TaskFlows",
+                    "page": "cli/flows"
+                  },
+                  {
+                    "label": "Kanban",
+                    "page": "cli/kanban"
+                  },
+                  {
+                    "label": "Commitments",
+                    "page": "cli/commitments"
+                  },
+                  {
+                    "label": "Cron",
+                    "page": "cli/cron"
+                  },
+                  {
+                    "label": "MCP",
+                    "page": "cli/mcp"
+                  },
+                  {
+                    "label": "Plugins",
+                    "page": "cli/plugins"
+                  },
+                  {
+                    "label": "Skills",
+                    "page": "cli/skills"
+                  },
+                  {
+                    "label": "Hooks",
+                    "page": "cli/hooks"
+                  },
+                  {
+                    "label": "Webhooks",
+                    "page": "cli/webhooks"
+                  },
+                  {
+                    "label": "ACP",
+                    "page": "cli/acp"
+                  },
+                  {
+                    "label": "Browser",
+                    "page": "cli/browser"
+                  }
                 ]
               },
               {
                 "group": "Security & Governance",
                 "pages": [
-                  { "label": "Security", "page": "cli/security" },
-                  { "label": "Secrets & Vault", "page": "cli/secrets" },
-                  { "label": "Approvals", "page": "cli/approvals" },
-                  { "label": "Sandbox", "page": "cli/sandbox" },
-                  { "label": "Export Trajectory", "page": "cli/export-trajectory" },
-                  { "label": "Pause (E-Stop)", "page": "cli/pause" },
-                  { "label": "Resume (E-Stop)", "page": "cli/resume" }
+                  {
+                    "label": "Security",
+                    "page": "cli/security"
+                  },
+                  {
+                    "label": "Secrets & Vault",
+                    "page": "cli/secrets"
+                  },
+                  {
+                    "label": "Approvals",
+                    "page": "cli/approvals"
+                  },
+                  {
+                    "label": "Sandbox",
+                    "page": "cli/sandbox"
+                  },
+                  {
+                    "label": "Export Trajectory",
+                    "page": "cli/export-trajectory"
+                  },
+                  {
+                    "label": "Pause (E-Stop)",
+                    "page": "cli/pause"
+                  },
+                  {
+                    "label": "Resume (E-Stop)",
+                    "page": "cli/resume"
+                  }
                 ]
               },
               {
                 "group": "Channels, Nodes & Maintenance",
                 "pages": [
-                  { "label": "Channels", "page": "cli/channels" },
-                  { "label": "Bots", "page": "cli/bots" },
-                  { "label": "Message", "page": "cli/message" },
-                  { "label": "Directory", "page": "cli/directory" },
-                  { "label": "Pairing", "page": "cli/pairing" },
-                  { "label": "Nodes", "page": "cli/nodes" },
-                  { "label": "Node Host", "page": "cli/node" },
-                  { "label": "Devices", "page": "cli/devices" },
-                  { "label": "QR Pairing", "page": "cli/qr" },
-                  { "label": "DNS", "page": "cli/dns" },
-                  { "label": "Corebot (Legacy)", "page": "cli/corebot" }
+                  {
+                    "label": "Channels",
+                    "page": "cli/channels"
+                  },
+                  {
+                    "label": "Bots",
+                    "page": "cli/bots"
+                  },
+                  {
+                    "label": "Message",
+                    "page": "cli/message"
+                  },
+                  {
+                    "label": "Directory",
+                    "page": "cli/directory"
+                  },
+                  {
+                    "label": "Pairing",
+                    "page": "cli/pairing"
+                  },
+                  {
+                    "label": "Nodes",
+                    "page": "cli/nodes"
+                  },
+                  {
+                    "label": "Node Host",
+                    "page": "cli/node"
+                  },
+                  {
+                    "label": "Devices",
+                    "page": "cli/devices"
+                  },
+                  {
+                    "label": "QR Pairing",
+                    "page": "cli/qr"
+                  },
+                  {
+                    "label": "DNS",
+                    "page": "cli/dns"
+                  },
+                  {
+                    "label": "Corebot (Legacy)",
+                    "page": "cli/corebot"
+                  }
                 ]
               }
             ]
@@ -2522,6 +3164,72 @@
     "docs/release-process.md",
     "docs/review-process.md",
     "docs/style-guide.md",
-    "docs/testing-guide.md"
+    "docs/testing-guide.md",
+    "docs/getting-started/index.md",
+    "docs/getting-started/quickstart.md",
+    "docs/getting-started/upgrading-and-rollbacks.md",
+    "docs/getting-started/troubleshooting.md",
+    "docs/getting-started/install/docker.md",
+    "docs/getting-started/install/linux.md",
+    "docs/getting-started/install/macos.md",
+    "docs/getting-started/install/windows.md",
+    "docs/getting-started/install/nixos.md",
+    "docs/getting-started/install/linux-distros.md",
+    "docs/getting-started/install/bsd-and-nas.md",
+    "docs/getting-started/faq.md",
+    "docs/getting-started/faq/auth-and-providers.md",
+    "docs/getting-started/faq/channels-and-connections.md",
+    "docs/getting-started/faq/deployment-and-docker.md",
+    "docs/getting-started/faq/memory-and-performance.md",
+    "docs/user-guide/coreflow-microkernel.md",
+    "docs/user-guide/agents-and-lifecycle.md",
+    "docs/user-guide/agent-workspaces.md",
+    "docs/user-guide/memory-and-rag.md",
+    "docs/user-guide/context-and-prompting.md",
+    "docs/user-guide/sessions-and-threading.md",
+    "docs/user-guide/web-control-ui.md",
+    "docs/user-guide/gateway/index.md",
+    "docs/user-guide/gateway/configuration.md",
+    "docs/user-guide/gateway/remote-and-tailscale.md",
+    "docs/user-guide/gateway/trusted-proxy-auth.md",
+    "docs/user-guide/gateway/http-and-openai-api.md",
+    "docs/user-guide/tools-and-skills.md",
+    "docs/user-guide/mcp-and-plugins.md",
+    "docs/user-guide/channels-overview.md",
+    "docs/user-guide/providers-and-routing.md",
+    "docs/user-guide/model-parameters.md",
+    "docs/user-guide/nodes.md",
+    "docs/user-guide/desktop-studio.md",
+    "docs/user-guide/mobile-android.md",
+    "docs/guides/deploy/production-checklist.md",
+    "docs/guides/deploy/aws.md",
+    "docs/guides/deploy/azure.md",
+    "docs/guides/deploy/gcp.md",
+    "docs/guides/deploy/fly-io-render-railway.md",
+    "docs/guides/deploy/kubernetes.md",
+    "docs/guides/deploy/raspberry-pi.md",
+    "docs/guides/operations/backup-and-performance.md",
+    "docs/guides/security/index.md",
+    "docs/guides/security/sandboxing.md",
+    "docs/guides/security/authentication-and-rbac.md",
+    "docs/guides/security/secrets-and-encryption.md",
+    "docs/guides/security/network-hardening.md",
+    "docs/guides/security/auditing-and-compliance.md",
+    "docs/guides/observability/monitoring-and-health.md",
+    "docs/guides/observability/logging-and-errors.md",
+    "docs/guides/observability/telemetry-metrics-tracing.md",
+    "docs/guides/observability/profiling-and-resources.md",
+    "docs/guides/automation/cron-scheduled-tasks.md",
+    "docs/guides/automation/heartbeats-and-events.md",
+    "docs/guides/automation/hooks.md",
+    "docs/guides/automation/webhooks.md",
+    "docs/guides/automation/workflows-and-taskflows.md",
+    "docs/guides/automation/api-and-ci-automation.md",
+    "docs/guides/custom-provider.md",
+    "docs/guides/testing-suites.md",
+    "docs/guides/migrations/v1-to-v2.md",
+    "docs/guides/migrations/deployment-and-state.md",
+    "docs/guides/migrations/plugins-and-sdk.md",
+    "docs/guides/migrations/providers-and-channels.md"
   ]
 }
