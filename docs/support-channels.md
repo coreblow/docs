@@ -18,4 +18,4 @@ Reach the CoreBlow maintainers and community cleanly through the appropriate pub
 
 ## Before Opening a Thread
 
-Run `coreblow doctor` and check [Troubleshooting Hub](/help/troubleshooting) + [FAQ](/help/faq).
+Run `coreblow doctor` and check [Troubleshooting Hub](/getting-started/troubleshooting) + [FAQ](/getting-started/faq).

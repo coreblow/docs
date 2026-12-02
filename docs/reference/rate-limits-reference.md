@@ -27,6 +27,6 @@ Repeated invalid Bearer tokens or failed WebSocket `connect` handshakes trigger 
 
 ## Related Documentation
 
-- [Gateway Rate Limiting](/gateway/rate-limiting-gw)
+- [Gateway Rate Limiting](/guides/security/network-hardening)
 - [Rate Limit Format Reference](/reference/rate-limit-format)
 - [HTTP Status Codes](/reference/status-codes)

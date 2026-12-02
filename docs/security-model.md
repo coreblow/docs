@@ -41,6 +41,6 @@ CoreBlow builds zero-trust isolation directly into the Gateway microkernel (`src
 
 ## Related Documentation
 
-- [Security Design Model](/design/security-model)
-- [Guardrails & OWASP ASI01–ASI10](/concepts/guardrails)
-- [Execution Sandboxing](/security/sandboxing)
+- [Security Design Model](/guides/security)
+- [Guardrails & OWASP ASI01–ASI10](/guides/security/auditing-and-compliance)
+- [Execution Sandboxing](/guides/security/sandboxing)

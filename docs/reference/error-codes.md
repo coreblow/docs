@@ -28,4 +28,4 @@ Machine-readable error codes and rejection signatures emitted when security boun
 
 - [Error Format Reference](/reference/error-format)
 - [HTTP Status Codes](/reference/status-codes)
-- [Execution Sandboxing](/security/sandboxing)
+- [Execution Sandboxing](/guides/security/sandboxing)

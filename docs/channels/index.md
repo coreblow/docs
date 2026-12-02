@@ -30,7 +30,7 @@ coreblow pairing approve telegram ABCD2345
 
 ## Core Architecture & Safety Topics
 
-- [Channels Concept & Trust Zones](/concepts/channels)
-- [Channel Abstraction Design](/design/channel-abstraction)
+- [Channels Concept & Trust Zones](/user-guide/channels-overview)
+- [Channel Abstraction Design](/user-guide/channels-overview)
 - [Multi-Channel Routing (`resolve-route.ts`)](/channels/multi-channel-routing)
 - [Channel Security & Pairing Guard](/channels/channel-security)

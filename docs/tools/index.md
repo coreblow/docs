@@ -33,6 +33,6 @@ coreblow mcp serve
 
 ## Related Documentation
 
-- [Tools Concept](/concepts/tools)
+- [Tools Concept](/user-guide/tools-and-skills)
 - [Tool API](/api/tool-api)
-- [Execution Sandboxing](/security/sandboxing)
+- [Execution Sandboxing](/guides/security/sandboxing)

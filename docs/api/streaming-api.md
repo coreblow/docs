@@ -36,5 +36,5 @@ Interactive TUI and Web Control UI clients maintain persistent WebSocket connect
 ## Related Documentation
 
 - [Stream Format Reference](/reference/stream-format)
-- [Gateway Streaming](/gateway/streaming-gw)
+- [Gateway Streaming](/user-guide/gateway/http-and-openai-api)
 - [WebSocket API](/api/websocket-api)

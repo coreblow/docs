@@ -26,4 +26,4 @@ During CoreHub installs (`app-store-contract.ts`), downloaded archives unpack an
 
 - [Plugin Permissions & Consent](/plugins/permissions)
 - [CoreHub Trust Model](/corehub/trust-model)
-- [Security Design Model](/design/security-model)
+- [Security Design Model](/guides/security)

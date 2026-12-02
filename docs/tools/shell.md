@@ -19,6 +19,6 @@ Inspect configured backends (`local`, `vm_isolate`, `docker`, `ssh`, `daytona`, 
 
 ## Related Documentation
 
-- [Execution Sandboxing](/security/sandboxing)
+- [Execution Sandboxing](/guides/security/sandboxing)
 - [Sandboxed `execute_code` Tool](/tools/code-execution)
-- [Node Tool Execution & Exec Policy](/nodes/tool-nodes)
+- [Node Tool Execution & Exec Policy](/user-guide/nodes)

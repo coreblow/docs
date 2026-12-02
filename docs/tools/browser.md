@@ -21,6 +21,6 @@ For authenticated logins or two-factor (`otpauth://totp/...`) flows, `BrowserToo
 
 ## Related Documentation
 
-- [Secrets & Browser-Only Credential Vault](/security/secrets)
+- [Secrets & Browser-Only Credential Vault](/guides/security/secrets-and-encryption)
 - [Browser CLI Command](/cli/browser)
 - [Tools Overview](/tools/overview-tools)

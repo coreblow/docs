@@ -42,6 +42,6 @@ Call `logs.tail` (`operator.read` scope) with `{ cursor, limit, maxBytes }` to p
 
 ## Related Documentation
 
-- [Gateway Logging](/gateway/logging-gw)
-- [Gateway Debugging](/debug/gateway-debug)
+- [Gateway Logging](/guides/observability/logging-and-errors)
+- [Gateway Debugging](/getting-started/troubleshooting)
 - [Metrics Format Reference](/reference/metrics-format)

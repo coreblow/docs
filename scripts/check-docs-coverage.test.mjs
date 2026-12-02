@@ -100,8 +100,8 @@ test("fails closed (exit 1) when baseline contains stale entry for completed fil
   // Add a known completed rich file as a stale entry in tmpDir's baseline
   const baselinePath = path.join(tmpDir, "scripts", "docs-stub-baseline.json");
   const baseline = JSON.parse(fs.readFileSync(baselinePath, "utf8"));
-  if (!baseline.includes("docs/gateway/index.md")) {
-    baseline.push("docs/gateway/index.md");
+  if (!baseline.includes("docs/user-guide/gateway/index.md")) {
+    baseline.push("docs/user-guide/gateway/index.md");
     baseline.sort();
   }
   fs.writeFileSync(baselinePath, JSON.stringify(baseline, null, 2), "utf8");
@@ -109,20 +109,20 @@ test("fails closed (exit 1) when baseline contains stale entry for completed fil
   const res = runChecker(tmpDir);
   assert.notEqual(res.status, 0, "Expected non-zero exit for stale baseline entry");
   assert.match(res.stderr, /Stale stub baseline entries/);
-  assert.match(res.stderr, /docs\/gateway\/index\.md/);
+  assert.match(res.stderr, /docs\/user-guide\/gateway\/index\.md/);
 });
 
 test("fails closed (exit 1) when an enforced pillar has stubs or missing CLI pages", (t) => {
   const tmpDir = createTempRepoFixture(t);
   // 1) Inject a synthetic stub into enforced clients-fleet-meta (even if listed in baseline) -> fails closed
   fs.writeFileSync(
-    path.join(tmpDir, "docs", "install", "synthetic-stub.md"),
+    path.join(tmpDir, "docs", "getting-started", "install", "synthetic-stub.md"),
     "---\ntitle: Synthetic Stub\n---\n\n# Synthetic Stub\n\n## Overview\n\nTBD.\n",
     "utf8",
   );
   const baselinePath = path.join(tmpDir, "scripts", "docs-stub-baseline.json");
   const baseline = JSON.parse(fs.readFileSync(baselinePath, "utf8"));
-  baseline.push("docs/install/synthetic-stub.md");
+  baseline.push("docs/getting-started/install/synthetic-stub.md");
   fs.writeFileSync(baselinePath, JSON.stringify(baseline, null, 2), "utf8");
 
   const res = runChecker(tmpDir);

@@ -50,6 +50,6 @@ CoreBlow agents are configured cleanly in `coreblow.json` under `agents.defaults
 
 ## Related Documentation
 
-- [Agents Concept](/concepts/agents)
-- [Tutorial: Your First Agent](/start/first-agent)
+- [Agents Concept](/user-guide/agents-and-lifecycle)
+- [Tutorial: Your First Agent](/user-guide/agents-and-lifecycle)
 - [Workspace Templates](/reference/templates/AGENTS)

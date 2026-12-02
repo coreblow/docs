@@ -38,6 +38,6 @@ On the local HTTP control plane (`/api/corehub/*`), operator-authenticated endpo
 
 ## Related Documentation
 
-- [Gateway Authentication](/gateway/authentication-gw)
+- [Gateway Authentication](/guides/security/authentication-and-rbac)
 - [WebSocket API](/api/websocket-api)
 - [CoreBlow API Reference](/api-reference)

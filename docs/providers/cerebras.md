@@ -29,5 +29,5 @@ Combine Cerebras with CoreBlow's `Adaptive Decision Router` to keep `fast` and `
 ## Related Documentation
 
 - [Groq Provider](/providers/groq)
-- [Adaptive Decision Router](/concepts/routing)
+- [Adaptive Decision Router](/user-guide/providers-and-routing)
 - [Model Providers Overview](/providers/index)

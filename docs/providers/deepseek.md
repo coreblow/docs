@@ -37,5 +37,5 @@ In `DEFAULT_TIER_ROUTES` (`src/providers/decision-router.ts`), `coding` defaults
 ## Related Documentation
 
 - [Routing Reference](/reference/routing-reference)
-- [Reasoning & Chain of Thought](/concepts/chain-of-thought)
+- [Reasoning & Chain of Thought](/user-guide/model-parameters)
 - [Model Providers Overview](/providers/index)

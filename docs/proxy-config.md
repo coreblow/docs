@@ -54,5 +54,5 @@ CoreBlow honors standard `HTTPS_PROXY`, `HTTP_PROXY`, and `NO_PROXY` environment
 ## Related Documentation
 
 - [Network & TLS](/network)
-- [Gateway Deployment](/gateway/deployment)
-- [Gateway Authentication](/gateway/authentication-gw)
+- [Gateway Deployment](/guides/deploy/production-checklist)
+- [Gateway Authentication](/guides/security/authentication-and-rbac)

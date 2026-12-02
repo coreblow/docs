@@ -40,4 +40,4 @@ Outbound A2A calls enforce `assertSafeA2aUrl` (HTTPS-only, blocking loopback, `.
 
 - [CoreFlow War Room & Orchestration](/api/rest-api)
 - [WebSocket API](/api/websocket-api)
-- [Gateway Scaling](/gateway/scaling)
+- [Gateway Scaling](/guides/operations/backup-and-performance)

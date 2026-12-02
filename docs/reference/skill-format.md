@@ -43,6 +43,6 @@ Metrics (`invocations`, `successes`, `wilsonScore` with `z = 1.28`) persist in `
 
 ## Related Documentation
 
-- [EvoLoop & Cognitive Skills](/concepts/skills)
-- [Tutorial: Your First Skill](/start/first-skill)
+- [EvoLoop & Cognitive Skills](/user-guide/tools-and-skills)
+- [Tutorial: Your First Skill](/user-guide/tools-and-skills)
 - [Plugin API](/api/plugin-api)

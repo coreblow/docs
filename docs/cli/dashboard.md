@@ -35,4 +35,4 @@ coreblow dashboard --no-open
 
 - [coreblow gateway](/cli/gateway)
 - [coreblow status](/cli/status)
-- [Web UI](/web/web-ui)
+- [Web UI](/user-guide/web-control-ui)

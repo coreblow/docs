@@ -33,6 +33,6 @@ Inspect multimodal capability flags per discovered model anytime inside the Cont
 
 ## Related Documentation
 
-- [OpenAI HTTP Compatibility](/gateway/openai-compat)
-- [Web Model Explorer](/web/model-explorer)
-- [Adaptive Decision Router](/concepts/routing)
+- [OpenAI HTTP Compatibility](/user-guide/gateway/http-and-openai-api)
+- [Web Model Explorer](/user-guide/web-control-ui)
+- [Adaptive Decision Router](/user-guide/providers-and-routing)

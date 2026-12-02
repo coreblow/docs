@@ -40,6 +40,6 @@ Clients exceeding `maxPayload` receive a WebSocket close/error frame before full
 
 ## Related Documentation
 
-- [Gateway Rate Limiting](/gateway/rate-limiting-gw)
+- [Gateway Rate Limiting](/guides/security/network-hardening)
 - [Rate Limits Reference](/reference/rate-limits-reference)
 - [HTTP Status Codes](/reference/status-codes)

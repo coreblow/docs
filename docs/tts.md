@@ -25,4 +25,4 @@ On Apple Silicon hosts, `MlxTtsBenchmarkGuard` (`src/tts/mlx-tts-benchmark-guard
 
 - [Audio Providers](/providers/audio-providers)
 - [Channel API](/api/channel-api)
-- [Provider Debugging](/debug/provider-debug)
+- [Provider Debugging](/getting-started/troubleshooting)

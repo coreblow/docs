@@ -38,5 +38,5 @@ Inspect active plugin states anytime with `coreblow plugins list` or `coreblow p
 ## Related Documentation
 
 - [Extension API](/api/extension-api)
-- [Skill Browser](/web/skill-browser)
-- [Extension Manager](/web/extension-manager)
+- [Skill Browser](/user-guide/web-control-ui)
+- [Extension Manager](/user-guide/web-control-ui)

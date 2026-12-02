@@ -30,5 +30,5 @@ CoreBlow enforces SSRF checks across web fetchers and A2A federation (`assertSaf
 ## Related Documentation
 
 - [Proxy Configuration](/proxy-config)
-- [Gateway Deployment](/gateway/deployment)
-- [Network Debugging](/debug/network-debug)
+- [Gateway Deployment](/guides/deploy/production-checklist)
+- [Network Debugging](/guides/observability/profiling-and-resources)

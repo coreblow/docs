@@ -23,6 +23,6 @@ Gateway clients can also invoke `POST /v1/embeddings` directly through OpenAI-co
 
 ## Related Documentation
 
-- [Embeddings Concept](/concepts/embeddings)
-- [RAG Pipeline Architecture](/concepts/rag)
+- [Embeddings Concept](/user-guide/memory-and-rag)
+- [RAG Pipeline Architecture](/user-guide/memory-and-rag)
 - [Ollama Local Provider](/providers/ollama)

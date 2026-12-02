@@ -49,6 +49,6 @@ Platforms that support editing in-flight messages (such as Telegram, Discord, Sl
 ## Related Pages
 
 - [Channels Overview](/channels) — Complete table of bundled messaging plugins
-- [Channel Abstraction](/design/channel-abstraction) — Multi-adapter contract and normalization model
+- [Channel Abstraction](/user-guide/channels-overview) — Multi-adapter contract and normalization model
 - [Multi-Channel Routing](/channels/multi-channel-routing) — Deterministic binding resolution (`resolveAgentRoute`)
 - [Channel Security](/channels/channel-security) — DM pairing guard and `ChannelSecurityGuard`

@@ -52,6 +52,6 @@ For repo-owned workspace extensions, `coreblow.plugin.json:id`, `extensions/<id>
 
 ## Related Documentation
 
-- [Extension System Design](/design/extension-system)
+- [Extension System Design](/user-guide/mcp-and-plugins)
 - [Plugin Settings & configSchema](/plugins/settings)
 - [Plugin Dependencies](/plugins/dependencies)

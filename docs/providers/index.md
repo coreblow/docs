@@ -26,6 +26,6 @@ CoreBlow bundles native and extension adapters (`extensions/*`) for:
 
 ## Related Documentation
 
-- [Adaptive Decision Router](/concepts/routing)
+- [Adaptive Decision Router](/user-guide/providers-and-routing)
 - [Model Selection Guide](/providers/model-selection-guide)
 - [Custom Models & Endpoints](/custom-models)

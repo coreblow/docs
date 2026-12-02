@@ -850,12 +850,12 @@ function renderShell(content, options = {}) {
 
 function renderHome() {
   const featured = [
-    findDoc("/start/quickstart"),
-    findDoc("/install"),
+    findDoc("/getting-started/quickstart"),
+    findDoc("/getting-started"),
     findDoc("/cli"),
     findDoc("/channels"),
     findDoc("/plugins"),
-    findDoc("/gateway"),
+    findDoc("/user-guide/gateway"),
     findDoc("/reference/cli-reference"),
   ].filter(Boolean);
   return `<div class="hero">
@@ -863,8 +863,8 @@ function renderHome() {
     <h1>CoreBlow</h1>
     <p class="lead">Enterprise-grade documentation for installing, operating, extending, and securing CoreBlow across CLI, gateway, channels, plugins, providers, and platform deployments.</p>
     <div class="quick-actions">
-      <a class="button" href="/start/quickstart">Get Started</a>
-      <a class="button secondary" href="/install">Install</a>
+      <a class="button" href="/getting-started/quickstart">Get Started</a>
+      <a class="button secondary" href="/getting-started">Install</a>
       <a class="button secondary" href="/cli">CLI Reference</a>
     </div>
   </div>

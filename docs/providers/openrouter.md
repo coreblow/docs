@@ -32,4 +32,4 @@ Check discovered OpenRouter catalog items via `coreblow models status`. Combine 
 
 - [Model Providers Overview](/providers/index)
 - [Provider Reliability](/providers/provider-reliability)
-- [Adaptive Decision Router](/concepts/routing)
+- [Adaptive Decision Router](/user-guide/providers-and-routing)

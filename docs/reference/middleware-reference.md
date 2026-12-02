@@ -20,6 +20,6 @@ Technical summary of the built-in security and protocol guards enforced inside C
 
 ## Related Documentation
 
-- [Gateway Middleware Concept](/concepts/middleware)
-- [Gateway Authentication](/gateway/authentication-gw)
-- [Gateway Rate Limiting](/gateway/rate-limiting-gw)
+- [Gateway Middleware Concept](/user-guide/gateway/http-and-openai-api)
+- [Gateway Authentication](/guides/security/authentication-and-rbac)
+- [Gateway Rate Limiting](/guides/security/network-hardening)

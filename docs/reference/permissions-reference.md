@@ -28,6 +28,6 @@ Sensitive security files — `<COREBLOW_STATE_DIR>/security/rbac.db`, `vault.enc
 
 ## Related Documentation
 
-- [Role-Based Access Control (RBAC)](/security/rbac)
-- [Authorization & Scopes](/security/authorization)
-- [Security Hardening Checklist](/start/security-hardening)
+- [Role-Based Access Control (RBAC)](/guides/security/authentication-and-rbac)
+- [Authorization & Scopes](/guides/security/authentication-and-rbac)
+- [Security Hardening Checklist](/guides/deploy/production-checklist)

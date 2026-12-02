@@ -31,5 +31,5 @@ Register multiple OpenAI keys in credential pools (`src/providers/credential-poo
 ## Related Documentation
 
 - [Azure OpenAI (Microsoft Foundry)](/providers/azure-openai)
-- [OpenAI HTTP Compatibility](/gateway/openai-compat)
+- [OpenAI HTTP Compatibility](/user-guide/gateway/http-and-openai-api)
 - [Model Providers Overview](/providers/index)

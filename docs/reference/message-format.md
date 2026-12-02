@@ -50,6 +50,6 @@ Every channel plugin, webhook adapter, and internal session ingress normalizes m
 
 ## Related Pages
 
-- [Channel Abstraction](/design/channel-abstraction) — How adapters normalize platform events into `MsgContext`
+- [Channel Abstraction](/user-guide/channels-overview) — How adapters normalize platform events into `MsgContext`
 - [Attachment Format Reference](/reference/attachment-format) — `RawAttachment` & `ProcessedAttachment` schemas
 - [Batch & Debounce Envelope Format](/reference/batch-format) — Coalesced `MessageSids` & debouncing

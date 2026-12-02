@@ -36,6 +36,6 @@ Hook failures are automatically wrapped by fault-containment guards (`containPlu
 
 ## Related Documentation
 
-- [Hooks Concept](/concepts/hooks)
+- [Hooks Concept](/guides/automation/hooks)
 - [Hooks Reference](/reference/hooks-reference)
 - [Plugin Events](/plugins/events)

@@ -26,6 +26,6 @@ Dynamic runtime bindings created by plugins or interactive sessions (`src/bindin
 
 ## Related Documentation
 
-- [Session Management](/concepts/sessions)
-- [Tutorial: Multi-Channel Agents](/start/multi-channel)
-- [Channel Abstraction Design](/design/channel-abstraction)
+- [Session Management](/user-guide/sessions-and-threading)
+- [Tutorial: Multi-Channel Agents](/user-guide/channels-overview)
+- [Channel Abstraction Design](/user-guide/channels-overview)

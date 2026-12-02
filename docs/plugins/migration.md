@@ -24,5 +24,5 @@ Resolve any `configSchema` warnings so every plugin validates cleanly with zero 
 ## Related Documentation
 
 - [Plugin SDK (`@coreblow/plugin-sdk`)](/plugins/sdk)
-- [Extension System Design](/design/extension-system)
-- [Extension Debugging](/debug/extension-debug)
+- [Extension System Design](/user-guide/mcp-and-plugins)
+- [Extension Debugging](/getting-started/troubleshooting)

@@ -31,5 +31,5 @@ CoreBlow's structured logger (`src/logging/`) emits machine-parseable JSONL file
 
 ## Related Pages
 
-- [Logging Debugging](/debug/logging-debug) — Enabling targeted `diagnostics.flags`
-- [Monitoring Setup](/start/monitoring-setup) — Forwarding logs to OpenTelemetry (`diagnostics.otel`)
+- [Logging Debugging](/guides/observability/logging-and-errors) — Enabling targeted `diagnostics.flags`
+- [Monitoring Setup](/guides/observability/monitoring-and-health) — Forwarding logs to OpenTelemetry (`diagnostics.otel`)

@@ -38,6 +38,6 @@ Configure CoreBlow webhooks under `hooks.*` to accept signed HTTP POST events fr
 
 ## Related Documentation
 
-- [Gateway Webhooks](/gateway/webhooks-gw)
+- [Gateway Webhooks](/guides/automation/webhooks)
 - [Webhook Format Reference](/reference/webhook-format)
-- [Gateway Routing Rules](/gateway/routing-rules)
+- [Gateway Routing Rules](/user-guide/gateway/http-and-openai-api)

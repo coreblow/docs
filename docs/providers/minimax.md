@@ -132,7 +132,7 @@ Use the interactive config wizard to set MiniMax without editing JSON:
 - Coding Plan usage API: `https://api.minimaxi.com/v1/api/openplatform/coding_plan/remains` (requires a coding plan key).
 - Update pricing values in `models.json` if you need exact cost tracking.
 - Referral link for MiniMax Coding Plan (10% off): [https://platform.minimax.io/subscribe/coding-plan?code=DbXJTRClnb&source=link](https://platform.minimax.io/subscribe/coding-plan?code=DbXJTRClnb&source=link)
-- See [Providers](/concepts/providers) for provider rules.
+- See [Providers](/user-guide/providers-and-routing) for provider rules.
 - Use `coreblow models list` and `coreblow models set minimax/MiniMax-M2.7` to switch.
 
 ## Troubleshooting

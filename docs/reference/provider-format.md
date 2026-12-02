@@ -45,6 +45,6 @@ JSON5 configuration schema for `models.providers` entries inside `~/.coreblow/co
 
 ## Related Documentation
 
-- [Custom Provider Setup](/start/custom-provider)
+- [Custom Provider Setup](/guides/custom-provider)
 - [Custom Models & Endpoints](/custom-models)
 - [Models Reference](/reference/models-reference)

@@ -41,4 +41,4 @@ coreblow hooks enable session-audit
 
 - [coreblow plugins](/cli/plugins)
 - [coreblow webhooks](/cli/webhooks)
-- [Hooks Concept](/concepts/hooks)
+- [Hooks Concept](/guides/automation/hooks)

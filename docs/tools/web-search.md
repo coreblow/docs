@@ -25,4 +25,4 @@ Every outbound `web_fetch` and `url_metadata` request enforces strict DNS/IP SSR
 
 - [Brave Search Integration](/brave-search)
 - [Perplexity Integration](/perplexity)
-- [IP Filtering, Trusted Proxies & SSRF Guards](/security/ip-filtering)
+- [IP Filtering, Trusted Proxies & SSRF Guards](/guides/security/network-hardening)

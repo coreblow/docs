@@ -59,6 +59,6 @@ export type ChannelMeta = {
 
 ## Related Pages
 
-- [Channel Abstraction](/design/channel-abstraction) — Multi-adapter contract and envelope flow
+- [Channel Abstraction](/user-guide/channels-overview) — Multi-adapter contract and envelope flow
 - [Multi-Channel Routing](/channels/multi-channel-routing) — Strict binding match precedence (`matchedBy`)
 - [Channels Overview](/channels) — Directory of all bundled channel plugins

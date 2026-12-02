@@ -5,7 +5,7 @@ description: Cross-channel conversation routing, multi-account bindings, and sta
 
 # Channel Bridges & Session Bindings
 
-CoreBlow bridges conversations from external chat networks into unified agent sessions without duplicating agent state per transport. A single agent workspace and [Cory Memory](/concepts/memory) graph can serve multiple messaging platforms simultaneously while isolating external senders, guilds, or threads according to deterministic routing and binding rules.
+CoreBlow bridges conversations from external chat networks into unified agent sessions without duplicating agent state per transport. A single agent workspace and [Cory Memory](/user-guide/memory-and-rag) graph can serve multiple messaging platforms simultaneously while isolating external senders, guilds, or threads according to deterministic routing and binding rules.
 
 ## Routing vs. Session Bindings
 
@@ -19,7 +19,7 @@ CoreBlow separates **stateless route matching** (`src/routing/resolve-route.ts`)
 
 ## Cross-Channel Reply & Delivery Routing
 
-Inbound turns preserve delivery metadata on `MsgContext` (`Surface`, `OriginatingChannel`, `OriginatingTo`, `MessageThreadId`, `AccountId`) so replies, scheduled [Cron](/automation/scheduled-tasks) announcements, and [TaskFlow](/automation/workflows) completions route back to the originating chat surface and thread unless an explicit delivery override is specified.
+Inbound turns preserve delivery metadata on `MsgContext` (`Surface`, `OriginatingChannel`, `OriginatingTo`, `MessageThreadId`, `AccountId`) so replies, scheduled [Cron](/guides/automation/cron-scheduled-tasks) announcements, and [TaskFlow](/guides/automation/workflows-and-taskflows) completions route back to the originating chat surface and thread unless an explicit delivery override is specified.
 
 Operators can also target specific channels directly from CLI or agent tools:
 
@@ -57,4 +57,4 @@ Every channel extension supports named entries under `channels.<provider>.accoun
 
 - [Multi-Channel Routing](/channels/multi-channel-routing) — Binding match precedence and peer resolution
 - [Channel Threading](/channels/channel-threading) — Automatic subagent and ACP thread spawning policies
-- [Multi-Channel Workflows](/start/multi-channel) — Running multiple messaging surfaces against one Gateway
+- [Multi-Channel Workflows](/user-guide/channels-overview) — Running multiple messaging surfaces against one Gateway

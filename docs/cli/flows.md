@@ -50,4 +50,4 @@ coreblow flows cancel flow_01abc
 
 - [coreblow kanban](/cli/kanban)
 - [coreblow commitments](/cli/commitments)
-- [CoreFlow (War Room)](/concepts/war-room)
+- [CoreFlow (War Room)](/user-guide/coreflow-microkernel)

@@ -65,4 +65,4 @@ coreblow gateway call health
 - [coreblow status](/cli/status)
 - [coreblow health](/cli/health)
 - [coreblow logs](/cli/logs)
-- [Gateway Overview](/gateway)
+- [Gateway Overview](/user-guide/gateway)

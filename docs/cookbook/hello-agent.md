@@ -44,6 +44,6 @@ Expected output:
 
 ## Related
 
-- [Quick Start](/start/quickstart)
+- [Quick Start](/getting-started/quickstart)
 - [coreblow agent](/cli/agent)
 - [Plugin SDK](/plugins/sdk)

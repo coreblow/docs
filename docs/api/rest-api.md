@@ -28,5 +28,5 @@ Non-loopback and state-changing REST calls require `Authorization: Bearer <token
 ## Related Documentation
 
 - [CoreBlow API Reference](/api-reference)
-- [OpenAI Compatibility](/gateway/openai-compat)
+- [OpenAI Compatibility](/user-guide/gateway/http-and-openai-api)
 - [HTTP Status Codes](/reference/status-codes)

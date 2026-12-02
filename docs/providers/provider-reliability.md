@@ -28,6 +28,6 @@ Vector retrieval monitors embedding timeouts separately and degrades cleanly to 
 
 ## Related Documentation
 
-- [Adaptive Decision Router](/concepts/routing)
+- [Adaptive Decision Router](/user-guide/providers-and-routing)
 - [Routing Reference](/reference/routing-reference)
-- [Provider Debugging](/debug/provider-debug)
+- [Provider Debugging](/getting-started/troubleshooting)

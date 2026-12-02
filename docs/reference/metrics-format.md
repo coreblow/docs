@@ -35,6 +35,6 @@ Responses from `/v1/chat/completions` and `/v1/responses` normalize provider tok
 
 ## Related Documentation
 
-- [Gateway Monitoring](/gateway/monitoring)
-- [Analytics Web UI](/web/analytics-web)
+- [Gateway Monitoring](/guides/observability/monitoring-and-health)
+- [Analytics Web UI](/user-guide/web-control-ui)
 - [Provider API](/api/provider-api)

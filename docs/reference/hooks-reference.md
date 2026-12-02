@@ -30,6 +30,6 @@ Manage workspace hooks from the terminal anytime with `coreblow hooks list`, `co
 
 ## Related Documentation
 
-- [Hooks Concept](/concepts/hooks)
+- [Hooks Concept](/guides/automation/hooks)
 - [Plugin Hooks API](/plugins/hooks-plugin)
 - [CoreBlow Hooks CLI](/cli/hooks)

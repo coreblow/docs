@@ -5,7 +5,7 @@ description: HMAC-verified inbound HTTP adapters, extensions/webhooks TaskFlow b
 
 # Webhook Patterns for Channels & Integrations
 
-CoreBlow supports three complementary webhook integration patterns depending on whether you are connecting a custom messaging bridge, triggering stateful [TaskFlows](/automation/workflows), or streaming Gmail push notifications.
+CoreBlow supports three complementary webhook integration patterns depending on whether you are connecting a custom messaging bridge, triggering stateful [TaskFlows](/guides/automation/workflows-and-taskflows), or streaming Gmail push notifications.
 
 ## 1. TaskFlow Webhooks Plugin (`extensions/webhooks`)
 
@@ -60,6 +60,6 @@ Several bundled channel plugins natively support webhook ingress instead of or a
 
 ## Related Pages
 
-- [Webhooks Automation](/automation/webhooks-auto) — Event-driven automation pipelines and security best practices
-- [Gateway HTTP & Tool Endpoints](/gateway/api) — Built-in Gateway `/tools/invoke`, OpenAI-compatible routes, and webhooks
+- [Webhooks Automation](/guides/automation/webhooks) — Event-driven automation pipelines and security best practices
+- [Gateway HTTP & Tool Endpoints](/user-guide/gateway/http-and-openai-api) — Built-in Gateway `/tools/invoke`, OpenAI-compatible routes, and webhooks
 - [Channel Security](/channels/channel-security) — Inbound authentication, allowlists, and rate limits

@@ -39,5 +39,5 @@ pnpm test:gateway
 
 ## Related Pages
 
-- [Testing Reference Help](/help/testing) — Detailed CLI, extension, and desktop test notes
+- [Testing Reference Help](/guides/testing-suites) — Detailed CLI, extension, and desktop test notes
 - [CI Workflows](/ci) — GitHub Actions CI & Gateway shard setup

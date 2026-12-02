@@ -25,6 +25,6 @@ CoreBlow prioritizes portable, transparent, human-inspectable file formats on lo
 
 ## Related Documentation
 
-- [Cory 4-Layer Memory](/concepts/memory)
+- [Cory 4-Layer Memory](/user-guide/memory-and-rag)
 - [Skill Format Reference](/reference/skill-format)
 - [Config Format Specification](/reference/config-format)

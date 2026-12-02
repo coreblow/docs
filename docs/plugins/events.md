@@ -31,5 +31,5 @@ MCP channel servers (`src/mcp/channel-bridge.ts`) translate inbound channel even
 ## Related Documentation
 
 - [Plugin Hooks](/plugins/hooks-plugin)
-- [Hooks Concept](/concepts/hooks)
+- [Hooks Concept](/guides/automation/hooks)
 - [Event Format Reference](/reference/event-format)

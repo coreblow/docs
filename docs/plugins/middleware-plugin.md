@@ -21,6 +21,6 @@ Tool middleware runs inside timeout-monitored boundaries tracked by `PluginPerfM
 
 ## Related Documentation
 
-- [Gateway Middleware Concept](/concepts/middleware)
+- [Gateway Middleware Concept](/user-guide/gateway/http-and-openai-api)
 - [Plugin Hooks](/plugins/hooks-plugin)
 - [Tools Overview](/tools/overview-tools)

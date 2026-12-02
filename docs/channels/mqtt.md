@@ -27,4 +27,4 @@ When connecting sensors, Home Assistant, or external MQTT brokers to CoreBlow to
 ## Related Pages
 
 - [Webhook Patterns](/channels/webhook-patterns) — Event ingress via authenticated TaskFlow webhooks
-- [Event-Driven Automation](/automation/event-driven) — Heartbeat and autonomous monitoring hooks
+- [Event-Driven Automation](/guides/automation/heartbeats-and-events) — Heartbeat and autonomous monitoring hooks

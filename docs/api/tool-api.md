@@ -39,4 +39,4 @@ All tool invocations respect active Emergency Stop state (`POST /api/corehub/sys
 
 - [WebSocket API](/api/websocket-api)
 - [REST API](/api/rest-api)
-- [Chat Interface](/web/chat-interface)
+- [Chat Interface](/user-guide/web-control-ui)

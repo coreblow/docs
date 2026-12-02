@@ -32,5 +32,5 @@ Running CoreBlow on a dedicated Linux **VPS** (Hetzner, DigitalOcean, Linode, Vu
 
 ## Related Pages
 
-- [Production Deployment Guide](/start/deploy-to-prod) — Complete security & hardening checklist
-- [Linux Platform Guide](/platforms/linux) — Systemd and Bubblewrap sandbox details
+- [Production Deployment Guide](/guides/deploy/production-checklist) — Complete security & hardening checklist
+- [Linux Platform Guide](/getting-started/install/linux) — Systemd and Bubblewrap sandbox details

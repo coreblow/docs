@@ -34,5 +34,5 @@ Interactive clients such as the Web Control UI Workspace Drawer inspect workspac
 ## Related Documentation
 
 - [Memory API](/api/memory-api)
-- [Chat Interface](/web/chat-interface)
+- [Chat Interface](/user-guide/web-control-ui)
 - [WebSocket API](/api/websocket-api)

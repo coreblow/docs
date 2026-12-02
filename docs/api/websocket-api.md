@@ -34,5 +34,5 @@ Unclassified RPC methods default to deny (`403` missing-scope error).
 ## Related Documentation
 
 - [Event Format Reference](/reference/event-format)
-- [Gateway Authentication](/gateway/authentication-gw)
+- [Gateway Authentication](/guides/security/authentication-and-rbac)
 - [CoreBlow API Reference](/api-reference)

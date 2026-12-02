@@ -134,4 +134,4 @@ pnpm coreblow gateway run
 
 - [CLI Commands Reference](/cli/commands)
 - [Slash Commands](/tools/slash-commands)
-- [Quick Start](/start/quickstart)
+- [Quick Start](/getting-started/quickstart)

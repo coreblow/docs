@@ -41,6 +41,6 @@ coreblow memory search --query "deployment" --max-results 20
 
 ## Related
 
-- [Cory 4-Layer Memory](/concepts/memory)
+- [Cory 4-Layer Memory](/user-guide/memory-and-rag)
 - [coreblow tui](/cli/tui)
 - [coreblow sessions](/cli/sessions)

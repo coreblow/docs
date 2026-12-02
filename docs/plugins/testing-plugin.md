@@ -29,5 +29,5 @@ Run `coreblow plugins doctor` to verify `coreblow.plugin.json` validation (`0` `
 ## Related Documentation
 
 - [Plugin Lifecycle & Containment](/plugins/lifecycle)
-- [Extension & Plugin Debugging](/debug/extension-debug)
+- [Extension & Plugin Debugging](/getting-started/troubleshooting)
 - [Plugin SDK (`@coreblow/plugin-sdk`)](/plugins/sdk)

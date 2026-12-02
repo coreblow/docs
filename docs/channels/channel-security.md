@@ -54,6 +54,6 @@ In shared rooms (`isGroup: true`), CoreBlow prevents unprivileged members from h
 
 ## Related Pages
 
-- [Security Overview](/security) — Gateway threat model, exec approvals, and sandboxing
+- [Security Overview](/guides/security) — Gateway threat model, exec approvals, and sandboxing
 - [CLI: pairing](/cli/pairing) — Full `coreblow pairing` command reference
-- [First Channel](/start/first-channel) — Pairing your first messaging account
+- [First Channel](/user-guide/channels-overview) — Pairing your first messaging account

@@ -30,5 +30,5 @@ Do **not** post live exploits, tokens, or private keys in public GitHub issues. 
 
 ## Related Pages
 
-- [Security Overview](/security) — Gateway threat model & sandboxing
+- [Security Overview](/guides/security) — Gateway threat model & sandboxing
 - [Community Rules](/community/rules) — Baseline safety & confidentiality rules

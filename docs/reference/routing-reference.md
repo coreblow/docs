@@ -29,6 +29,6 @@ When `UsageWindowGauge` signals `usedTokens >= windowLimitTokens` or active `coo
 
 ## Related Documentation
 
-- [Adaptive Decision Router](/concepts/routing)
+- [Adaptive Decision Router](/user-guide/providers-and-routing)
 - [Provider Reliability](/providers/provider-reliability)
 - [Models Reference](/reference/models-reference)

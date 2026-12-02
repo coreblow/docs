@@ -9,7 +9,7 @@ Clear, reproducible issue reports let maintainers diagnose regressions rapidly w
 
 ## Before Opening an Issue
 
-1. Check [Common Errors](/help/common-errors), [FAQ](/help/faq), and existing [GitHub Issues](https://github.com/coreblow/coreblow/issues) / [Discussions](https://github.com/coreblow/coreblow/discussions).
+1. Check [Common Errors](/getting-started/troubleshooting), [FAQ](/getting-started/faq), and existing [GitHub Issues](https://github.com/coreblow/coreblow/issues) / [Discussions](https://github.com/coreblow/coreblow/discussions).
 2. Run `coreblow doctor` cleanly on the latest stable release (`coreblow --version`).
 
 ## Required Information (`.github/ISSUE_TEMPLATE/`)
@@ -24,5 +24,5 @@ Repository workflows apply channel, extension, and app labels automatically via 
 
 ## Related Pages
 
-- [Troubleshooting Hub](/help/troubleshooting) — First-line diagnostic commands
-- [Error Tracking & Support Bundles](/diagnostics/error-tracking) — Safe secret redaction before sharing logs
+- [Troubleshooting Hub](/getting-started/troubleshooting) — First-line diagnostic commands
+- [Error Tracking & Support Bundles](/guides/observability/logging-and-errors) — Safe secret redaction before sharing logs

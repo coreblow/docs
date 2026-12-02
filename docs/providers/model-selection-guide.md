@@ -21,6 +21,6 @@ CoreBlow starts model-agnostic (`activeModel: null` / `not configured` until sel
 
 ## Related Documentation
 
-- [Adaptive Decision Router](/concepts/routing)
+- [Adaptive Decision Router](/user-guide/providers-and-routing)
 - [Models Reference](/reference/models-reference)
 - [Provider Comparison](/providers/provider-comparison)

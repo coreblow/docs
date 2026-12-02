@@ -24,5 +24,5 @@ CoreBlow's filesystem toolset balances expressive editing ergonomics with canoni
 ## Related Documentation
 
 - [Tools Overview](/tools/overview-tools)
-- [Execution Sandboxing](/security/sandboxing)
+- [Execution Sandboxing](/guides/security/sandboxing)
 - [Slash Commands Reference](/tools/slash-commands)

@@ -90,4 +90,4 @@ Beyond the 36 canonical built-in commands, `loadInstalledSkillsMetadata` lazily 
 - [Interactive TUI](/cli/tui)
 - [CLI Guide](/cli)
 - [coreblow skills](/cli/skills)
-- [EvoLoop Skills](/concepts/skills)
+- [EvoLoop Skills](/user-guide/tools-and-skills)

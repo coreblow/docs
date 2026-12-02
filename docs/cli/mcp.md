@@ -55,6 +55,6 @@ coreblow mcp serve --url http://127.0.0.1:18789 --channel-bridge
 
 ## Related
 
-- [Native MCP Bridge](/concepts/mcp)
+- [Native MCP Bridge](/user-guide/mcp-and-plugins)
 - [CLI Guide](/cli)
 - [CLI Reference](/reference/cli-reference)

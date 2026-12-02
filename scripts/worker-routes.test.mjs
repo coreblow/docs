@@ -71,17 +71,24 @@ test("GET /search-index.json returns valid JSON entries with parsed description 
   assert.equal(res.status, 200);
   assert.match(res.headers.get("Content-Type") || "", /application\/json/i);
   const entries = await res.json();
-  assert.ok(Array.isArray(entries) && entries.length > 400);
-  const testingEntry = entries.find((item) => item.route === "/help/testing");
-  assert.ok(testingEntry, "Expected /help/testing in search index");
-  assert.equal(testingEntry.title, "Testing");
+  assert.ok(Array.isArray(entries) && entries.length > 300);
+  const testingEntry = entries.find((item) => item.route === "/guides/testing-suites");
+  assert.ok(testingEntry, "Expected /guides/testing-suites in search index");
+  assert.equal(testingEntry.title, "Testing Suites & Live Harnesses");
   assert.ok(Array.isArray(testingEntry.read_when) && testingEntry.read_when.length > 0);
   assert.equal("content" in testingEntry, false, "Search index must omit full markdown content");
 });
 
-test("All docs.json redirects[] return 301 -> 200 with zero 404s or loops", async () => {
-  assert.ok(Array.isArray(DOCS_JSON.redirects) && DOCS_JSON.redirects.length > 0);
+test("All docs.json redirects[] return single-hop 301 -> 200 with zero chains, 404s, or loops", async () => {
+  assert.ok(Array.isArray(DOCS_JSON.redirects) && DOCS_JSON.redirects.length > 200);
+  const sourceSet = new Set(DOCS_JSON.redirects.map((item) => item.source));
   for (const item of DOCS_JSON.redirects) {
+    assert.equal(
+      sourceSet.has(item.destination),
+      false,
+      `Multi-hop redirect detected: ${item.source} -> ${item.destination}`,
+    );
+
     const res = await worker.fetch(new Request(`https://docs.coreblow.com${item.source}?utm=cli`));
     assert.equal(res.status, 301, `Expected 301 for ${item.source}, got ${res.status}`);
     const location = res.headers.get("Location");
@@ -97,8 +104,8 @@ test("All docs.json redirects[] return 301 -> 200 with zero 404s or loops", asyn
   }
 });
 
-test("Every previously broken external URL resolves cleanly (301 -> 200 or 200)", async () => {
-  for (const rawPath of PREVIOUSLY_BROKEN_EXTERNAL_PATHS) {
+test("Every previously broken external URL and v2 flagship route resolves cleanly", async () => {
+  for (const rawPath of [...PREVIOUSLY_BROKEN_EXTERNAL_PATHS, "/help/troubleshooting", "/start/quickstart", "/install", "/gateway"]) {
     const res = await worker.fetch(new Request(`https://docs.coreblow.com${rawPath}`));
     assert.equal(res.status, 301, `Expected 301 redirect for ${rawPath}, got ${res.status}`);
     const loc = res.headers.get("Location");
@@ -106,7 +113,18 @@ test("Every previously broken external URL resolves cleanly (301 -> 200 or 200)"
     assert.equal(targetRes.status, 200, `Expected 200 for ${loc} (from ${rawPath})`);
   }
 
-  for (const directPath of ["/perplexity", "/help/troubleshooting", "/cli/gateway"]) {
+  for (const directPath of [
+    "/perplexity",
+    "/getting-started",
+    "/getting-started/quickstart",
+    "/getting-started/troubleshooting",
+    "/user-guide/web-control-ui",
+    "/user-guide/gateway",
+    "/user-guide/coreflow-microkernel",
+    "/guides/security",
+    "/guides/automation/cron-scheduled-tasks",
+    "/cli/gateway",
+  ]) {
     const res = await worker.fetch(new Request(`https://docs.coreblow.com${directPath}`));
     assert.equal(res.status, 200, `Expected 200 for ${directPath}`);
   }

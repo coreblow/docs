@@ -39,4 +39,4 @@ Gateway HTTP dispatch evaluates plugin routes after core `/api/corehub/*`, `/hoo
 
 - [Plugin API](/api/plugin-api)
 - [Provider API](/api/provider-api)
-- [Extension Manager](/web/extension-manager)
+- [Extension Manager](/user-guide/web-control-ui)

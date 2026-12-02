@@ -25,6 +25,6 @@ Before rendering any dynamic plugin field, title, subtitle, or button label into
 
 ## Related Documentation
 
-- [Web Extension & MCP Manager](/web/extension-manager)
+- [Web Extension & MCP Manager](/user-guide/web-control-ui)
 - [Plugin API Reference](/reference/plugin-api)
-- [Content Security Policy (CSP)](/security/csp)
+- [Content Security Policy (CSP)](/guides/security/network-hardening)

@@ -42,4 +42,4 @@ Inside the interactive TUI, run `/desktop` to launch CoreBlow Studio and hand of
 
 - [coreblow tui](/cli/tui)
 - [coreblow chat](/cli/chat)
-- [CoreBlow Desktop](/platforms/desktop)
+- [CoreBlow Desktop](/user-guide/desktop-studio)

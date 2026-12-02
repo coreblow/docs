@@ -25,6 +25,6 @@ Check `loadTimeMs`, `activateTimeMs`, and hook latencies dynamically via `src/pl
 
 ## Related Documentation
 
-- [Plugin System Design](/design/plugin-system)
+- [Plugin System Design](/user-guide/mcp-and-plugins)
 - [CoreHub Trust Model](/corehub/trust-model)
 - [Plugin Permissions](/plugins/permissions)

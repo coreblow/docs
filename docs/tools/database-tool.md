@@ -25,5 +25,5 @@ Use `sqlite_query` inside workspace coding and debugging workflows to inspect sc
 ## Related Documentation
 
 - [Data Analysis & Extraction Tools](/tools/data-analysis)
-- [Cory 4-Layer Memory](/concepts/memory)
-- [Role-Based Access Control (RBAC)](/security/rbac)
+- [Cory 4-Layer Memory](/user-guide/memory-and-rag)
+- [Role-Based Access Control (RBAC)](/guides/security/authentication-and-rbac)

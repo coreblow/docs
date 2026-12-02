@@ -42,5 +42,5 @@ Valid `state` transitions are `delta` -> `final`, `delta` -> `aborted` (via `cha
 ## Related Documentation
 
 - [Streaming API](/api/streaming-api)
-- [Gateway Streaming](/gateway/streaming-gw)
+- [Gateway Streaming](/user-guide/gateway/http-and-openai-api)
 - [Event Format Reference](/reference/event-format)

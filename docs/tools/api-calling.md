@@ -29,4 +29,4 @@ curl -sS -X POST http://127.0.0.1:18789/tools/invoke \
 
 - [Tool API](/api/tool-api)
 - [Web Search & Fetch Tools](/tools/web-search)
-- [IP Filtering & SSRF Guards](/security/ip-filtering)
+- [IP Filtering & SSRF Guards](/guides/security/network-hardening)

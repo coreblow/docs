@@ -31,6 +31,6 @@ Pass `{ "probe": true }` to bypass the `HEALTH_REFRESH_INTERVAL_MS` cache and ex
 
 ## Related Documentation
 
-- [Gateway Monitoring](/gateway/monitoring)
+- [Gateway Monitoring](/guides/observability/monitoring-and-health)
 - [HTTP Status Codes](/reference/status-codes)
-- [Gateway Caching](/gateway/caching-gw)
+- [Gateway Caching](/guides/observability/telemetry-metrics-tracing)

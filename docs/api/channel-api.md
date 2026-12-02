@@ -37,6 +37,6 @@ For inbound webhooks (`/hooks/agent`), configure `channel`, `to`, and `deliver: 
 
 ## Related Documentation
 
-- [Message Pipeline](/design/message-pipeline)
-- [Session Management](/concepts/sessions)
-- [Gateway Webhooks](/gateway/webhooks-gw)
+- [Message Pipeline](/user-guide/sessions-and-threading)
+- [Session Management](/user-guide/sessions-and-threading)
+- [Gateway Webhooks](/guides/automation/webhooks)

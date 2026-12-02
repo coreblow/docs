@@ -23,6 +23,6 @@ Reference guide for HTTP status codes and JSON error causes returned by the Core
 
 ## Related Documentation
 
-- [Gateway Troubleshooting](/gateway/troubleshooting)
+- [Gateway Troubleshooting](/getting-started/troubleshooting)
 - [Rate Limits Reference](/reference/rate-limits-reference)
 - [Middleware Reference](/reference/middleware-reference)

@@ -32,4 +32,4 @@ coreblow plugins consent <pluginId> --grant network
 
 - [Plugin SDK (`@coreblow/plugin-sdk`)](/plugins/sdk)
 - [Plugin Development Guide](/plugin-development)
-- [Extension Architecture](/concepts/extensions)
+- [Extension Architecture](/user-guide/mcp-and-plugins)

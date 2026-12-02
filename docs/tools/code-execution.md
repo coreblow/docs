@@ -24,6 +24,6 @@ Only tools matching the active session allowlist can be invoked across the scope
 
 ## Related Documentation
 
-- [Execution Sandboxing](/security/sandboxing)
+- [Execution Sandboxing](/guides/security/sandboxing)
 - [Shell & 8-Backend Execution](/tools/shell)
 - [Tools Overview](/tools/overview-tools)

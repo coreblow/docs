@@ -27,6 +27,6 @@ Local runtimes such as Ollama (`http://127.0.0.1:11434`), vLLM, LM Studio, and S
 
 ## Related Documentation
 
-- [OpenAI Compatibility](/gateway/openai-compat)
-- [Model Explorer](/web/model-explorer)
-- [Provider Status](/web/provider-status)
+- [OpenAI Compatibility](/user-guide/gateway/http-and-openai-api)
+- [Model Explorer](/user-guide/web-control-ui)
+- [Provider Status](/user-guide/web-control-ui)

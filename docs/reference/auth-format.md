@@ -34,6 +34,6 @@ After opening the WebSocket, CoreBlow sends `connect.challenge` (`{ "nonce": "..
 
 ## Related Documentation
 
-- [Authentication Architecture](/security/authentication)
+- [Authentication Architecture](/guides/security/authentication-and-rbac)
 - [WebSocket API](/api/websocket-api)
-- [Gateway Authentication](/gateway/authentication-gw)
+- [Gateway Authentication](/guides/security/authentication-and-rbac)

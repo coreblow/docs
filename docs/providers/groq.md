@@ -32,4 +32,4 @@ In `DEFAULT_TIER_ROUTES` (`src/providers/decision-router.ts`), both `fast` and `
 
 - [Routing Reference](/reference/routing-reference)
 - [Provider Comparison](/providers/provider-comparison)
-- [API Keys & SecretRefs](/security/api-keys)
+- [API Keys & SecretRefs](/guides/security/secrets-and-encryption)

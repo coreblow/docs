@@ -47,7 +47,7 @@ Every service registers explicitly with deterministic topological boot dependenc
 
 ## Related Documentation
 
-- [Microkernel Design](/design/architecture)
-- [CoreFlow Orchestration](/concepts/war-room)
-- [Cory 4-Layer Memory](/concepts/memory)
-- [EvoLoop Cognitive Skills](/concepts/skills)
+- [Microkernel Design](/architecture)
+- [CoreFlow Orchestration](/user-guide/coreflow-microkernel)
+- [Cory 4-Layer Memory](/user-guide/memory-and-rag)
+- [EvoLoop Cognitive Skills](/user-guide/tools-and-skills)

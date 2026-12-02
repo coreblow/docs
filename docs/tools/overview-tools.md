@@ -31,5 +31,5 @@ description: Complete catalog of CoreBlow's 75 native COREBLOW_OPENAI_TOOLS orga
 ## Related Documentation
 
 - [Built-in Tools Directory](/tools/index)
-- [Tools Concept](/concepts/tools)
+- [Tools Concept](/user-guide/tools-and-skills)
 - [Tool API](/api/tool-api)

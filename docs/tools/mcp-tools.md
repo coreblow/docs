@@ -28,6 +28,6 @@ Large external MCP toolsets are deferred behind **Cache-Preserving 3-Bridge Tool
 
 ## Related Documentation
 
-- [Native MCP Bridge](/concepts/mcp)
-- [Function Calling & Tool Search](/concepts/function-calling)
-- [Web Extension & MCP Manager](/web/extension-manager)
+- [Native MCP Bridge](/user-guide/mcp-and-plugins)
+- [Function Calling & Tool Search](/user-guide/tools-and-skills)
+- [Web Extension & MCP Manager](/user-guide/web-control-ui)

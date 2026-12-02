@@ -45,6 +45,6 @@ coreblow skills curate --dry-run --json
 
 ## Related
 
-- [EvoLoop Skills](/concepts/skills)
+- [EvoLoop Skills](/user-guide/tools-and-skills)
 - [Slash Commands](/tools/slash-commands)
 - [coreblow plugins](/cli/plugins)

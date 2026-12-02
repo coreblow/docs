@@ -37,5 +37,5 @@ Specification for inbound HTTP requests sent to `/hooks/wake`, `/hooks/agent`, a
 ## Related Documentation
 
 - [Webhook Events](/reference/webhook-events)
-- [Gateway Webhooks](/gateway/webhooks-gw)
+- [Gateway Webhooks](/guides/automation/webhooks)
 - [HTTP Status Codes](/reference/status-codes)

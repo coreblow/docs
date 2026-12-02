@@ -29,5 +29,5 @@ Verify configuration and credential detection cleanly with `coreblow models stat
 ## Related Documentation
 
 - [Together AI Provider](/providers/together)
-- [Fine-Tuning vs. Cory & EvoLoop](/concepts/fine-tuning-concept)
+- [Fine-Tuning vs. Cory & EvoLoop](/guides/custom-provider)
 - [Model Providers Overview](/providers/index)

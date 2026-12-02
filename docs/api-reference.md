@@ -102,7 +102,7 @@ Clients connect to `ws://127.0.0.1:18789`, receive `connect.challenge`, send `co
 
 ## Related
 
-- [Gateway Overview](/gateway)
+- [Gateway Overview](/user-guide/gateway)
 - [WebSocket API](/api/websocket-api)
-- [Gateway Authentication](/gateway/authentication-gw)
-- [Web Control UI](/web/web-ui)
+- [Gateway Authentication](/guides/security/authentication-and-rbac)
+- [Web Control UI](/user-guide/web-control-ui)

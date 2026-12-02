@@ -56,5 +56,5 @@ export default function register(api: CoreBlowPluginApi) {
 ## Related Documentation
 
 - [Plugin SDK Overview](/plugins/sdk)
-- [Plugin System Design](/design/plugin-system)
+- [Plugin System Design](/user-guide/mcp-and-plugins)
 - [CoreHub Trust Model](/corehub/trust-model)
