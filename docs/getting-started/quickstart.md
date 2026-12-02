@@ -13,15 +13,21 @@ Follow this walkthrough to install **CoreBlow**, authenticate an AI model provid
 
 ## Step 1: Install & Check Runtime Requirements
 
-Verify `Node.js >= 22.12.0` is active and install the CLI globally:
+Install CoreBlow using the staged universal bootstrapper (automatically verifies and, if needed, provisions `Node.js >= 22.12.0` with SHA-256 verification), or install directly via `npm`:
 
 ```bash
-node -v   # Confirm >= v22.12.0
+# Universal POSIX sh installer (macOS / Linux / WSL2)
+curl -fsSL https://coreblow.com/install.sh | sh
+
+# Or headless CLI-only provisioning (skips onboarding & Desktop prompts)
+curl -fsSL https://coreblow.com/install-cli.sh | sh
+
+# Or install directly via npm with Node.js >= 22.12.0 active
 npm install -g coreblow
 coreblow --version
 ```
 
-You can also probe system readiness cleanly without side effects via `coreblow --fetch` and `coreblow doctor`.
+You can also preview all installer stages safely with `sh scripts/install.sh --dry-run --json` or probe CLI readiness via `coreblow --fetch` and `coreblow doctor`.
 
 ## Step 2: Run Interactive Onboarding (`coreblow onboard`)
 

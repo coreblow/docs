@@ -20,7 +20,7 @@ coreblow update --help
 
 | Flag | Purpose |
 | --- | --- |
-| `--channel <stable\|beta\|dev>` | Persist update channel (git and npm). |
+| `--channel <stable\|beta\|dev>` | Persist update channel (git and npm). In the universal installer (`install.sh`), `stable` (`coreblow` GA), `beta` (`@beta`), and `next` (`@next`) map to published npm dist-tags, while `dev` and `main` automatically install from source on branch `main`. |
 | `--tag <dist-tag\|version\|spec>` | Override the package target for a one-off update without persisting channel. |
 | `--dry-run` | Preview update actions without modifying config, installing, or restarting. |
 | `--no-restart` | Skip restarting the gateway service after a successful update. |

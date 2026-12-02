@@ -5,7 +5,9 @@ description: Generate and install shell completion scripts for zsh, bash, powers
 
 # coreblow completion
 
-Generate or install tab-completion scripts for `coreblow` across `zsh`, `bash`, `powershell`, and `fish`.
+Generate or install tab-completion scripts for `coreblow` across `zsh`, `bash`, `powershell`, and `fish`. For `zsh`, generated scripts guard `compdef` with `if (( $+functions[compdef] )); then ... fi`, so sourcing cached completion files during shell startup remains safe even if `compinit` runs later in your profile.
+
+Shell completion lines written into profile files are tagged and cleaned atomically during `coreblow uninstall --keep-data`, `--full`, or `--all`.
 
 ## Usage
 

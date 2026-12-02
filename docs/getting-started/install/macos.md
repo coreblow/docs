@@ -12,23 +12,33 @@ CoreBlow runs natively on **macOS 12.0+** (`arm64` Apple Silicon and `x64` Intel
 
 ## 1. CLI & Gateway Installation
 
-### Universal Script or Homebrew (Recommended)
+### Universal Staged Installer or Homebrew (Recommended)
+
+The POSIX `sh` universal installer executes six deterministic stages (`preflight`, `runtime`, `acquire`, `install`, `shell-setup`, and `finalize`). When `Node.js >= 22.12.0` is missing, it uses Homebrew (`node@22`) or downloads the official Node.js 22 LTS archive into `$COREBLOW_STATE_DIR/runtime/node` after mandatory SHA-256 verification against `SHASUMS256.txt`:
 
 ```bash
-# Automatic Node.js 22 setup + coreblow onboard --install-daemon
+# Automatic Node.js 22 LTS check/bootstrap + coreblow onboard --install-daemon
 curl -fsSL https://coreblow.com/install.sh | sh
+
+# Headless CI or custom channel / Desktop cask option
+curl -fsSL https://coreblow.com/install.sh | sh -s -- --channel stable --include-desktop --non-interactive
 
 # Or via official Homebrew Tap (depends on node@22)
 brew install coreblow/tap/coreblow
 coreblow onboard --install-daemon
 ```
 
-Or via npm with `Node.js >= 22.12.0` already installed:
+| Flag | Default | Purpose |
+| --- | --- | --- |
+| `--channel <name>` | `stable` | Select `stable`, `beta`, `next`, or `dev` / `main` (switches to source checkout on `main`) |
+| `--from-source` | `false` | Build from a local checkout or git clone (`--dir`, `--branch`, `--commit`) |
+| `--state-dir <path>` | `$HOME/.coreblow` | Override `$COREBLOW_STATE_DIR` for runtime bootstrap, completion stamp, and `install-receipt.json` |
+| `--include-desktop` | `false` | Install CoreBlow Studio via `brew install --cask coreblow/tap/coreblow` with official `.dmg` fallback hint |
+| `--manifest` / `--stage <name>` | All stages | Inspect the stage ladder JSON manifest or run a single stage (`preflight`, `runtime`, `acquire`, `install`, `shell-setup`, `finalize`) |
+| `--dry-run` / `--json` | `false` | Preview actions without writing to disk and emit structured NDJSON progress events |
+| `--skip-shell-rc` / `--no-onboard` | `false` | Skip atomic `# CoreBlow` `PATH` block registration or post-install `coreblow onboard` |
 
-```bash
-npm install -g coreblow
-coreblow onboard --install-daemon
-```
+If fallback directories such as `$HOME/.coreblow/runtime/node/bin` or `$HOME/.local/bin` are added during `shell-setup`, reload your shell profile (for example `source "$HOME/.zshrc"`) before invoking `coreblow`. You can also install directly via npm (`npm install -g coreblow`) when `Node.js >= 22.12.0` is already active.
 
 ## 2. CoreBlow Studio Desktop & CoreBar
 
@@ -56,5 +66,6 @@ Under **System Settings → Privacy & Security**, grant only permissions require
 ## Related Guides
 
 - [CoreBlow Studio Desktop](/user-guide/desktop-studio) — Architecture & sandbox details
+- [coreblow uninstall](/cli/uninstall) — Safe component removal and state preservation
 - [iMessage Local Bridge](/integrations/channels/imessage) · [BlueBubbles Relay](/integrations/channels/bluebubbles)
 - [Upgrading & Rollbacks](/getting-started/upgrading-and-rollbacks)

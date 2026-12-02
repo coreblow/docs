@@ -15,13 +15,26 @@ CoreBlow supports **Windows 10/11 (`x64` / `arm64`)** natively via PowerShell CL
 
 ### PowerShell Quick Install (Recommended CLI)
 
-Automatically installs/verifies **Node.js 22 LTS** and provisions the `coreblow` CLI:
+Checks `Node.js >= 22.12.0` (provisioning via `winget` or a SHA-256 verified portable Node.js 22 LTS archive checked with `Get-FileHash` against `SHASUMS256.txt` into `%USERPROFILE%\.coreblow\runtime\node`), installs `coreblow`, updates your User `PATH` idempotently, writes `install-receipt.json`, and launches onboarding:
 
 ```powershell
 irm https://coreblow.com/install.ps1 | iex
 coreblow --version
 coreblow onboard --install-daemon
 ```
+
+To customize parameters without editing the script, pass flags or environment variables before invoking:
+
+```powershell
+# Preview actions as JSON without modifying disk or User PATH
+& ([scriptblock]::Create((irm https://coreblow.com/install.ps1))) -DryRun -Json -Channel stable
+
+# Unattended install skipping interactive onboarding
+$env:COREBLOW_NO_ONBOARD = "1"
+irm https://coreblow.com/install.ps1 | iex
+```
+
+Supported parameters match the POSIX installer: `-Channel` (`stable`, `beta`, `next`, `dev`, `main`), `-FromSource`, `-Dir`, `-Branch`, `-Commit`, `-StateDir`, `-Manifest`, `-Stage`, `-Json`, `-DryRun`, `-NoOnboard`, `-SkipBuild`, `-SkipShellPath`, and `-SkipNodeBootstrap`.
 
 Or install globally via npm inside PowerShell or Windows Terminal (`Node.js >= 22.12.0`):
 
@@ -60,5 +73,6 @@ Running the Gateway inside **WSL2** combines Windows convenience with Linux sand
 ## Related Guides
 
 - [CoreBlow Studio Desktop](/user-guide/desktop-studio)
+- [coreblow uninstall](/cli/uninstall)
 - [Docker & Compose Installation](/getting-started/install/docker)
 - [Troubleshooting Hub](/getting-started/troubleshooting)

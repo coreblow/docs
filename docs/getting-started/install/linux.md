@@ -13,13 +13,23 @@ Linux is CoreBlow's primary server and workstation target, combining low-overhea
 
 ## 1. CLI & Gateway Installation
 
-### Universal Script (Recommended)
+### Universal POSIX `sh` Installer (Recommended)
 
-Bootstraps Node.js 22+ if missing, installs `coreblow@2.6.0`, and runs interactive daemon onboarding:
+Compatible with strict POSIX shells (`dash`, `ash`, `bash`, and `zsh`), the universal installer executes six stages (`preflight`, `runtime`, `acquire`, `install`, `shell-setup`, `finalize`), verifies Node.js 22 LTS tarballs against `SHASUMS256.txt` before extraction into `$COREBLOW_STATE_DIR/runtime/node`, falls back cleanly to `$HOME/.local` when global npm prefixes require root, and records an install receipt at `$COREBLOW_STATE_DIR/install-receipt.json`:
 
 ```bash
+# Standard interactive install + daemon onboarding
 curl -fsSL https://coreblow.com/install.sh | sh
+
+# Headless server / CI provisioning (no onboarding prompts)
+curl -fsSL https://coreblow.com/install-cli.sh | sh -s -- --json --skip-shell-rc
 ```
+
+Useful installer controls on Linux:
+
+- **Channels (`--channel`):** Choose `stable`, `beta`, `next`, or `dev` / `main` (which automatically checks out branch `main` via `--from-source` with dirty-tree autostash and corrupt `.git` quarantine).
+- **Stage inspection:** Pass `--manifest` to list stages as JSON, `--stage <name>` to run a single stage, or `--dry-run --json` to audit planned disk and `PATH` changes before modifying files.
+- **Shell RC safety:** When fallback paths are needed, `shell-setup` atomically appends a `# CoreBlow` block preserving existing file permissions unless `--skip-shell-rc` is set. Run `source "$HOME/.bashrc"` (or `~/.profile`) afterwards if `coreblow` is not yet in your active `PATH`. See [coreblow uninstall](/cli/uninstall) for symmetrical removal.
 
 ### Direct npm / Homebrew / Nix
 

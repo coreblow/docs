@@ -8,7 +8,9 @@ read_when:
 
 # coreblow onboard
 
-Run CoreBlow's comprehensive onboarding workflow for configuring model provider credentials, Gateway bind/auth settings, daemon service installation, workspace location, and skills. When `coreblow` is invoked with no subcommand in an unconfigured TTY, onboarding launches automatically.
+Run CoreBlow's comprehensive onboarding workflow for configuring model provider credentials, Gateway bind/auth settings, daemon service installation, workspace location, and skills.
+
+During installation, `install.sh` automatically launches `coreblow onboard --install-daemon` bound to `/dev/tty` so interactive prompts still work when piped through `curl -fsSL https://coreblow.com/install.sh | sh`. Onboarding is skipped when passing `--non-interactive`, `--no-onboard`, `CI=true`, or using headless `https://coreblow.com/install-cli.sh`. Running bare `coreblow` in an unconfigured TTY also launches onboarding automatically.
 
 ## Usage
 

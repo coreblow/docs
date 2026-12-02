@@ -31,11 +31,14 @@ Useful backup scopes:
 | Method | Upgrade Command |
 | --- | --- |
 | **npm CLI** | `npm install -g coreblow@latest` |
-| **Built-in CLI Updater** | `coreblow update` |
+| **Built-in CLI Updater** | `coreblow update` (supports `--channel stable\|beta\|dev`) |
+| **Staged Installer Channel** | `curl -fsSL https://coreblow.com/install.sh \| sh -s -- --channel stable` (`stable`, `beta`, `next`, or `dev` / `main` source mode) |
 | **Homebrew** | `brew update && brew upgrade coreblow/tap/coreblow` |
 | **Nix Flake** | `nix flake update` in your system flake referencing `github:coreblow/nix-coreblow` |
 | **Docker Compose** | `docker compose pull && docker compose up -d` |
 | **CoreBlow Studio Desktop** | Use **Check for Updates** (`electron-updater`) in Tray / Settings or install `.dmg` / `.AppImage` / `.exe` from [GitHub Releases](https://github.com/coreblow/coreblow/releases) |
+
+Each staged installer run records active install channel, mode (`npm`, `local-source`, or `git-source`), Node version, and resolved binary path in `$COREBLOW_STATE_DIR/install-receipt.json` alongside `.coreblow-bootstrap-complete`. See [coreblow update](/cli/update) for CLI-managed upgrades.
 
 ## 3. Post-Upgrade Schema Migration & Verification
 
