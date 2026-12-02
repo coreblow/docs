@@ -40,5 +40,5 @@ coreblow channels logs --channel <id> --lines 100
 ## Related Pages
 
 - [Channel Overview & Routing](/user-guide/channels-overview)
-- [Channel Security & Pairing](/channels/channel-security)
+- [Channel Security & Pairing](/integrations/channels/security-and-pairing)
 - [Remote Access & Tailscale](/user-guide/gateway/remote-and-tailscale)

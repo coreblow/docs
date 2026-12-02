@@ -39,4 +39,4 @@ For reasoning-capable models (Anthropic extended thinking, OpenAI `o`-series/`gp
 
 - [Model Providers & Decision Router](/user-guide/providers-and-routing)
 - [Context Windows & Prompting](/user-guide/context-and-prompting)
-- [Models Reference](/reference/models-reference)
+- [Models Reference](/reference/config/agent-and-model-schema)

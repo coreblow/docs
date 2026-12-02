@@ -67,9 +67,9 @@ Then run read commands without repeating `--registry`.
 
 ### Next Steps
 
-- Read the [CLI reference](/corehub/cli).
-- Read the [Registry API reference](/corehub/api).
-- Read the [Trust Model](/corehub/trust-model).
+- Read the [CLI reference](/integrations/plugins/corehub-cli-and-catalog).
+- Read the [Registry API reference](/reference/api/channels-plugins-tools-providers).
+- Read the [Trust Model](/integrations/plugins/corehub-trust-and-artifacts).
 
 ## CoreHub CLI
 
@@ -207,7 +207,7 @@ npm run corehub -- package download plugin-lab --output plugin-lab.coreblow-plug
 
 If the byte count or SHA-256 checksum does not match the artifact manifest, the command fails before writing the output file.
 
-For the signed redirect behavior behind this command, see [Downloads](/corehub/downloads). For the full trust chain, see [Trust Model](/corehub/trust-model).
+For the signed redirect behavior behind this command, see [Downloads](/integrations/plugins/corehub-trust-and-artifacts). For the full trust chain, see [Trust Model](/integrations/plugins/corehub-trust-and-artifacts).
 
 ### Install Planning
 

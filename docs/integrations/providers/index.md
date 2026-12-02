@@ -22,13 +22,13 @@ When you run `coreblow onboard`, `coreblow model`, or open the Web Control UI `M
 
 CoreBlow bundles native and extension adapters (`extensions/*`) for:
 
-- **Frontier Cloud**: [Anthropic](/providers/anthropic), [OpenAI](/providers/openai), [Google Gemini](/providers/google), [xAI Grok](/providers/xai-grok), [Mistral](/providers/mistral), [DeepSeek](/providers/deepseek), [MiniMax](/providers/minimax), [Qwen](/providers/qwen-provider), [Moonshot](/providers/moonshot), [StepFun](/providers/stepfun), [Zhipu (Z.AI)](/providers/zhipu).
-- **Enterprise & Gateways**: [Amazon Bedrock](/providers/bedrock), [Google Vertex AI](/providers/vertex), [Azure OpenAI (Foundry)](/providers/azure-openai), [OpenRouter](/providers/openrouter), [Cloudflare AI Gateway](/providers/cloudflare-ai), [LiteLLM](/providers/litellm).
-- **Fast Inference & Hosting**: [Groq](/providers/groq), [Cerebras](/providers/cerebras), [Fireworks AI](/providers/fireworks), [Together AI](/providers/together), [DeepInfra](/providers/deepinfra), [Hugging Face](/providers/huggingface), [NVIDIA NIM](/providers/nvidia-nim).
-- **Local Sovereign**: [Ollama](/providers/ollama), vLLM, LM Studio, SGLang, and [Custom OpenAI-Compatible Endpoints](/custom-models).
+- **Frontier Cloud**: [Anthropic](/integrations/providers/anthropic), [OpenAI](/integrations/providers/openai), [Google Gemini](/integrations/providers/google-and-vertex), [xAI Grok](/integrations/providers/deepseek-and-mistral), [Mistral](/integrations/providers/deepseek-and-mistral), [DeepSeek](/integrations/providers/deepseek-and-mistral), [MiniMax](/integrations/providers/minimax), [Qwen](/integrations/providers/qwen-moonshot-stepfun-zhipu), [Moonshot](/integrations/providers/qwen-moonshot-stepfun-zhipu), [StepFun](/integrations/providers/qwen-moonshot-stepfun-zhipu), [Zhipu (Z.AI)](/integrations/providers/qwen-moonshot-stepfun-zhipu).
+- **Enterprise & Gateways**: [Amazon Bedrock](/integrations/providers/bedrock-and-azure), [Google Vertex AI](/integrations/providers/google-and-vertex), [Azure OpenAI (Foundry)](/integrations/providers/bedrock-and-azure), [OpenRouter](/integrations/providers/openrouter-and-gateways), [Cloudflare AI Gateway](/integrations/providers/openrouter-and-gateways), [LiteLLM](/integrations/providers/openrouter-and-gateways).
+- **Fast Inference & Hosting**: [Groq](/integrations/providers/fast-inference), [Cerebras](/integrations/providers/fast-inference), [Fireworks AI](/integrations/providers/fast-inference), [Together AI](/integrations/providers/fast-inference), [DeepInfra](/integrations/providers/fast-inference), [Hugging Face](/integrations/providers/fast-inference), [NVIDIA NIM](/integrations/providers/fast-inference).
+- **Local Sovereign**: [Ollama](/integrations/providers/ollama), vLLM, LM Studio, SGLang, and [Custom OpenAI-Compatible Endpoints](/integrations/providers/custom-models).
 
 ## Related Documentation
 
 - [Adaptive Decision Router](/user-guide/providers-and-routing)
-- [Model Selection Guide](/providers/model-selection-guide)
-- [Custom Models & Endpoints](/custom-models)
+- [Model Selection Guide](/integrations/providers/model-selection-and-reliability)
+- [Custom Models & Endpoints](/integrations/providers/custom-models)

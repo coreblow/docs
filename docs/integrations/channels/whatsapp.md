@@ -63,6 +63,6 @@ Unlike generic scopes alone, WhatsApp reaction gating (`shouldAckReactionForWhat
 
 ## Related Pages
 
-- [Channel Security](/channels/channel-security) — Pairing Guard and `allowFrom` stores
-- [Channel Reactions](/channels/channel-reactions) — Ack and status reaction controls
-- [Channel Media Handling](/channels/channel-media-handling) — Audio, image, and document limits
+- [Channel Security](/integrations/channels/security-and-pairing) — Pairing Guard and `allowFrom` stores
+- [Channel Reactions](/integrations/channels/media-and-reactions) — Ack and status reaction controls
+- [Channel Media Handling](/integrations/channels/media-and-reactions) — Audio, image, and document limits

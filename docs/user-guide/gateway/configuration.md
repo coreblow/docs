@@ -48,4 +48,4 @@ Keep **strictly one active Gateway writer** per `~/.coreblow` SQLite state direc
 
 - [Gateway Auth & Trusted Proxy Mode](/user-guide/gateway/trusted-proxy-auth)
 - [Remote Access, Discovery & Tailscale](/user-guide/gateway/remote-and-tailscale)
-- [Full Configuration Format](/reference/config-format)
+- [Full Configuration Format](/reference/config)

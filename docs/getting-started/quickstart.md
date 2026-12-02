@@ -100,7 +100,7 @@ Inside `coreblow tui`, Web Control UI Chat (`chat`), or a channel DM:
 
 ## Step 6: Optional First Channel & Hardening Audit
 
-Before connecting external messaging platforms ([Telegram](/channels/telegram), [Discord](/channels/discord), [Slack](/channels/slack), [WhatsApp](/channels/whatsapp)):
+Before connecting external messaging platforms ([Telegram](/integrations/channels/telegram), [Discord](/integrations/channels/discord), [Slack](/integrations/channels/slack), [WhatsApp](/integrations/channels/whatsapp)):
 
 ```bash
 # Keep DM Pairing Guard enabled (default dmPolicy: "pairing")

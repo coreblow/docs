@@ -84,15 +84,15 @@ test("fails closed (exit 1) when a file matches more than one pillar", (t) => {
   const tmpDir = createTempRepoFixture(t);
   const manifestPath = path.join(tmpDir, "scripts", "docs-coverage-manifest.json");
   const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
-  // Remove exclude on extensibility-corehub so docs/tools/slash-commands.md overlaps with cli-tui
+  // Overlap docs/cli/slash-commands.md with extensibility-corehub alongside cli-tui
   const extPillar = manifest.pillars.find((p) => p.id === "extensibility-corehub");
-  extPillar.excludes = [];
+  extPillar.globs.push("docs/cli/slash-commands.md");
   fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2), "utf8");
 
   const res = runChecker(tmpDir);
   assert.notEqual(res.status, 0, "Expected non-zero exit for overlapping pillar ownership");
   assert.match(res.stderr, /Overlapping ownership/);
-  assert.match(res.stderr, /docs\/tools\/slash-commands\.md/);
+  assert.match(res.stderr, /docs\/cli\/slash-commands\.md/);
 });
 
 test("fails closed (exit 1) when baseline contains stale entry for completed file", (t) => {

@@ -62,4 +62,4 @@ Test standalone runtime behavior apart from Gateway/WebSocket transport using `c
 - [FAQ: Channels, Pairing & Connections](/getting-started/faq/channels-and-connections)
 - [FAQ: Deployments & Docker](/getting-started/faq/deployment-and-docker)
 - [Observability & Diagnostics](/guides/observability/monitoring-and-health)
-- [Issue Triage](/issue-triage) & [Support Channels](/support-channels)
+- [Issue Triage](/developer-guide/ci-testing-and-releases) & [Support Channels](/getting-started/support)

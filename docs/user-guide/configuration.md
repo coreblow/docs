@@ -59,6 +59,6 @@ Over WebSocket or the Web Control UI `Config` tab, `config.schema`, `config.get`
 
 ## Related Documentation
 
-- [Configuration Reference](/reference/config-reference)
-- [Config Format Specification](/reference/config-format)
-- [Environment Variables](/reference/env-vars)
+- [Configuration Reference](/reference/config)
+- [Config Format Specification](/reference/config)
+- [Environment Variables](/reference/config/environment-variables)

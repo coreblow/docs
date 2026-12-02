@@ -51,4 +51,4 @@ When filing GitHub issues or investigating crashes:
 
 - [Monitoring & Health Probes](/guides/observability/monitoring-and-health)
 - [Troubleshooting & First-Line Triage](/getting-started/troubleshooting)
-- [Logging Reference](/logging)
+- [Logging Reference](/guides/observability/logging-config)

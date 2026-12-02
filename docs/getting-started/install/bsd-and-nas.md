@@ -56,7 +56,7 @@ services:
     command: ["node", "coreblow.mjs", "gateway", "--bind", "lan", "--port", "3000"]
 ```
 
-Pair with the built-in [Synology Chat](/channels/synology-chat) channel plugin for native DSM notifications.
+Pair with the built-in [Synology Chat](/integrations/channels/synology-chat) channel plugin for native DSM notifications.
 
 ## TrueNAS SCALE
 

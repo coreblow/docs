@@ -45,5 +45,5 @@ export LINE_CHANNEL_SECRET="<channel-secret>"
 
 ## Related Pages
 
-- [Webhook Patterns](/channels/webhook-patterns) — Signed HTTPS webhook routing
-- [Channel Security](/channels/channel-security) — DM pairing & allowlist management
+- [Webhook Patterns](/integrations/channels/threading-and-webhooks) — Signed HTTPS webhook routing
+- [Channel Security](/integrations/channels/security-and-pairing) — DM pairing & allowlist management

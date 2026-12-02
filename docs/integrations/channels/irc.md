@@ -54,5 +54,5 @@ coreblow pairing approve irc ABCD2345
 
 ## Related Pages
 
-- [Channel Security](/channels/channel-security) — DM pairing & allowlists
-- [Multi-Channel Routing](/channels/multi-channel-routing) — Binding specific IRC rooms or accounts to agents
+- [Channel Security](/integrations/channels/security-and-pairing) — DM pairing & allowlists
+- [Multi-Channel Routing](/integrations/channels/routing-and-bridges) — Binding specific IRC rooms or accounts to agents

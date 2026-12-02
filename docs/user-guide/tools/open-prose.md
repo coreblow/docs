@@ -27,6 +27,6 @@ Because OpenProse runs above CoreBlow's `ProviderRegistry` and `Adaptive Decisio
 
 ## Related Documentation
 
-- [Slash Commands](/tools/slash-commands)
-- [Model Providers Overview](/providers/index)
+- [Slash Commands](/cli/slash-commands)
+- [Model Providers Overview](/integrations/providers)
 - [Adaptive Decision Router](/user-guide/providers-and-routing)

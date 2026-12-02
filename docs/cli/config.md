@@ -70,4 +70,4 @@ coreblow config set --batch-file ./config-set.batch.json --dry-run
 
 - [coreblow configure](/cli/configure)
 - [coreblow secrets](/cli/secrets)
-- [Configuration](/configuration)
+- [Configuration](/user-guide/configuration)

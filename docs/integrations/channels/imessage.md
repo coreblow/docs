@@ -8,9 +8,9 @@ read_when:
 
 # iMessage (Local macOS Bridge)
 
-The `imessage` channel plugin bridges Apple Messages directly on the macOS host running CoreBlow using a local CLI adapter (`cliPath`, `dbPath`) paired with [DM Pairing Guard](/channels/channel-security) and group allowlists.
+The `imessage` channel plugin bridges Apple Messages directly on the macOS host running CoreBlow using a local CLI adapter (`cliPath`, `dbPath`) paired with [DM Pairing Guard](/integrations/channels/security-and-pairing) and group allowlists.
 
-> **Linux / Remote Hosts:** Because local `imessage` reads the macOS Messages database directly, use [BlueBubbles](/channels/bluebubbles) when your CoreBlow Gateway runs on Linux, Windows, or a separate server from your Mac.
+> **Linux / Remote Hosts:** Because local `imessage` reads the macOS Messages database directly, use [BlueBubbles](/integrations/channels/bluebubbles) when your CoreBlow Gateway runs on Linux, Windows, or a separate server from your Mac.
 
 ## Prerequisites
 
@@ -55,5 +55,5 @@ coreblow pairing approve imessage ABCD2345
 
 ## Related Pages
 
-- [BlueBubbles (iMessage Relay)](/channels/bluebubbles) — Remote HTTP/webhook relay to a macOS Messages host
-- [Channel Security](/channels/channel-security) — Pairing Store & `allowFrom` allowlists
+- [BlueBubbles (iMessage Relay)](/integrations/channels/bluebubbles) — Remote HTTP/webhook relay to a macOS Messages host
+- [Channel Security](/integrations/channels/security-and-pairing) — Pairing Store & `allowFrom` allowlists

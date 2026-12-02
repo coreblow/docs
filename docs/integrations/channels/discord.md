@@ -8,7 +8,7 @@ read_when:
 
 # Discord
 
-The `discord` channel plugin connects CoreBlow to Discord bots via WebSocket Gateway and REST, supporting direct messages with [DM Pairing Guard](/channels/channel-security), guild/role-scoped routing, message reactions, interactive approvals, and automatic thread creation.
+The `discord` channel plugin connects CoreBlow to Discord bots via WebSocket Gateway and REST, supporting direct messages with [DM Pairing Guard](/integrations/channels/security-and-pairing), guild/role-scoped routing, message reactions, interactive approvals, and automatic thread creation.
 
 ## Prerequisites
 
@@ -62,7 +62,7 @@ coreblow pairing approve discord ABCD2345
 
 Discord is one of the primary transports supporting automatic thread spawning (`supportsAutomaticThreadBindingSpawn("discord") === true`). Enabling `channels.discord.threadBindings.enabled` binds spawned subagent runs and ACP sessions into dedicated Discord threads with configurable `idleHours` (default `24`) and `maxAgeHours`.
 
-Lifecycle [Status Reactions](/channels/channel-reactions) automatically update and swap emoji indicators on incoming Discord messages as turns progress through queued, thinking, tool execution, coding, and completion states.
+Lifecycle [Status Reactions](/integrations/channels/media-and-reactions) automatically update and swap emoji indicators on incoming Discord messages as turns progress through queued, thinking, tool execution, coding, and completion states.
 
 ## Failure & Recovery
 
@@ -73,6 +73,6 @@ Lifecycle [Status Reactions](/channels/channel-reactions) automatically update a
 
 ## Related Pages
 
-- [Channel Threading](/channels/channel-threading) — Thread binding lifecycle and spawn controls
-- [Multi-Channel Routing](/channels/multi-channel-routing) — Binding `guildId` and `memberRoleIds`
-- [Channel Security](/channels/channel-security) — Pairing codes and allowlist management
+- [Channel Threading](/integrations/channels/threading-and-webhooks) — Thread binding lifecycle and spawn controls
+- [Multi-Channel Routing](/integrations/channels/routing-and-bridges) — Binding `guildId` and `memberRoleIds`
+- [Channel Security](/integrations/channels/security-and-pairing) — Pairing codes and allowlist management

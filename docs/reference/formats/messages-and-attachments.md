@@ -52,7 +52,7 @@ Every channel plugin, webhook adapter, and internal session ingress normalizes m
 
 ### Attachment & Media Understanding Fields
 
-`MediaPath` / `MediaPaths`, `MediaUrl` / `MediaUrls`, `MediaType` / `MediaTypes`, `Transcript`, `MediaUnderstanding`, `MediaUnderstandingDecisions`, `Sticker`, and `StickerMediaIncluded` carry normalized attachments from the [Attachment Pipeline](/reference/attachment-format).
+`MediaPath` / `MediaPaths`, `MediaUrl` / `MediaUrls`, `MediaType` / `MediaTypes`, `Transcript`, `MediaUnderstanding`, `MediaUnderstandingDecisions`, `Sticker`, and `StickerMediaIncluded` carry normalized attachments from the [Attachment Pipeline](/reference/formats/messages-and-attachments).
 
 ## Attachment Format Reference
 

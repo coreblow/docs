@@ -60,5 +60,5 @@ Ensure `temperature <= 0.2` and verified JSON tool schema compatibility when pai
 ## Related Documentation
 
 - [Model Providers & Decision Router](/user-guide/providers-and-routing)
-- [Custom Models & Local Endpoints](/custom-models)
-- [Provider Format Reference](/reference/provider-format)
+- [Custom Models & Local Endpoints](/integrations/providers/custom-models)
+- [Provider Format Reference](/reference/config/agent-and-model-schema)

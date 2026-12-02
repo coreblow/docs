@@ -31,4 +31,4 @@ coreblow dns setup --help
 
 - [coreblow gateway](/cli/gateway)
 - [coreblow nodes](/cli/nodes)
-- [Network](/network)
+- [Network](/user-guide/gateway/network-and-tls)

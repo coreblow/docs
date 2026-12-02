@@ -42,5 +42,5 @@ When connecting a personal account rather than an Official Account bot, authenti
 
 ## Related Pages
 
-- [Channel Security](/channels/channel-security) — Pairing Guard & `allowFrom` allowlists
-- [Webhook Patterns](/channels/webhook-patterns) — Webhook routing behind HTTPS proxies
+- [Channel Security](/integrations/channels/security-and-pairing) — Pairing Guard & `allowFrom` allowlists
+- [Webhook Patterns](/integrations/channels/threading-and-webhooks) — Webhook routing behind HTTPS proxies

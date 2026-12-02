@@ -48,4 +48,4 @@ Report security vulnerabilities privately via GitHub Security Advisories on `cor
 
 - [Security Architecture Overview](/guides/security)
 - [Execution Sandboxing](/guides/security/sandboxing)
-- [Data Privacy & Retention](/data-privacy)
+- [Data Privacy & Retention](/guides/security/data-privacy)

@@ -40,6 +40,6 @@ Even when using cloud primaries, `Adaptive Decision Router` (`src/providers/deci
 
 ## Related Documentation
 
-- [Local Models Guide](/providers/local-models-guide)
-- [Offline Mode](/offline-mode)
+- [Local Models Guide](/integrations/providers/local-models)
+- [Offline Mode](/user-guide/offline-mode)
 - [Embeddings](/user-guide/memory-and-rag)

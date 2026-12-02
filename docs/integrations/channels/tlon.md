@@ -50,5 +50,5 @@ coreblow channels add \
 
 ## Related Pages
 
-- [Channel Security](/channels/channel-security) — Allowlists and SSRF protections
-- [Channels Overview](/channels) — Bundled channel plugins
+- [Channel Security](/integrations/channels/security-and-pairing) — Allowlists and SSRF protections
+- [Channels Overview](/integrations/channels) — Bundled channel plugins

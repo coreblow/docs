@@ -67,6 +67,6 @@ Alongside Discord, Matrix supports automatic thread creation on subagent/ACP spa
 
 ## Related Pages
 
-- [Channel Threading](/channels/channel-threading) — Thread binding timeouts and spawn policy
-- [Channel Security](/channels/channel-security) — DM pairing and room allowlists
-- [Multi-Channel Routing](/channels/multi-channel-routing) — Binding Matrix rooms (`peer`) and accounts
+- [Channel Threading](/integrations/channels/threading-and-webhooks) — Thread binding timeouts and spawn policy
+- [Channel Security](/integrations/channels/security-and-pairing) — DM pairing and room allowlists
+- [Multi-Channel Routing](/integrations/channels/routing-and-bridges) — Binding Matrix rooms (`peer`) and accounts

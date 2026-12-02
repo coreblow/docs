@@ -56,6 +56,6 @@ export MSTEAMS_TENANT_ID="<azure-tenant-id>"
 
 ## Related Pages
 
-- [Webhook Patterns](/channels/webhook-patterns) — Webhook routing and reverse proxy TLS termination
-- [Channel Security](/channels/channel-security) — Tenant isolation and pairing rules
-- [Channel Media Handling](/channels/channel-media-handling) — Attachment validation and limits
+- [Webhook Patterns](/integrations/channels/threading-and-webhooks) — Webhook routing and reverse proxy TLS termination
+- [Channel Security](/integrations/channels/security-and-pairing) — Tenant isolation and pairing rules
+- [Channel Media Handling](/integrations/channels/media-and-reactions) — Attachment validation and limits

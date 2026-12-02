@@ -33,4 +33,4 @@ coreblow gateway install
 - [Production Deployment Checklist](/guides/deploy/production-checklist)
 - [Kubernetes Deployment](/guides/deploy/kubernetes)
 - [Webhooks & Inbound Triggers](/guides/automation/webhooks)
-- [Google Chat Channel](/channels/googlechat)
+- [Google Chat Channel](/integrations/channels/googlechat)

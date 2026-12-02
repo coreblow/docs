@@ -30,7 +30,7 @@ Group rooms and native threads append room IDs and `:thread:<id>` / `:topic:<id>
 
 ## Native Thread Bindings (`threadBindings`)
 
-Channels supporting threads (`discord`, `matrix` for automatic subagent/ACP thread creation; `telegram` / `feishu` in-place topics) bind child runs dynamically to dedicated threads via `ThreadBindingRegistry` (`idleHours: 24` default, max `100` bindings per channel). See [Channel Threading](/channels/channel-threading).
+Channels supporting threads (`discord`, `matrix` for automatic subagent/ACP thread creation; `telegram` / `feishu` in-place topics) bind child runs dynamically to dedicated threads via `ThreadBindingRegistry` (`idleHours: 24` default, max `100` bindings per channel). See [Channel Threading](/integrations/channels/threading-and-webhooks).
 
 ## Managing Sessions from CLI
 
@@ -42,6 +42,6 @@ coreblow export-trajectory          # Export structured trajectory JSON
 
 ## Related Guides
 
-- [Channel Bridges & Bindings](/channels/channel-bridges)
-- [Multi-Channel Routing](/channels/multi-channel-routing)
+- [Channel Bridges & Bindings](/integrations/channels/routing-and-bridges)
+- [Multi-Channel Routing](/integrations/channels/routing-and-bridges)
 - [CLI: sessions](/cli/sessions)

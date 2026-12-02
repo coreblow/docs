@@ -27,13 +27,13 @@ coreblow pairing approve telegram ABCD2345
 
 ## Supported Channel Platforms
 
-- **Team Chat & Developer Communities**: [Discord](/channels/discord), [Slack](/channels/slack), [Microsoft Teams](/channels/msteams), [Google Chat](/channels/googlechat), [Mattermost](/channels/mattermost), [Nextcloud Talk](/channels/nextcloud-talk), [Synology Chat](/channels/synology-chat).
-- **Direct & Encrypted Messengers**: [Telegram](/channels/telegram), [WhatsApp](/channels/whatsapp), [Signal](/channels/signal), [iMessage](/channels/imessage), [BlueBubbles](/channels/bluebubbles), [Matrix](/channels/matrix), [Zalo](/channels/zalo), [LINE](/channels/line), [Feishu](/channels/feishu).
-- **Open & Streaming Protocols**: [IRC](/channels/irc), [Nostr](/channels/nostr), [Tlon](/channels/tlon), [Twitch](/channels/twitch), [Voice Calls](/channels/voice), [MQTT Telemetry](/channels/mqtt).
+- **Team Chat & Developer Communities**: [Discord](/integrations/channels/discord), [Slack](/integrations/channels/slack), [Microsoft Teams](/integrations/channels/msteams), [Google Chat](/integrations/channels/googlechat), [Mattermost](/integrations/channels/mattermost), [Nextcloud Talk](/integrations/channels/nextcloud-talk), [Synology Chat](/integrations/channels/synology-chat).
+- **Direct & Encrypted Messengers**: [Telegram](/integrations/channels/telegram), [WhatsApp](/integrations/channels/whatsapp), [Signal](/integrations/channels/signal), [iMessage](/integrations/channels/imessage), [BlueBubbles](/integrations/channels/bluebubbles), [Matrix](/integrations/channels/matrix), [Zalo](/integrations/channels/zalo), [LINE](/integrations/channels/line), [Feishu](/integrations/channels/feishu).
+- **Open & Streaming Protocols**: [IRC](/integrations/channels/irc), [Nostr](/integrations/channels/nostr), [Tlon](/integrations/channels/tlon), [Twitch](/integrations/channels/twitch), [Voice Calls](/integrations/channels/voice), [MQTT Telemetry](/integrations/channels/mqtt).
 
 ## Core Architecture & Safety Topics
 
 - [Channels Concept & Trust Zones](/user-guide/channels-overview)
 - [Channel Abstraction Design](/user-guide/channels-overview)
-- [Multi-Channel Routing (`resolve-route.ts`)](/channels/multi-channel-routing)
-- [Channel Security & Pairing Guard](/channels/channel-security)
+- [Multi-Channel Routing (`resolve-route.ts`)](/integrations/channels/routing-and-bridges)
+- [Channel Security & Pairing Guard](/integrations/channels/security-and-pairing)

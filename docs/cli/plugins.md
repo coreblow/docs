@@ -68,4 +68,4 @@ coreblow plugins rollback my-plugin
 
 - [coreblow doctor](/cli/doctor)
 - [coreblow skills](/cli/skills)
-- [CoreHub](/corehub)
+- [CoreHub](/integrations/plugins)

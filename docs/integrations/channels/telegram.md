@@ -67,6 +67,6 @@ coreblow pairing approve telegram ABCD2345
 
 ## Related Pages
 
-- [Channel Security](/channels/channel-security) — Pairing store & allowlists
-- [Channel Media Handling](/channels/channel-media-handling) — Image, voice, video, and PDF bounds
-- [Channel Threading](/channels/channel-threading) — Topic and thread binding semantics
+- [Channel Security](/integrations/channels/security-and-pairing) — Pairing store & allowlists
+- [Channel Media Handling](/integrations/channels/media-and-reactions) — Image, voice, video, and PDF bounds
+- [Channel Threading](/integrations/channels/threading-and-webhooks) — Topic and thread binding semantics

@@ -53,6 +53,6 @@ coreblow browser screenshot --full-page
 
 ## Related
 
-- [Browser Tool](/tools/browser)
+- [Browser Tool](/user-guide/tools/browser-and-web-search)
 - [coreblow secrets](/cli/secrets)
 - [coreblow sandbox](/cli/sandbox)

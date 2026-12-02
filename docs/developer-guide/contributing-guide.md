@@ -62,7 +62,7 @@ pnpm coreblow --help
 
 ### 4. Before Opening a Pull Request
 
-Review [Contributing Guide](/contribution-guide), [Branching Strategy](/branching-strategy), and [Code of Conduct](/code-of-conduct), and check `.github/pull_request_template.md`.
+Review [Contributing Guide](/developer-guide/contributing-guide), [Branching Strategy](/developer-guide/contributing-guide), and [Code of Conduct](/developer-guide/contributing-guide), and check `.github/pull_request_template.md`.
 
 ## Code & Documentation Style Guide
 
@@ -78,7 +78,7 @@ Consistent conventions keep `coreblow/coreblow` and `docs.coreblow.com` easy to 
 
 ### Documentation Style (`coreblow/docs`)
 
-- **Internal Links:** Use root-relative paths without `.md` / `.mdx` extensions inside `docs/**/*.md` (e.g. `[Configuration](/configuration)`), and append section anchors cleanly without em dashes or apostrophes in headings.
+- **Internal Links:** Use root-relative paths without `.md` / `.mdx` extensions inside `docs/**/*.md` (e.g. `[Configuration](/user-guide/configuration)`), and append section anchors cleanly without em dashes or apostrophes in headings.
 - **Alphabetical Pickers & Lists:** Order provider/channel/service lists alphabetically in docs and UI pickers unless explicitly illustrating runtime evaluation precedence.
 - **Generic Privacy-Safe Examples:** Use obvious fake placeholders (`user@gateway-host`, `+15550001234`)—never commit real hostnames, local home paths, secrets, or third-party competitor names.
 
@@ -141,7 +141,7 @@ Unacceptable behaviors include harassment, intimidation, trolling, personal atta
 
 ### Scope & Reporting
 
-These standards apply across all CoreBlow GitHub repositories (`github.com/coreblow`) and community spaces ([Community Rules](/community/rules)). Report violations confidentially to project maintainers via [Support Channels](/support-channels).
+These standards apply across all CoreBlow GitHub repositories (`github.com/coreblow`) and community spaces ([Community Rules](/developer-guide/contributing-guide)). Report violations confidentially to project maintainers via [Support Channels](/getting-started/support).
 
 ## Related Documentation
 

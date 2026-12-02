@@ -39,6 +39,6 @@ CoreBlow automatically marks static system prompts and tool schemas for Anthropi
 
 ## Related Documentation
 
-- [Google Vertex AI (Anthropic Vertex)](/providers/vertex)
-- [Amazon Bedrock](/providers/bedrock)
-- [Model Providers Overview](/providers/index)
+- [Google Vertex AI (Anthropic Vertex)](/integrations/providers/google-and-vertex)
+- [Amazon Bedrock](/integrations/providers/bedrock-and-azure)
+- [Model Providers Overview](/integrations/providers)

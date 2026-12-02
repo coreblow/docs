@@ -53,5 +53,5 @@ coreblow channels status --probe
 
 ## Related Pages
 
-- [Multi-Channel Routing](/channels/multi-channel-routing) — Route specific Mattermost channels or accounts to specialized agents
-- [Channel Threading](/channels/channel-threading) — Threaded conversation handling
+- [Multi-Channel Routing](/integrations/channels/routing-and-bridges) — Route specific Mattermost channels or accounts to specialized agents
+- [Channel Threading](/integrations/channels/threading-and-webhooks) — Threaded conversation handling

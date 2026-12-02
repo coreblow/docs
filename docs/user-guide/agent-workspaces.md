@@ -43,4 +43,4 @@ Inside the Control UI **Chat** tab (`chat`), the collapsible **Workspace Drawer*
 
 - [Cory 4-Layer Memory & RAG](/user-guide/memory-and-rag)
 - [Agents & Execution Lifecycle](/user-guide/agents-and-lifecycle)
-- [File Formats & Bootstrap Templates](/reference/file-formats)
+- [File Formats & Bootstrap Templates](/reference/config/permissions-and-files)

@@ -48,4 +48,4 @@ Expected output:
 
 - [Quick Start](/getting-started/quickstart)
 - [coreblow agent](/cli/agent)
-- [Plugin SDK](/plugins/sdk)
+- [Plugin SDK](/developer-guide/plugins/sdk-and-subpaths)

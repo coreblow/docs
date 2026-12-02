@@ -102,5 +102,5 @@ pnpm build
 ## Related
 
 - [CLI Guide](/cli)
-- [CoreBlow CLI Reference](/reference/cli-reference)
-- [Slash Commands](/tools/slash-commands)
+- [CoreBlow CLI Reference](/reference/api/cli-and-sdk)
+- [Slash Commands](/cli/slash-commands)

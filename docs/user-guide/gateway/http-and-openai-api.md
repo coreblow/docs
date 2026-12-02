@@ -77,4 +77,4 @@ To protect local inference engines and upstream API quotas, the HTTP layer enfor
 - [Gateway Architecture & Lifecycle](/user-guide/gateway)
 - [Gateway Configuration & Bind Modes](/user-guide/gateway/configuration)
 - [Webhooks & Inbound Triggers](/guides/automation/webhooks)
-- [REST & OpenAI API Reference](/api/rest-api)
+- [REST & OpenAI API Reference](/reference/api/websocket-and-rest)

@@ -40,5 +40,5 @@ export NEXTCLOUD_TALK_BOT_SECRET="<shared-bot-secret>"
 
 ## Related Pages
 
-- [Webhook Patterns](/channels/webhook-patterns) — Signed webhook routing and reverse proxies
-- [Channel Security](/channels/channel-security) — DM pairing & room access control
+- [Webhook Patterns](/integrations/channels/threading-and-webhooks) — Signed webhook routing and reverse proxies
+- [Channel Security](/integrations/channels/security-and-pairing) — DM pairing & room access control

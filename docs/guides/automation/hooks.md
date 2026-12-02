@@ -37,4 +37,4 @@ Every plugin hook executes inside `containPluginExecution` fault-containment bou
 
 - [Webhooks & Inbound Triggers](/guides/automation/webhooks)
 - [MCP Bridge & Plugin Architecture](/user-guide/mcp-and-plugins)
-- [Hooks Reference](/reference/hooks-reference)
+- [Hooks Reference](/reference/api/cli-and-sdk)

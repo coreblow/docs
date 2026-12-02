@@ -48,7 +48,7 @@ Prepare CoreBlow plugins and channel/provider extensions for distribution via np
 coreblow plugins doctor
 ```
 
-Consult [CoreHub Publisher Identity](/corehub/publisher-identity), [Versions and Artifacts](/corehub/versions-and-artifacts), and the [Publishing Roadmap](/corehub/publishing-roadmap) for current registry publication status.
+Consult [CoreHub Publisher Identity](/developer-guide/plugins/testing-and-publishing), [Versions and Artifacts](/integrations/plugins/corehub-trust-and-artifacts), and the [Publishing Roadmap](/developer-guide/plugins/testing-and-publishing) for current registry publication status.
 
 ## CoreHub Publisher Identity
 
@@ -109,7 +109,7 @@ Artifact downloads need provenance before clients install anything:
 - Moderation and security review must decide whether downloads are allowed.
 - Ownership transfer must not silently change what existing installs trust.
 
-CoreHub now exposes publisher-owned versions, artifact manifests, and storage-backed signed downloads. For the full verification chain, see the [Trust Model](/corehub/trust-model).
+CoreHub now exposes publisher-owned versions, artifact manifests, and storage-backed signed downloads. For the full verification chain, see the [Trust Model](/integrations/plugins/corehub-trust-and-artifacts).
 
 ## CoreHub Publishing Roadmap
 

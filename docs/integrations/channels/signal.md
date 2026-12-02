@@ -70,5 +70,5 @@ coreblow pairing approve signal ABCD2345
 
 ## Related Pages
 
-- [Channel Security](/channels/channel-security) — Pairing codes & E.164 sender allowlists
-- [Multi-Channel Routing](/channels/multi-channel-routing) — Binding Signal groups and peers to agents
+- [Channel Security](/integrations/channels/security-and-pairing) — Pairing codes & E.164 sender allowlists
+- [Multi-Channel Routing](/integrations/channels/routing-and-bridges) — Binding Signal groups and peers to agents

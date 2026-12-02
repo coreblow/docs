@@ -29,5 +29,5 @@ This keeps `userTimezone` available for reasoning and scheduling while preservin
 ## Related Documentation
 
 - [System Prompts](/user-guide/agent-workspaces)
-- [Configuration Overview](/configuration)
+- [Configuration Overview](/user-guide/configuration)
 - [USER Template](/reference/templates/USER)

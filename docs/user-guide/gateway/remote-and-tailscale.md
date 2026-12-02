@@ -54,4 +54,4 @@ On trusted local LANs, `bonjour-discovery` (`src/infra/bonjour-discovery.ts` reg
 
 - [Gateway Auth & Trusted Proxy Mode](/user-guide/gateway/trusted-proxy-auth)
 - [VPS & Self-Hosted Production Checklist](/guides/deploy/production-checklist)
-- [Network Config Overview](/network) · [Proxy Configuration](/proxy-config)
+- [Network Config Overview](/user-guide/gateway/network-and-tls) · [Proxy Configuration](/user-guide/gateway/proxy-config)

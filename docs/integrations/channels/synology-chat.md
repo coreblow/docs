@@ -40,5 +40,5 @@ Point your Synology Chat **Bot** or **Outgoing Webhook** integration at your Gat
 
 ## Related Pages
 
-- [Webhook Patterns](/channels/webhook-patterns) — Securing inbound webhook endpoints
-- [Channel Security](/channels/channel-security) — Allowlists and DM pairing
+- [Webhook Patterns](/integrations/channels/threading-and-webhooks) — Securing inbound webhook endpoints
+- [Channel Security](/integrations/channels/security-and-pairing) — Allowlists and DM pairing

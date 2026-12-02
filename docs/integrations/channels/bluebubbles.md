@@ -58,6 +58,6 @@ coreblow channels status --probe
 
 ## Related Pages
 
-- [iMessage (Local)](/channels/imessage) — Running CoreBlow directly on the macOS Messages host
-- [Channel Security](/channels/channel-security) — Approving DM senders via `coreblow pairing`
-- [Webhook Patterns](/channels/webhook-patterns) — Webhook authentication and routing
+- [iMessage (Local)](/integrations/channels/imessage) — Running CoreBlow directly on the macOS Messages host
+- [Channel Security](/integrations/channels/security-and-pairing) — Approving DM senders via `coreblow pairing`
+- [Webhook Patterns](/integrations/channels/threading-and-webhooks) — Webhook authentication and routing

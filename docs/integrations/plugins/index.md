@@ -62,15 +62,15 @@ CoreBlow separates third-party capabilities strictly from native kernel microker
 
 ### Learn More
 
-- [Quickstart](/corehub/quickstart)
-- [CLI](/corehub/cli)
-- [Publisher Identity](/corehub/publisher-identity)
-- [Versions](/corehub/versions-and-artifacts)
-- [Downloads](/corehub/downloads)
-- [Admin Runbook](/corehub/admin-runbook)
-- [Trust Model](/corehub/trust-model)
-- [Publishing](/corehub/publishing-roadmap)
-- [Registry API](/corehub/api)
+- [Quickstart](/integrations/plugins/corehub-cli-and-catalog)
+- [CLI](/integrations/plugins/corehub-cli-and-catalog)
+- [Publisher Identity](/developer-guide/plugins/testing-and-publishing)
+- [Versions](/integrations/plugins/corehub-trust-and-artifacts)
+- [Downloads](/integrations/plugins/corehub-trust-and-artifacts)
+- [Admin Runbook](/developer-guide/plugins/testing-and-publishing)
+- [Trust Model](/integrations/plugins/corehub-trust-and-artifacts)
+- [Publishing](/developer-guide/plugins/testing-and-publishing)
+- [Registry API](/reference/api/channels-plugins-tools-providers)
 
 ## Plugins Overview
 

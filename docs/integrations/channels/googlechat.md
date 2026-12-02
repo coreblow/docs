@@ -59,5 +59,5 @@ coreblow channels add \
 
 ## Related Pages
 
-- [Webhook Patterns](/channels/webhook-patterns) — Exposing verified webhook routes cleanly
-- [Channel Security](/channels/channel-security) — DM pairing and bot-loop protection
+- [Webhook Patterns](/integrations/channels/threading-and-webhooks) — Exposing verified webhook routes cleanly
+- [Channel Security](/integrations/channels/security-and-pairing) — DM pairing and bot-loop protection

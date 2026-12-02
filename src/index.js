@@ -853,10 +853,11 @@ function renderHome() {
     findDoc("/getting-started/quickstart"),
     findDoc("/getting-started"),
     findDoc("/cli"),
-    findDoc("/channels"),
-    findDoc("/plugins"),
+    findDoc("/integrations/channels"),
+    findDoc("/integrations/providers"),
+    findDoc("/integrations/plugins"),
     findDoc("/user-guide/gateway"),
-    findDoc("/reference/cli-reference"),
+    findDoc("/reference/api"),
   ].filter(Boolean);
   return `<div class="hero">
     <p class="eyebrow">Documentation</p>
@@ -865,6 +866,7 @@ function renderHome() {
     <div class="quick-actions">
       <a class="button" href="/getting-started/quickstart">Get Started</a>
       <a class="button secondary" href="/getting-started">Install</a>
+      <a class="button secondary" href="/integrations">Integrations</a>
       <a class="button secondary" href="/cli">CLI Reference</a>
     </div>
   </div>

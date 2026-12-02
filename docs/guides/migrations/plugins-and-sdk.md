@@ -45,5 +45,5 @@ coreblow migrate apply --provider codex --yes
 ## Related Documentation
 
 - [MCP Bridge & Plugin Architecture](/user-guide/mcp-and-plugins)
-- [SDK Reference](/reference/sdk-reference)
-- [CoreHub Trust Model](/corehub/trust-model)
+- [SDK Reference](/reference/api/cli-and-sdk)
+- [CoreHub Trust Model](/integrations/plugins/corehub-trust-and-artifacts)

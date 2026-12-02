@@ -34,8 +34,8 @@ Keep agent answers grounded in live documentation and public data using CoreBlow
 
 `sortWebSearchProvidersForAutoDetect` discovers configured search credentials across six supported search integrations (`extensions/*`):
 
-- [Brave Search](/brave-search) (`BRAVE_API_KEY`)
-- [Perplexity](/perplexity) (`PERPLEXITY_API_KEY`)
+- [Brave Search](/integrations/providers/search-providers) (`BRAVE_API_KEY`)
+- [Perplexity](/integrations/providers/search-providers) (`PERPLEXITY_API_KEY`)
 - Exa (`extensions/exa`), Tavily (`extensions/tavily`), DuckDuckGo (`extensions/duckduckgo`), and self-hosted SearXNG (`extensions/searxng`).
 
 Configure preferred providers interactively with `coreblow configure --section web`.

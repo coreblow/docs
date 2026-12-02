@@ -8,7 +8,7 @@ read_when:
 
 # Nostr
 
-The `nostr` channel plugin connects CoreBlow directly to decentralized **Nostr** relays (`relayUrls`) with an identity private key (`NOSTR_PRIVATE_KEY` or `privateKey` SecretRef), enabling sovereign encrypted direct messages with [DM Pairing Guard](/channels/channel-security).
+The `nostr` channel plugin connects CoreBlow directly to decentralized **Nostr** relays (`relayUrls`) with an identity private key (`NOSTR_PRIVATE_KEY` or `privateKey` SecretRef), enabling sovereign encrypted direct messages with [DM Pairing Guard](/integrations/channels/security-and-pairing).
 
 ## Quick Setup
 
@@ -49,5 +49,5 @@ coreblow pairing approve nostr ABCD2345
 
 ## Related Pages
 
-- [Channel Security](/channels/channel-security) — Pairing Store & sender allowlists
-- [Multi-Channel Routing](/channels/multi-channel-routing) — Binding specific pubkeys or Nostr accounts
+- [Channel Security](/integrations/channels/security-and-pairing) — Pairing Store & sender allowlists
+- [Multi-Channel Routing](/integrations/channels/routing-and-bridges) — Binding specific pubkeys or Nostr accounts

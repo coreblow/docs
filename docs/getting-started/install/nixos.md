@@ -61,5 +61,5 @@ nix develop github:coreblow/nix-coreblow
 
 ## Related Guides
 
-- [Ecosystem & Satellite Fleet](/ecosystem-fleet) — How `nix-coreblow` and `homebrew-tap` stay version-synced
+- [Ecosystem & Satellite Fleet](/developer-guide/fleet-and-satellites) — How `nix-coreblow` and `homebrew-tap` stay version-synced
 - [Upgrading & Rollbacks](/getting-started/upgrading-and-rollbacks)

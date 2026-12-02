@@ -22,6 +22,6 @@ CoreBlow is architected for data sovereignty: conversation transcripts, Cory Mar
 
 ## Related Documentation
 
-- [CoreBlow Security Model](/security-model)
+- [CoreBlow Security Model](/guides/security/security-model)
 - [Secrets & Browser-Only Credential Vault](/guides/security/secrets-and-encryption)
-- [Offline Mode](/offline-mode)
+- [Offline Mode](/user-guide/offline-mode)

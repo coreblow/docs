@@ -42,7 +42,7 @@ CoreBlow's background Skill Curator (`src/agents/skills/curator.ts`) is strictly
 
 ## Related Documentation
 
-- [Built-in Tools Directory](/tools/index)
+- [Built-in Tools Directory](/user-guide/tools)
 - [Skills CLI & Management](/cli/skills)
 - [MCP Bridge & Extension Plugins](/user-guide/mcp-and-plugins)
-- [Skill Format Reference](/reference/skill-format)
+- [Skill Format Reference](/reference/config/permissions-and-files)

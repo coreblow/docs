@@ -52,4 +52,4 @@ coreblow security rbac grant --principal user:alice --role operator --expires-in
 
 - [coreblow secrets](/cli/secrets)
 - [coreblow approvals](/cli/approvals)
-- [Security Model](/security-model)
+- [Security Model](/guides/security/security-model)

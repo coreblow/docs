@@ -56,5 +56,5 @@ Under **System Settings → Privacy & Security**, grant only permissions require
 ## Related Guides
 
 - [CoreBlow Studio Desktop](/user-guide/desktop-studio) — Architecture & sandbox details
-- [iMessage Local Bridge](/channels/imessage) · [BlueBubbles Relay](/channels/bluebubbles)
+- [iMessage Local Bridge](/integrations/channels/imessage) · [BlueBubbles Relay](/integrations/channels/bluebubbles)
 - [Upgrading & Rollbacks](/getting-started/upgrading-and-rollbacks)

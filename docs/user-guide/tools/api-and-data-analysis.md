@@ -49,7 +49,7 @@ CoreBlow equips agents with deterministic native utilities (`src/agents/coreblow
 
 ### Pairing With Sandboxed `execute_code`
 
-For statistical aggregations across larger datasets or programmatic transforms chaining dozens of rows cleanly, combine `csv_inspect` or `json_query` with sandboxed [`execute_code`](/tools/code-execution).
+For statistical aggregations across larger datasets or programmatic transforms chaining dozens of rows cleanly, combine `csv_inspect` or `json_query` with sandboxed [`execute_code`](/user-guide/tools/shell-and-code-execution).
 
 ## Related Documentation
 

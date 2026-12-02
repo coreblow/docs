@@ -44,7 +44,7 @@ Cory's RAG pipeline combines exact lexical keyword scoring (**FTS5 BM25**) with 
 }
 ```
 
-Check [Embedding Providers](/providers/embedding-providers) for supported local and cloud embedding backends.
+Check [Embedding Providers](/integrations/providers/multimodal-and-embeddings) for supported local and cloud embedding backends.
 
 ## Managing & Debugging Memory (`coreblow memory`)
 
@@ -65,5 +65,5 @@ coreblow memory index --force
 
 - [Agent Workspaces & Bootstrap Files](/user-guide/agent-workspaces)
 - [CLI: memory](/cli/memory)
-- [Architecture Overview](/architecture)
+- [Architecture Overview](/user-guide/architecture)
 - [FAQ: Memory & Performance](/getting-started/faq/memory-and-performance)

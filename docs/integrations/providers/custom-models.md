@@ -49,5 +49,5 @@ Once saved, verify registration via `coreblow models status` or switch dynamical
 ## Related Documentation
 
 - [Tutorial: Custom Provider Setup](/guides/custom-provider)
-- [Local Models Guide](/providers/local-models-guide)
-- [Models Reference](/reference/models-reference)
+- [Local Models Guide](/integrations/providers/local-models)
+- [Models Reference](/reference/config/agent-and-model-schema)

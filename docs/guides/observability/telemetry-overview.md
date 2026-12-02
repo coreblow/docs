@@ -28,5 +28,5 @@ To disable all extra instrumentation in constrained environments, set `diagnosti
 
 ## Related Pages
 
-- [Data Privacy](/data-privacy) — Local storage boundaries & credential isolation
+- [Data Privacy](/guides/security/data-privacy) — Local storage boundaries & credential isolation
 - [Metrics & Usage](/guides/observability/telemetry-metrics-tracing) — Viewing session cost and usage metrics

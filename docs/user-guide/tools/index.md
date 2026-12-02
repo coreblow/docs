@@ -16,20 +16,20 @@ CoreBlow includes **75 native built-in tools** (`COREBLOW_OPENAI_TOOLS`) plus mo
 
 ### Core Tool Guides
 
-- [Tools Overview (75 Tools & 12 Domains)](/tools/overview-tools)
-- [File Operations & Document Extraction](/tools/file-operations)
-- [Shell & 8-Backend Execution](/tools/shell)
-- [Sandboxed `execute_code` (PTC)](/tools/code-execution)
-- [Browser Automation & Credential Vault](/tools/browser)
-- [Web Search & Fetch](/tools/web-search)
-- [MCP Tools & Sovereign Bridge](/tools/mcp-tools)
-- [API Calling & HTTP Requests](/tools/api-calling)
-- [Data Analysis & Extraction](/tools/data-analysis)
-- [Database & SQLite Query Tools](/tools/database-tool)
-- [Image Generation & Vision Inspection](/tools/image-generation)
-- [Text-to-Speech & Audio Transcription](/tools/text-to-speech)
-- [Custom Tools & TypeBox Extensions](/tools/custom-tools)
-- [Slash Commands Reference](/tools/slash-commands)
+- [Tools Overview (75 Tools & 12 Domains)](/user-guide/tools)
+- [File Operations & Document Extraction](/user-guide/tools/files-and-databases)
+- [Shell & 8-Backend Execution](/user-guide/tools/shell-and-code-execution)
+- [Sandboxed `execute_code` (PTC)](/user-guide/tools/shell-and-code-execution)
+- [Browser Automation & Credential Vault](/user-guide/tools/browser-and-web-search)
+- [Web Search & Fetch](/user-guide/tools/browser-and-web-search)
+- [MCP Tools & Sovereign Bridge](/user-guide/tools/mcp-tools)
+- [API Calling & HTTP Requests](/user-guide/tools/api-and-data-analysis)
+- [Data Analysis & Extraction](/user-guide/tools/api-and-data-analysis)
+- [Database & SQLite Query Tools](/user-guide/tools/files-and-databases)
+- [Image Generation & Vision Inspection](/user-guide/tools/media-and-speech)
+- [Text-to-Speech & Audio Transcription](/user-guide/tools/media-and-speech)
+- [Custom Tools & TypeBox Extensions](/user-guide/tools/custom-tools)
+- [Slash Commands Reference](/cli/slash-commands)
 
 ### Quick Inspection
 

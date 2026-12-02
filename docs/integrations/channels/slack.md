@@ -55,7 +55,7 @@ coreblow pairing list --channel slack
 coreblow pairing approve slack ABCD2345
 ```
 
-- Route specific Slack workspaces (`teamId`), channels (`peer`), or named accounts (`accounts.<id>`) to dedicated agents via [Multi-Channel Routing](/channels/multi-channel-routing).
+- Route specific Slack workspaces (`teamId`), channels (`peer`), or named accounts (`accounts.<id>`) to dedicated agents via [Multi-Channel Routing](/integrations/channels/routing-and-bridges).
 - Slack turns automatically preserve thread timestamps (`thread_ts` mapped onto `MessageThreadId`) so responses stay inside the originating thread.
 
 ## Failure & Recovery
@@ -67,6 +67,6 @@ coreblow pairing approve slack ABCD2345
 
 ## Related Pages
 
-- [Channels Overview](/channels) — Channel setup and diagnostics
-- [Channel Security](/channels/channel-security) — DM pairing and command gating
-- [Webhook Patterns](/channels/webhook-patterns) — Webhook ingress options
+- [Channels Overview](/integrations/channels) — Channel setup and diagnostics
+- [Channel Security](/integrations/channels/security-and-pairing) — DM pairing and command gating
+- [Webhook Patterns](/integrations/channels/threading-and-webhooks) — Webhook ingress options

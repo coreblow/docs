@@ -51,6 +51,6 @@ Loaded Tier A plugins interact exclusively through the public `CoreBlowPluginApi
 ## Related Documentation
 
 - [Tools, AST Skill Guard, and EvoLoop](/user-guide/tools-and-skills)
-- [Plugins Documentation](/plugins/index)
-- [CoreHub Storefront & Trust Model](/corehub/trust-model)
+- [Plugins Documentation](/integrations/plugins)
+- [CoreHub Storefront & Trust Model](/integrations/plugins/corehub-trust-and-artifacts)
 - [MCP CLI Commands](/cli/mcp)

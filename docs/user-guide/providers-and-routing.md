@@ -49,6 +49,6 @@ On startup and inside the Control UI **Models** (`models`) tab, `probeLocalOllam
 ## Related Documentation
 
 - [Model Parameters & Sampling](/user-guide/model-parameters)
-- [Model Providers Directory](/providers/index)
+- [Model Providers Directory](/integrations/providers)
 - [Add a Custom Provider](/guides/custom-provider)
 - [Models CLI Reference](/cli/models)

@@ -141,7 +141,7 @@ Inside the CoreBlow Gateway (`src/plugins/app-store-contract.ts`, `src/plugins/a
 4. **Dependency Denylist (`blockedInstallDependencyPackageNames`)**: Rejects disallowed packages (such as `plain-crypto-js`) across `dependencies`, `optionalDependencies`, `peerDependencies`, `overrides`, and nested `node_modules`.
 5. **Version Rollback (`rollbackPlugin` / `/api/corehub/rollback`)**: Preserves prior verified versions so regressions roll back cleanly.
 
-For the planned write-side registry flow, see the [Publishing Roadmap](/corehub/publishing-roadmap).
+For the planned write-side registry flow, see the [Publishing Roadmap](/developer-guide/plugins/testing-and-publishing).
 
 ## CoreHub Downloads
 
@@ -216,7 +216,7 @@ Without `--output`, the CLI requests `redirect=false` and prints the signed down
 
 `coreblow plugins install corehub:<id>` is the standard user command. It installs by default; `--dry-run` previews the same verified CoreHub package without writing plugin config. `package install` remains the technical CoreHub command and uses the same verified download path when `--output` is present.
 
-For the security model behind this flow, see the [Trust Model](/corehub/trust-model). For endpoint details and status codes, see the [Registry API](/corehub/api).
+For the security model behind this flow, see the [Trust Model](/integrations/plugins/corehub-trust-and-artifacts). For endpoint details and status codes, see the [Registry API](/reference/api/channels-plugins-tools-providers).
 
 ## CoreHub Versions and Artifacts
 
@@ -321,7 +321,7 @@ npm run corehub -- package files plugin-lab --registry https://coreblow.com/core
 
 Publisher-owned versions make the trust chain explicit. Versions with `status: "available"`, `downloadEnabled: true`, and a storage locator can be served through the signed redirect endpoint.
 
-Next, read [Downloads](/corehub/downloads) for the signed redirect flow or [Trust Model](/corehub/trust-model) for the full verification chain.
+Next, read [Downloads](/integrations/plugins/corehub-trust-and-artifacts) for the signed redirect flow or [Trust Model](/integrations/plugins/corehub-trust-and-artifacts) for the full verification chain.
 
 ## Related Documentation
 

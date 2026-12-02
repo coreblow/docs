@@ -51,4 +51,4 @@ Rather than rewriting prompts or hard-swapping `agents.defaults.model.primary` a
 
 - [Messaging Channels & Pairing Guard](/user-guide/channels-overview)
 - [Model Providers & Decision Router](/user-guide/providers-and-routing)
-- [Multi-Channel Routing](/channels/multi-channel-routing)
+- [Multi-Channel Routing](/integrations/channels/routing-and-bridges)

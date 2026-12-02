@@ -64,11 +64,11 @@ When enabled, agent tool calls to `web_search` return cited Perplexity answers a
 
 ### Using Perplexity Sonar Models Directly
 
-Configure Perplexity as a model backend (`perplexity/sonar-pro`, `perplexity/sonar-reasoning-pro`) via [Perplexity Provider Docs](/providers/perplexity) so `Adaptive Decision Router` can select Sonar models on research-heavy runs.
+Configure Perplexity as a model backend (`perplexity/sonar-pro`, `perplexity/sonar-reasoning-pro`) via [Perplexity Provider Docs](/integrations/providers/search-providers) so `Adaptive Decision Router` can select Sonar models on research-heavy runs.
 
 ## Perplexity Provider
 
-In addition to grounded `web_search` lookups ([Perplexity Search Integration](/perplexity)), CoreBlow registers **Perplexity** (`extensions/perplexity`) as a model provider for Sonar search-backed completions (`perplexity/sonar-pro`, `perplexity/sonar-reasoning-pro`).
+In addition to grounded `web_search` lookups ([Perplexity Search Integration](/integrations/providers/search-providers)), CoreBlow registers **Perplexity** (`extensions/perplexity`) as a model provider for Sonar search-backed completions (`perplexity/sonar-pro`, `perplexity/sonar-reasoning-pro`).
 
 ### Setup (`PERPLEXITY_API_KEY`)
 

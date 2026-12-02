@@ -35,6 +35,6 @@ Standard `HTTPS_PROXY`, `HTTP_PROXY`, and `NO_PROXY` variables govern outbound p
 
 ## Related Documentation
 
-- [Configuration Overview](/configuration)
-- [Config Format Specification](/reference/config-format)
-- [Proxy Configuration](/proxy-config)
+- [Configuration Overview](/user-guide/configuration)
+- [Config Format Specification](/reference/config)
+- [Proxy Configuration](/user-guide/gateway/proxy-config)

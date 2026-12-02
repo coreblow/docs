@@ -11,7 +11,7 @@ Connect Alibaba Qwen (cloud/OAuth), Moonshot Kimi, StepFun, and Zhipu Z.AI GLM m
 
 ## Qwen Provider
 
-CoreBlow supports **Qwen** across cloud API keys, portal OAuth authentication (`extensions/qwen`, `extensions/qwen-auth`, `extensions/qwen-portal-auth`), and sovereign local deployment via [Ollama](/providers/ollama).
+CoreBlow supports **Qwen** across cloud API keys, portal OAuth authentication (`extensions/qwen`, `extensions/qwen-auth`, `extensions/qwen-portal-auth`), and sovereign local deployment via [Ollama](/integrations/providers/ollama).
 
 ### Cloud & Portal Setup
 

@@ -45,5 +45,5 @@ export default definePluginEntry({
 ## Related Documentation
 
 - [Tutorial: Your First Tool](/user-guide/tools-and-skills)
-- [Tool Format Reference](/reference/tool-format)
-- [Plugin SDK (`@coreblow/plugin-sdk`)](/plugins/sdk)
+- [Tool Format Reference](/reference/formats/channels-extensions-tools)
+- [Plugin SDK (`@coreblow/plugin-sdk`)](/developer-guide/plugins/sdk-and-subpaths)

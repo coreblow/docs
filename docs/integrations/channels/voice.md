@@ -57,5 +57,5 @@ From `extensions/voice-call/coreblow.plugin.json`:
 
 ## Related Pages
 
-- [Channels Overview](/channels) — Bundled communication extensions
-- [Webhook Patterns](/channels/webhook-patterns) — Tunneling & signed webhook delivery
+- [Channels Overview](/integrations/channels) — Bundled communication extensions
+- [Webhook Patterns](/integrations/channels/threading-and-webhooks) — Tunneling & signed webhook delivery

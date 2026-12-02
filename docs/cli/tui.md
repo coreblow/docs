@@ -105,7 +105,7 @@ coreblow tui --session release-audit --message "Summarize @diff"
 
 ## Related
 
-- [Slash Commands](/tools/slash-commands)
+- [Slash Commands](/cli/slash-commands)
 - [coreblow chat](/cli/chat)
 - [coreblow model](/cli/model)
 - [coreblow desktop](/cli/desktop)

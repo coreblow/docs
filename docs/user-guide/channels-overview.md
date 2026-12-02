@@ -41,7 +41,7 @@ Paired sender allowlists persist locally under `~/.coreblow/credentials/` rather
 
 ## Related Documentation
 
-- [Channels Directory](/channels/index)
-- [Multi-Channel Routing](/channels/multi-channel-routing)
+- [Channels Directory](/integrations/channels)
+- [Multi-Channel Routing](/integrations/channels/routing-and-bridges)
 - [Pairing CLI Reference](/cli/pairing)
 - [Web Control UI Channels Tab](/user-guide/web-control-ui)

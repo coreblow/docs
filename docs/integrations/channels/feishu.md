@@ -41,7 +41,7 @@ export FEISHU_APP_SECRET="<app-secret>"
 ## Topic Threading & Pairing
 
 - Together with Telegram, Feishu supports binding existing topic/thread conversations in place (`requiresNativeThreadContextForThreadHere("feishu") === false`).
-- Direct messages from unfamiliar users are gated by [DM Pairing Guard](/channels/channel-security):
+- Direct messages from unfamiliar users are gated by [DM Pairing Guard](/integrations/channels/security-and-pairing):
 
 ```bash
 coreblow pairing list --channel feishu
@@ -50,5 +50,5 @@ coreblow pairing approve feishu ABCD2345
 
 ## Related Pages
 
-- [Channel Threading](/channels/channel-threading) — Topic placement and thread binding lifecycle
-- [Channel Media Handling](/channels/channel-media-handling) — Document and image ingestion
+- [Channel Threading](/integrations/channels/threading-and-webhooks) — Topic placement and thread binding lifecycle
+- [Channel Media Handling](/integrations/channels/media-and-reactions) — Document and image ingestion

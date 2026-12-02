@@ -45,6 +45,6 @@ Configure local primary models and embeddings in `~/.coreblow/coreblow.json` so 
 
 ## Related Documentation
 
-- [Network & TLS](/network)
-- [Provider API](/api/provider-api)
-- [Memory API](/api/memory-api)
+- [Network & TLS](/user-guide/gateway/network-and-tls)
+- [Provider API](/reference/api/channels-plugins-tools-providers)
+- [Memory API](/reference/api/agent-admin-and-search)

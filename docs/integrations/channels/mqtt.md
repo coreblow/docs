@@ -24,10 +24,10 @@ The `mqtt` extension (`extensions/mqtt/coreblow.plugin.json`, `extensions/mqtt/s
 When connecting sensors, Home Assistant, or external MQTT brokers to CoreBlow today:
 
 1. Terminate MQTT broker credentials on a dedicated local bridge (such as Mosquitto or Home Assistant automation).
-2. Forward validated JSON events to a signed [TaskFlow Webhook route](/channels/webhook-patterns) (`extensions/webhooks`) targeting a dedicated `sessionKey` or `agentId`.
-3. Deliver operator alerts back out via [Telegram](/channels/telegram), [Signal](/channels/signal), or [Discord](/channels/discord).
+2. Forward validated JSON events to a signed [TaskFlow Webhook route](/integrations/channels/threading-and-webhooks) (`extensions/webhooks`) targeting a dedicated `sessionKey` or `agentId`.
+3. Deliver operator alerts back out via [Telegram](/integrations/channels/telegram), [Signal](/integrations/channels/signal), or [Discord](/integrations/channels/discord).
 
 ## Related Pages
 
-- [Webhook Patterns](/channels/webhook-patterns) — Event ingress via authenticated TaskFlow webhooks
+- [Webhook Patterns](/integrations/channels/threading-and-webhooks) — Event ingress via authenticated TaskFlow webhooks
 - [Event-Driven Automation](/guides/automation/heartbeats-and-events) — Heartbeat and autonomous monitoring hooks

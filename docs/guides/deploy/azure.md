@@ -36,4 +36,4 @@ Front port `18789` with Caddy or Nginx for HTTPS/WSS (`gateway.bind: "loopback"`
 
 - [Production Deployment Checklist](/guides/deploy/production-checklist)
 - [Kubernetes Deployment](/guides/deploy/kubernetes)
-- [Microsoft Teams Channel](/channels/msteams)
+- [Microsoft Teams Channel](/integrations/channels/msteams)

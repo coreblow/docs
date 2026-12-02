@@ -33,9 +33,9 @@ export COREBLOW_TWITCH_ACCESS_TOKEN="oauth:xxxxxxxxxxxxxxxxxxxxxxxx"
 ## Stream Chat Safety Recommendations
 
 - Require explicit `@mention` or restricted broadcaster/moderator allowlists so public viewers in busy live streams cannot spam agent turns or invoke control commands.
-- Combine `ChannelSecurityGuard` rate limiting (`rateLimitMax` / `spamWindowMs`) with [Command Gating](/channels/bot-framework#control-command-authorization).
+- Combine `ChannelSecurityGuard` rate limiting (`rateLimitMax` / `spamWindowMs`) with [Command Gating](/integrations/channels/threading-and-webhooks).
 
 ## Related Pages
 
-- [Channel Rate Limiting](/channels/channel-rate-limiting) — Sliding-window limits and duplicate spam suppression
-- [Channel Security](/channels/channel-security) — Allowlists & command authorizers
+- [Channel Rate Limiting](/integrations/channels/media-and-reactions) — Sliding-window limits and duplicate spam suppression
+- [Channel Security](/integrations/channels/security-and-pairing) — Allowlists & command authorizers

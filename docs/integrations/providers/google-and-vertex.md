@@ -38,7 +38,7 @@ coreblow models status
 
 ### Enterprise Vertex Deployment
 
-For Google Cloud billing, VPC controls, and IAM service accounts instead of Consumer AI Studio keys, see [Google Vertex AI](/providers/vertex).
+For Google Cloud billing, VPC controls, and IAM service accounts instead of Consumer AI Studio keys, see [Google Vertex AI](/integrations/providers/google-and-vertex).
 
 ## Google Vertex AI Provider
 
