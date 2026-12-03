@@ -53,7 +53,7 @@ Download `CoreBlow-2.6.0-win-x64.exe` (NSIS installer) or the portable executabl
 
 ## Option 2: WSL2 (Ubuntu 24.04 / Debian 12)
 
-Running the Gateway inside **WSL2** combines Windows convenience with Linux sandboxing (`bwrap` / Docker) and `systemd --user` daemons while still letting Windows browsers and Studio Desktop talk seamlessly over `127.0.0.1:18789`.
+Running the Gateway inside **WSL2** combines Windows convenience with Linux sandboxing (`bwrap` / Docker) and `systemd --user` daemons while still letting Windows browsers and Studio Desktop talk seamlessly over `127.0.0.1:19496`.
 
 1. **Enable `systemd` inside `/etc/wsl.conf`:**
    ```ini

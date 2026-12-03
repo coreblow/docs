@@ -22,7 +22,7 @@ coreblow doctor
 coreblow gateway install
 ```
 
-Front port `18789` with Caddy or Nginx for HTTPS/WSS (`gateway.bind: "loopback"`, `gateway.trustedProxies: ["127.0.0.1"]`).
+Front port `19496` with Caddy or Nginx for HTTPS/WSS (`gateway.bind: "loopback"`, `gateway.trustedProxies: ["127.0.0.1"]`).
 
 ## Azure Container Apps Configuration
 

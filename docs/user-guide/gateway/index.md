@@ -1,6 +1,6 @@
 ---
 title: Gateway Control Plane Architecture
-description: How the CoreBlow Gateway coordinates WebSocket JSON-RPC v3, HTTP endpoints, 12-service lifecycle, message pipelines, and diagnostics on port 18789.
+description: How the CoreBlow Gateway coordinates WebSocket JSON-RPC v3, HTTP endpoints, 12-service lifecycle, message pipelines, and diagnostics on port 19496.
 read_when:
   - Understanding how the CoreBlow Gateway control plane operates
   - Debugging Gateway startup, WebSocket handshakes, or message pipeline routing
@@ -8,14 +8,14 @@ read_when:
 
 # Gateway Control Plane Architecture
 
-The **CoreBlow Gateway** is the long-running local control plane hosting the **12-service microkernel**, WebSocket JSON-RPC v3 protocol, OpenAI-compatible HTTP routes, built-in 14-tab Web Control UI, Cron 24/7 scheduler, and all active channel monitors behind a single multiplexed port (**`18789`** native default; **`3000`** in `docker-compose.yml`).
+The **CoreBlow Gateway** is the long-running local control plane hosting the **12-service microkernel**, WebSocket JSON-RPC v3 protocol, OpenAI-compatible HTTP routes, built-in 14-tab Web Control UI, Cron 24/7 scheduler, and all active channel monitors behind a single multiplexed port (**`19496`** native default; **`3000`** in `docker-compose.yml`).
 
-## Unified Single-Port Multiplexing (`18789`)
+## Unified Single-Port Multiplexing (`19496`)
 
 | Surface | Path / Protocol | Scope / Access |
 | --- | --- | --- |
-| **Web Control UI** | `GET /` (`18789`) | Token / trusted-proxy authenticated browser SPA |
-| **WebSocket Control Plane** | `ws://127.0.0.1:18789` | Typed JSON-RPC frames (`hello-ok`, `chat.*`, `sessions.*`, `goals.*`, `cron.*`, `nodes.*`, `logs.tail`) |
+| **Web Control UI** | `GET /` (`19496`) | Token / trusted-proxy authenticated browser SPA |
+| **WebSocket Control Plane** | `ws://127.0.0.1:19496` | Typed JSON-RPC frames (`hello-ok`, `chat.*`, `sessions.*`, `goals.*`, `cron.*`, `nodes.*`, `logs.tail`) |
 | **OpenAI-Compatible HTTP** | `POST /v1/chat/completions`, `GET /v1/models` | Bearer token (`COREBLOW_GATEWAY_TOKEN`) |
 | **Direct Tool Invocation** | `POST /tools/invoke` | Bearer token + active agent/sandbox tool policy |
 | **Liveness Probe** | `GET /healthz`, `GET /api/status` | Local/orchestrator healthcheck |

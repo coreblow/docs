@@ -20,7 +20,7 @@ All persistent state defaults to `~/.coreblow/` (`COREBLOW_STATE_DIR`): JSON5 co
 No phone-home telemetry runs by default (`diagnostics.otel.enabled` is off unless explicitly configured). Data leaves your Gateway only toward the AI model providers and messaging platforms you configure—and running local models (`ollama` / `vllm`) + offline Cory SQLite keeps everything on-host.
 
 ### What is the difference between Web Control UI, CoreBlow Studio Desktop, CoreChat, and CoreBar?
-- **Web Control UI (`http://127.0.0.1:18789`):** Built-in 14-tab browser workspace served directly by the Gateway (`ui/`).
+- **Web Control UI (`http://127.0.0.1:19496`):** Built-in 14-tab browser workspace served directly by the Gateway (`ui/`).
 - **CoreBlow Studio Desktop (`apps/desktop/`):** Sole canonical cross-platform Electron Desktop shell (`ai.coreblow.studio`) across macOS, Linux, and Windows with Menu Bar/System Tray, `coreblow desktop --session latest` handoff, and `electron-updater` checks (`apps/macos/` is retired).
 - **Android (`apps/android/`):** Native Kotlin/Compose companion (`ai.coreblow.app`).
 - **CoreChat (`coreblow/corechat`) & CoreBar (`coreblow/corebar`):** Lightweight Go terminal companion (`coreblow chat --go`) and native SwiftUI macOS menu bar monitor.

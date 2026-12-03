@@ -45,7 +45,7 @@ nix run github:coreblow/nix-coreblow
 
 ## 2. Managing the `systemd --user` Gateway Service
 
-Running `coreblow onboard --install-daemon` registers a user systemd service binding loopback port `18789`:
+Running `coreblow onboard --install-daemon` registers a user systemd service binding loopback port `19496`:
 
 ```bash
 # Inspect Gateway health and systemd unit status

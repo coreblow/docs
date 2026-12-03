@@ -1,6 +1,6 @@
 ---
 title: Gateway Configuration, Binding & Rate Limits
-description: Configure coreblow.json gateway bind modes, native port 18789 vs Docker port 3000, CORS, caching, scaling, and HTTP/WS rate limits.
+description: Configure coreblow.json gateway bind modes, native port 19496 vs Docker port 3000, CORS, caching, scaling, and HTTP/WS rate limits.
 read_when:
   - Editing gateway settings inside ~/.coreblow/coreblow.json
   - Configuring network bind modes, ports, CORS origins, caching, or rate limits
@@ -16,21 +16,21 @@ Configure how the CoreBlow Gateway binds network interfaces, validates origins, 
 {
   gateway: {
     bind: "loopback", // "loopback" | "lan" | "tailnet" | "auto"
-    port: 18789,      // Host default 18789; docker-compose.yml overrides to 3000
+    port: 19496,      // Host default 19496; docker-compose.yml overrides to 3000
     auth: {
       mode: "token",  // "token" | "trusted-proxy" | "none"
       token: { source: "env", provider: "default", id: "COREBLOW_GATEWAY_TOKEN" },
     },
     controlUi: {
-      allowedOrigins: ["http://127.0.0.1:18789"],
+      allowedOrigins: ["http://127.0.0.1:19496"],
     },
   },
 }
 ```
 
-## Bind Modes & Port Mapping (`18789` vs. `3000`)
+## Bind Modes & Port Mapping (`19496` vs. `3000`)
 
-- **`"loopback"` (Default):** Listens strictly on `127.0.0.1:18789` (`::1`). Safe for local CLI, Studio Desktop, SSH tunnels, Caddy/Nginx host proxies, and Tailscale Serve.
+- **`"loopback"` (Default):** Listens strictly on `127.0.0.1:19496` (`::1`). Safe for local CLI, Studio Desktop, SSH tunnels, Caddy/Nginx host proxies, and Tailscale Serve.
 - **`"lan"`:** Listens on container/host interfaces; used inside `docker-compose.yml` (`--bind lan --port 3000`) so container port publishing (`127.0.0.1:3000:3000`) functions cleanly. Always require strong `gateway.auth` on LAN binds.
 - **`"tailnet"`:** Binds exclusively to the private Tailscale interface IP.
 

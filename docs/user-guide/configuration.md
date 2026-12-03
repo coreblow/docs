@@ -7,7 +7,7 @@ read_when:
 
 # CoreBlow Gateway — Configuration Overview
 
-CoreBlow validates configuration at startup using strict schemas (`src/config/`). An empty configuration `{}` boots safely on loopback port `18789` with default tool policies and offline-ready Cory memory.
+CoreBlow validates configuration at startup using strict schemas (`src/config/`). An empty configuration `{}` boots safely on loopback port `19496` with default tool policies and offline-ready Cory memory.
 
 ## Configuration Resolution Order
 
@@ -22,7 +22,7 @@ CoreBlow resolves configuration from disk and environment overrides:
 ```json5
 {
   gateway: {
-    port: 18789,
+    port: 19496,
     bind: "loopback",
     auth: {
       mode: "token",
@@ -52,7 +52,7 @@ Apply or validate changes safely without corrupting running Gateway daemons:
 coreblow doctor
 
 # Update configuration values from the CLI
-coreblow config set gateway.port 18789
+coreblow config set gateway.port 19496
 ```
 
 Over WebSocket or the Web Control UI `Config` tab, `config.schema`, `config.get`, `config.patch`, and `config.apply` update active settings with revision safety.

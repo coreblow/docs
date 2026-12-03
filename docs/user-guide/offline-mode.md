@@ -19,7 +19,7 @@ coreblow --local
 
 # Or run local inference behind the Gateway with offline model defaults
 ollama serve
-coreblow gateway --port 18789
+coreblow gateway --port 19496
 ```
 
 Configure local primary models and embeddings in `~/.coreblow/coreblow.json` so fallback chains never dial external APIs:

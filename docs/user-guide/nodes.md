@@ -17,7 +17,7 @@ Each headless machine runs `coreblow node` using a persistent Ed25519 identity (
 
 ```bash
 # Run headless Node Host connecting to the Gateway
-coreblow node run --host 127.0.0.1 --port 18789
+coreblow node run --host 127.0.0.1 --port 19496
 
 # Install as managed OS background daemon (launchd / systemd / schtasks)
 coreblow node install

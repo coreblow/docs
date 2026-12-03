@@ -8,7 +8,7 @@ read_when:
 
 # Remote Access, Bonjour Discovery & Tailscale
 
-Access your CoreBlow Control UI, WebSocket JSON-RPC (`18789`), and companion nodes remotely **without exposing raw unencrypted Gateway ports to the public internet**.
+Access your CoreBlow Control UI, WebSocket JSON-RPC (`19496`), and companion nodes remotely **without exposing raw unencrypted Gateway ports to the public internet**.
 
 ## Option 1: Tailscale Integration (`serve` / `funnel` / `tailnet`)
 
@@ -34,17 +34,17 @@ Configure via `coreblow onboard` (`--tailscale serve`) or `coreblow.json`:
 
 ## Option 2: SSH Tunnel (Zero Inbound Firewall Ports)
 
-Forward remote port `18789` cleanly to your workstation while keeping `gateway.bind: "loopback"` on the server:
+Forward remote port `19496` cleanly to your workstation while keeping `gateway.bind: "loopback"` on the server:
 
 ```bash
-ssh -N -L 18789:127.0.0.1:18789 user@gateway-host
+ssh -N -L 19496:127.0.0.1:19496 user@gateway-host
 ```
 
-Then open `http://127.0.0.1:18789` or launch `coreblow tui` locally as if the Gateway were running on your laptop.
+Then open `http://127.0.0.1:19496` or launch `coreblow tui` locally as if the Gateway were running on your laptop.
 
 ## Option 3: Reverse Proxy (Caddy / Nginx)
 
-Terminate TLS on port `443/tcp` using Caddy or Nginx forwarding HTTP and WebSocket `Upgrade` headers to `127.0.0.1:18789`. Remember to list your custom HTTPS origin in `gateway.controlUi.allowedOrigins` and configure `trustedProxies` if using proxy-injected identity headers.
+Terminate TLS on port `443/tcp` using Caddy or Nginx forwarding HTTP and WebSocket `Upgrade` headers to `127.0.0.1:19496`. Remember to list your custom HTTPS origin in `gateway.controlUi.allowedOrigins` and configure `trustedProxies` if using proxy-injected identity headers.
 
 ## Bonjour / mDNS Local Network Discovery
 

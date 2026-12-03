@@ -50,7 +50,7 @@ coreblow mcp list
 coreblow mcp serve
 
 # Bridge an active Gateway instance for channel notifications
-coreblow mcp serve --url http://127.0.0.1:18789 --channel-bridge
+coreblow mcp serve --url http://127.0.0.1:19496 --channel-bridge
 ```
 
 ## Related

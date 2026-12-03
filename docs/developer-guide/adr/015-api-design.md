@@ -14,7 +14,7 @@ Accepted
 CoreBlow serves Web Control UI, Electron Desktop (`apps/desktop/`), Android (`apps/android/`), Go `corechat`, Node Hosts, CI scripts, and OpenAI-compatible SDKs concurrently.
 
 ## Decision
-Expose a multiplexed **Gateway WebSocket JSON-RPC control plane** on port `18789` (paired with Ed25519 device/session auth and scoped permissions) alongside authenticated HTTP endpoints (`/v1/chat/completions`, `/tools/invoke`, `/healthz`, plugin webhooks) rather than maintaining bespoke private IPC sockets per client.
+Expose a multiplexed **Gateway WebSocket JSON-RPC control plane** on port `19496` (paired with Ed25519 device/session auth and scoped permissions) alongside authenticated HTTP endpoints (`/v1/chat/completions`, `/tools/invoke`, `/healthz`, plugin webhooks) rather than maintaining bespoke private IPC sockets per client.
 
 ## Consequences
 

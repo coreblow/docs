@@ -20,7 +20,7 @@ Authenticate requests using `Authorization: Bearer <hooksToken>` or `X-CoreBlow-
 - `POST /hooks/<mapping>`: Runs custom `hooks.mappings` transformations (`externalContentSource: "webhook"`, bounded at `20` auth failures/`60 s`, LRU replay cache).
 
 ```bash
-curl -sS -X POST http://127.0.0.1:18789/hooks/agent \
+curl -sS -X POST http://127.0.0.1:19496/hooks/agent \
   -H "X-CoreBlow-Token: $COREBLOW_HOOKS_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
@@ -63,7 +63,7 @@ Bind exact HTTP paths directly to persistent `sessionKey` TaskFlows backed by `S
     --project my-gcp-project \
     --topic coreblow-gmail-watch \
     --subscription coreblow-gmail-watch-push \
-    --hook-url "http://127.0.0.1:18789/hooks/agent" \
+    --hook-url "http://127.0.0.1:19496/hooks/agent" \
     --hook-token "$COREBLOW_HOOK_TOKEN"
   coreblow webhooks gmail run
   ```

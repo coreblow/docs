@@ -28,7 +28,7 @@ coreblow node --help
 
 ```bash
 # Run the headless node host in the foreground connecting to a local Gateway
-coreblow node run --host 127.0.0.1 --port 18789
+coreblow node run --host 127.0.0.1 --port 19496
 
 # Install and inspect the background node host service
 coreblow node install

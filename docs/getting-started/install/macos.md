@@ -47,7 +47,7 @@ If fallback directories such as `$HOME/.coreblow/runtime/node/bin` or `$HOME/.lo
 
 ## 3. LaunchAgent Lifecycle & Headless Macs
 
-`coreblow onboard --install-daemon` installs a user `LaunchAgent` that starts the Gateway (`127.0.0.1:18789`) cleanly whenever your macOS user session logs in:
+`coreblow onboard --install-daemon` installs a user `LaunchAgent` that starts the Gateway (`127.0.0.1:19496`) cleanly whenever your macOS user session logs in:
 
 ```bash
 coreblow gateway status

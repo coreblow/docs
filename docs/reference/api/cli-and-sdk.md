@@ -39,7 +39,7 @@ Running `coreblow --fetch` renders a compact runtime telemetry card (with option
 - **CoreBlow & Runtime:** Installed release version and `CoreFlow AI Gateway`.
 - **Model:** Configured primary model (`not configured` on clean unconfigured installs until selected via `coreblow model` or `coreblow models set`).
 - **Agents, Providers & Memory:** Configured agent count, detected providers (from config or shell env), and active SQLite memory slot (`SQLite (memory-core)` by default).
-- **Status:** Live local Gateway port probe (`Gateway Online (:18789)` or `Local (Gateway offline)`).
+- **Status:** Live local Gateway port probe (`Gateway Online (:19496)` or `Local (Gateway offline)`).
 
 ```bash
 # Render the ANSI runtime fetch card

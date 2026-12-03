@@ -7,16 +7,16 @@ read_when:
 
 # Gateway API Reference
 
-Complete reference for the CoreBlow Gateway HTTP and WebSocket control plane (`127.0.0.1:18789` by default; `19001` under `--dev`).
+Complete reference for the CoreBlow Gateway HTTP and WebSocket control plane (`127.0.0.1:19496` by default; `19001` under `--dev`).
 
 ## Base URLs & Authentication
 
-- **HTTP API Base:** `http://127.0.0.1:18789`
-- **WebSocket Control Plane:** `ws://127.0.0.1:18789`
+- **HTTP API Base:** `http://127.0.0.1:19496`
+- **WebSocket Control Plane:** `ws://127.0.0.1:19496`
 - **Authentication:** Supply your Gateway token via `Authorization: Bearer <token>` on HTTP calls (or `connect.params.auth.token` during the WebSocket `hello-ok` handshake). Unauthenticated calls to protected endpoints return `401 Unauthorized` (`{"error":{"message":"Unauthorized","type":"unauthorized"}}`).
 
 ```bash
-curl -fsS http://127.0.0.1:18789/health
+curl -fsS http://127.0.0.1:19496/health
 ```
 
 ## HTTP Endpoints
@@ -38,7 +38,7 @@ curl -fsS http://127.0.0.1:18789/health
 ## OpenAI-Compatible Chat Completions (`POST /v1/chat/completions`)
 
 ```bash
-curl -sS -X POST http://127.0.0.1:18789/v1/chat/completions \
+curl -sS -X POST http://127.0.0.1:19496/v1/chat/completions \
   -H "Authorization: Bearer $COREBLOW_GATEWAY_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
@@ -57,10 +57,10 @@ When `"stream": true` is supplied, the Gateway streams `text/event-stream` `chat
 
 ```bash
 # Discover agent card
-curl -fsS http://127.0.0.1:18789/.well-known/agent.json
+curl -fsS http://127.0.0.1:19496/.well-known/agent.json
 
 # Dispatch an A2A task over JSON-RPC 2.0
-curl -sS -X POST http://127.0.0.1:18789/a2a \
+curl -sS -X POST http://127.0.0.1:19496/a2a \
   -H "Authorization: Bearer $COREBLOW_GATEWAY_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
@@ -78,7 +78,7 @@ Outbound A2A calls enforce `assertSafeA2aUrl` (HTTPS-only outside tests, blocks 
 
 ## WebSocket JSON-RPC Control Plane
 
-Clients connect to `ws://127.0.0.1:18789`, receive `connect.challenge`, send `connect` (`minProtocol: 3`, `maxProtocol: 3`, client metadata, Ed25519 device signature, auth token), and receive `hello-ok` containing server version, `features.methods`, `features.events`, and snapshot state.
+Clients connect to `ws://127.0.0.1:19496`, receive `connect.challenge`, send `connect` (`minProtocol: 3`, `maxProtocol: 3`, client metadata, Ed25519 device signature, auth token), and receive `hello-ok` containing server version, `features.methods`, `features.events`, and snapshot state.
 
 | Method | Required Scope | Purpose |
 | --- | --- | --- |

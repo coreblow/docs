@@ -29,7 +29,7 @@ Install `gmake` and `python3` only if optional native add-ons compile during plu
 doas pkg_add node git curl
 node -v   # Confirm >= v22.12.0
 npm install -g coreblow
-coreblow gateway --bind loopback --port 18789
+coreblow gateway --bind loopback --port 19496
 ```
 
 Because **CoreBlow Studio Desktop** pre-built installers target macOS, Linux, and Windows, connect to BSD Gateways via `coreblow tui`, `corechat`, or Web Control UI over SSH port forwarding or `relayd` TLS.

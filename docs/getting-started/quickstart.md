@@ -40,7 +40,7 @@ coreblow onboard --install-daemon
 During onboarding, CoreBlow guides you through four safe setup steps:
 
 1. **Workspace Initialization:** Creates your default agent workspace directory and baseline files (`AGENTS.md`, `SOUL.md`, `TOOLS.md`, `IDENTITY.md`, `USER.md`, `HEARTBEAT.md`). See [Agent Workspaces](/user-guide/agent-workspaces).
-2. **Gateway Security:** Configures `gateway.bind: "loopback"` (`127.0.0.1:18789`) and generates a strong `COREBLOW_GATEWAY_TOKEN` so local WebSocket and HTTP routes never expose unauthenticated execution.
+2. **Gateway Security:** Configures `gateway.bind: "loopback"` (`127.0.0.1:19496`) and generates a strong `COREBLOW_GATEWAY_TOKEN` so local WebSocket and HTTP routes never expose unauthenticated execution.
 3. **Model Selection (`coreblow model`):** CoreBlow leaves unconfigured installs strictly model-agnostic (`activeModel: null`). Pick either a local runtime (`ollama`, `vllm`) or supply a provider key (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, etc.) backed by `SecretRef`.
 4. **Background Service (`--install-daemon`):** Installs a native `LaunchAgent` (macOS), `systemd --user` service (Linux), or Windows background service so the Gateway stays available for Control UI, `/goal` flows, Cron jobs, and messaging channels.
 
@@ -120,7 +120,7 @@ coreblow security audit --deep
 
 | Failure Symptom | Likely Cause | Recovery Action |
 | --- | --- | --- |
-| `ECONNREFUSED 127.0.0.1:18789` | Gateway daemon is not running or failed startup | Run `coreblow doctor`, then start/restart with `coreblow gateway start` |
+| `ECONNREFUSED 127.0.0.1:19496` | Gateway daemon is not running or failed startup | Run `coreblow doctor`, then start/restart with `coreblow gateway start` |
 | No ready model configured | Fresh install intentionally leaves `defaultModel` unset (`null`) | Run `coreblow model` or configure `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` / Ollama |
 | `Unauthorized` / `401` on Control UI | Missing or stale `COREBLOW_GATEWAY_TOKEN` | Reopen via `coreblow dashboard` or verify token with `coreblow gateway token` |
 | Non-interactive onboarding rejected | Running `--non-interactive` without risk acknowledgement | Pass `--accept-risk` alongside `--non-interactive` and `--flow quickstart` |

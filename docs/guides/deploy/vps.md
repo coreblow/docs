@@ -22,11 +22,11 @@ Running CoreBlow on a dedicated Linux **VPS** (Hetzner, DigitalOcean, Linode, Vu
    sudo loginctl enable-linger "$USER"
    ```
 2. **Keep Gateway bound strictly to loopback:**
-   Verify `gateway.bind` is `"loopback"` (`127.0.0.1:18789`) and configure a strong `COREBLOW_GATEWAY_TOKEN`.
+   Verify `gateway.bind` is `"loopback"` (`127.0.0.1:19496`) and configure a strong `COREBLOW_GATEWAY_TOKEN`.
 3. **Terminate HTTPS + WebSockets cleanly (Caddy example):**
    ```caddyfile
    gateway.example.com {
-     reverse_proxy 127.0.0.1:18789
+     reverse_proxy 127.0.0.1:19496
    }
    ```
    Or expose the Gateway privately over **Tailscale Serve** with zero public firewall ports opened.

@@ -1,15 +1,15 @@
 ---
 title: Web Control UI (14-Tab Browser Console)
-description: Complete guide to CoreBlow's 14-tab Web Control UI served on port 18789 — Chat with Workspace Drawer, Overview with E-Stop and /goal, CoreHub, MCP, Skills, Config, Debug, and Logs.
+description: Complete guide to CoreBlow's 14-tab Web Control UI served on port 19496 — Chat with Workspace Drawer, Overview with E-Stop and /goal, CoreHub, MCP, Skills, Config, Debug, and Logs.
 read_when:
-  - Navigating CoreBlow's browser control plane at http://127.0.0.1:18789
+  - Navigating CoreBlow's browser control plane at http://127.0.0.1:19496
   - Using Workspace Drawer, inline tool approvals, /goal manager, or live RPC debugging
   - Configuring themes, locales, and Ed25519 device identities in the Control UI
 ---
 
 # Web Control UI
 
-The CoreBlow Web Control UI is a single-page browser console served directly by the running Gateway at `http://127.0.0.1:18789`.
+The CoreBlow Web Control UI is a single-page browser console served directly by the running Gateway at `http://127.0.0.1:19496`.
 
 ## Opening & Authenticating Safely
 
@@ -50,7 +50,7 @@ The sidebar organizes every operator workflow into **4 groups** and **14 tabs** 
 
 | Failure Symptom | Likely Cause | Recovery Action |
 | --- | --- | --- |
-| Console stays `Gateway: Offline` | Gateway daemon stopped or WebSocket URL/port mismatch | Verify Gateway on port `18789` with `coreblow gateway status`, then click Reconnect |
+| Console stays `Gateway: Offline` | Gateway daemon stopped or WebSocket URL/port mismatch | Verify Gateway on port `19496` with `coreblow gateway status`, then click Reconnect |
 | HTTP `403 Forbidden` on WebSocket upgrade | Browser origin not matching loopback or `gateway.controlUi.allowedOrigins` | Add your Control UI hostname to `gateway.controlUi.allowedOrigins` and restart Gateway |
 | Missing/stale device pairing or auth `401` | Expired `COREBLOW_GATEWAY_TOKEN` or unapproved browser Ed25519 device | Reopen via `coreblow dashboard` and approve pending device requests with `coreblow devices` |
 | Static UI assets report missing (`dist/control-ui`) | Running from an unbuilt source checkout | Build the Control UI bundle in a source checkout — see [Web UI Development](/developer-guide/web-ui-development) |

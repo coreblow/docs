@@ -11,10 +11,10 @@ read_when:
 
 CoreBlow ships a multi-stage production `Dockerfile` (`node:22-bookworm` and `node:22-bookworm-slim` variants), a hardened `docker-compose.yml` stack, and pre-built multi-architecture images (`linux/amd64`, `linux/arm64`) on GitHub Container Registry (`ghcr.io`).
 
-## Port Convention Reminder (`3000` vs. `18789`)
+## Port Convention Reminder (`3000` vs. `19496`)
 
 - **Container Compose Default (`3000`):** `Dockerfile` and `docker-compose.yml` bind `coreblow-gateway` inside the container via `--bind lan --port 3000` (exposed as `${COREBLOW_GATEWAY_PORT:-3000}:3000`) and run an automatic HTTP healthcheck against `http://127.0.0.1:3000/healthz`.
-- **Single-Container / Host-Mapped `18789`:** If mirroring native host port `18789`, pass `--port 18789` to `coreblow gateway` and publish `-p 127.0.0.1:18789:18789`.
+- **Single-Container / Host-Mapped `19496`:** If mirroring native host port `19496`, pass `--port 19496` to `coreblow gateway` and publish `-p 127.0.0.1:19496:19496`.
 
 ## Option 1: Docker Compose Stack (Recommended)
 
@@ -78,6 +78,6 @@ For isolated agent tool execution (`security.sandboxing`), CoreBlow also maintai
 
 ## Related Guides
 
-- [VPS & Self-Hosted Production Checklist](/guides/deploy/production-checklist) — TLS termination in front of port `3000` / `18789`
+- [VPS & Self-Hosted Production Checklist](/guides/deploy/production-checklist) — TLS termination in front of port `3000` / `19496`
 - [Docker Migration](/guides/migrations/deployment-and-state) — Moving bare-metal `~/.coreblow` state into Compose
 - [FAQ: Deployment & Docker Issues](/getting-started/faq/deployment-and-docker) — Fixing `UID 1000` and bind issues

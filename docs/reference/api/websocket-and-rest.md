@@ -11,7 +11,7 @@ WebSocket v3 connect.challenge -> hello-ok protocol, operator scopes, REST famil
 
 ## WebSocket API
 
-CoreBlow's primary control-plane protocol is a typed WebSocket JSON-RPC stream on `ws://127.0.0.1:18789` (or `wss://` behind TLS). Every CLI command, Web Control UI tab, companion app, and paired device node communicates over this socket.
+CoreBlow's primary control-plane protocol is a typed WebSocket JSON-RPC stream on `ws://127.0.0.1:19496` (or `wss://` behind TLS). Every CLI command, Web Control UI tab, companion app, and paired device node communicates over this socket.
 
 ### Connection Handshake (`connect.challenge` -> `hello-ok`)
 
@@ -39,7 +39,7 @@ Unclassified RPC methods default to deny (`403` missing-scope error).
 
 ## REST API
 
-While the Gateway uses WebSocket JSON-RPC for stateful interactive clients, it exposes a rich HTTP REST surface on port `18789` for external SDKs, automation webhooks, CoreHub governance, and container probes.
+While the Gateway uses WebSocket JSON-RPC for stateful interactive clients, it exposes a rich HTTP REST surface on port `19496` for external SDKs, automation webhooks, CoreHub governance, and container probes.
 
 ### Authentication & Security Headers
 
@@ -68,7 +68,7 @@ CoreBlow streams partial assistant tokens, reasoning tags, tool calls, and appro
 Set `"stream": true` on OpenAI-compatible `POST /v1/chat/completions` or `POST /v1/responses` calls. `setSseHeaders` configures `Content-Type: text/event-stream`, `Cache-Control: no-cache`, and disables proxy buffering, then emits incremental chunks terminated cleanly by `writeDone` (`data: [DONE]`):
 
 ```bash
-curl -N -X POST http://127.0.0.1:18789/v1/chat/completions \
+curl -N -X POST http://127.0.0.1:19496/v1/chat/completions \
   -H "Authorization: Bearer $COREBLOW_GATEWAY_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{

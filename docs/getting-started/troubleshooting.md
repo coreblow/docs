@@ -23,7 +23,7 @@ coreblow doctor --net
 ## Step 2: Check Live Gateway & Channel Health
 
 ```bash
-curl -fsS http://127.0.0.1:18789/healthz
+curl -fsS http://127.0.0.1:19496/healthz
 coreblow health --json
 coreblow channels status --probe --json
 coreblow models status --probe
@@ -46,7 +46,7 @@ Test standalone runtime behavior apart from Gateway/WebSocket transport using `c
 
 | Error / Symptom | Likely Cause | Resolution |
 | --- | --- | --- |
-| `ECONNREFUSED 127.0.0.1:18789` | Gateway daemon stopped or bound elsewhere (`3000` in Compose) | Run `coreblow gateway status` / `coreblow gateway run`, or check Compose port mapping |
+| `ECONNREFUSED 127.0.0.1:19496` | Gateway daemon stopped or bound elsewhere (`3000` in Compose) | Run `coreblow gateway status` / `coreblow gateway run`, or check Compose port mapping |
 | `401 Unauthorized` on `/v1` or WebSocket | Missing or mismatched `COREBLOW_GATEWAY_TOKEN` | Verify `gateway.auth.token` matches client token (`~/.coreblow/coreblow.json`) |
 | Bot DM returns 8-char code & ignores turn | `dmPolicy: "pairing"` active (`PAIRING_PENDING_TTL_MS = 1h`) | Approve sender via `coreblow pairing approve <channel> <CODE>` |
 | Bot silent in group chat | `requireMention: true` or missing Discord Intent / Telegram privacy | `@mention` bot, reply to bot message (`reply_to_bot`), or check bot platform settings |

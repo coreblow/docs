@@ -36,7 +36,7 @@ coreblow onboard --help
 
 | Flag | Description |
 | --- | --- |
-| `--gateway-port <port>` | Gateway WebSocket/HTTP port (default: `18789`) |
+| `--gateway-port <port>` | Gateway WebSocket/HTTP port (default: `19496`) |
 | `--gateway-bind <mode>` | Bind mode: `loopback`, `tailnet`, `lan`, `auto`, or `custom` |
 | `--gateway-auth <mode>` | Gateway auth mode: `token` or `password` |
 | `--gateway-token <token>` | Shared Gateway token for `token` auth |

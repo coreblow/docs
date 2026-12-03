@@ -9,7 +9,7 @@ read_when:
 
 # Gateway HTTP, OpenAI API, and Streaming
 
-In addition to the primary WebSocket JSON-RPC control plane, the CoreBlow Gateway exposes drop-in **OpenAI-compatible HTTP endpoints**, direct tool execution (`POST /tools/invoke`), Agent-to-Agent (**A2A**) JSON-RPC, and CoreHub/Cory management APIs on the same port (`18789`).
+In addition to the primary WebSocket JSON-RPC control plane, the CoreBlow Gateway exposes drop-in **OpenAI-compatible HTTP endpoints**, direct tool execution (`POST /tools/invoke`), Agent-to-Agent (**A2A**) JSON-RPC, and CoreHub/Cory management APIs on the same port (`19496`).
 
 ## HTTP Request Precedence (`handleRequest`)
 
@@ -35,7 +35,7 @@ Existing OpenAI SDKs and HTTP clients can call CoreBlow directly with standard B
 | `/v1/embeddings` | `POST` | Vector embeddings via configured embedding providers |
 
 ```bash
-curl -N -X POST http://127.0.0.1:18789/v1/chat/completions \
+curl -N -X POST http://127.0.0.1:19496/v1/chat/completions \
   -H "Authorization: Bearer $COREBLOW_GATEWAY_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{

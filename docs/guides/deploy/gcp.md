@@ -21,7 +21,7 @@ coreblow onboard
 coreblow gateway install
 ```
 
-3. Terminate TLS at Caddy, Nginx, or Cloud Load Balancing / Identity-Aware Proxy (`IAP`) routing cleanly into `127.0.0.1:18789`.
+3. Terminate TLS at Caddy, Nginx, or Cloud Load Balancing / Identity-Aware Proxy (`IAP`) routing cleanly into `127.0.0.1:19496`.
 
 ## Native GCP Webhook Integrations
 

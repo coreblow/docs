@@ -27,7 +27,7 @@ coreblow doctor --help
 | `--non-interactive` | Run without interactive prompts. |
 | `--deep` | Run extended system and service scans. |
 | `--net` | Run network latency and gateway health probes. |
-| `--net-url <url>` | Gateway URL to probe (default: `http://127.0.0.1:18789/health`). |
+| `--net-url <url>` | Gateway URL to probe (default: `http://127.0.0.1:19496/health`). |
 | `--net-samples <n>` | Number of RTT samples to collect (default: `5`). |
 | `--generate-gateway-token` | Generate a gateway token if missing. |
 | `--no-workspace-suggestions` | Skip workspace memory system suggestions. |
@@ -49,7 +49,7 @@ pnpm coreblow doctor --help
 
 | Failure Symptom | Likely Cause | Recovery Action |
 | --- | --- | --- |
-| `--net` RTT probe fails | Gateway not reachable at default `http://127.0.0.1:18789/health` | Pass `--net-url <url>` or start Gateway with `coreblow gateway start` |
+| `--net` RTT probe fails | Gateway not reachable at default `http://127.0.0.1:19496/health` | Pass `--net-url <url>` or start Gateway with `coreblow gateway start` |
 | Prompt hangs in CI automation | Interactive repair confirmation waiting on TTY | Run `coreblow doctor --non-interactive --yes` or `coreblow doctor --fix` |
 
 ## Related

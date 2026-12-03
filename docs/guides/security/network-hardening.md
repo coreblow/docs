@@ -13,9 +13,9 @@ CoreBlow hardens both **inbound** HTTP/WebSocket ingress and **outbound** HTTP/A
 
 ## Loopback-First Binding & TLS Patterns
 
-Unencrypted HTTP/WebSocket traffic binds to `127.0.0.1:18789` (`::1`) by default. Choose one of three encrypted patterns for off-machine access:
+Unencrypted HTTP/WebSocket traffic binds to `127.0.0.1:19496` (`::1`) by default. Choose one of three encrypted patterns for off-machine access:
 
-1. **SSH Local Port Forward**: Keep `gateway.bind: "loopback"` and connect via `ssh -N -L 18789:127.0.0.1:18789 user@gateway-host`.
+1. **SSH Local Port Forward**: Keep `gateway.bind: "loopback"` and connect via `ssh -N -L 19496:127.0.0.1:19496 user@gateway-host`.
 2. **Tailscale Serve / Tailnet**: Use `gateway.bind: "tailnet"` or `tailscale.mode: "serve"` with automatic Tailscale TLS certs.
 3. **Edge TLS Reverse Proxy**: Terminate TLS `1.2`/`1.3` at Caddy/Nginx/Cloudflare in front of loopback, enable WebSocket upgrades, and set `gateway.trustedProxies` to explicit proxy IPs/CIDRs (`["127.0.0.1", "10.0.0.0/8"]`). Untrusted proxy headers (`X-Forwarded-For`, `Forwarded`, `X-Real-IP`) are ignored by default.
 

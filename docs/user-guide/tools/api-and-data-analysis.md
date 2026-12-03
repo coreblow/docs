@@ -26,7 +26,7 @@ Agents use `http_request` to inspect APIs, query internal service endpoints perm
 External automation services can call permitted CoreBlow agent tools over HTTP cleanly:
 
 ```bash
-curl -sS -X POST http://127.0.0.1:18789/tools/invoke \
+curl -sS -X POST http://127.0.0.1:19496/tools/invoke \
   -H "Authorization: Bearer $COREBLOW_GATEWAY_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"tool":"http_request","args":{"url":"https://api.example.com/health"}}'

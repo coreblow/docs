@@ -19,7 +19,7 @@ coreblow tui --help
 | Flag | Description |
 | --- | --- |
 | `--local` | Run directly with local `EmbeddedTuiBackend` without probing a Gateway (default: `false`) |
-| `--url <url>` | Gateway WebSocket URL (defaults to `gateway.remote.url` or `ws://127.0.0.1:18789`) |
+| `--url <url>` | Gateway WebSocket URL (defaults to `gateway.remote.url` or `ws://127.0.0.1:19496`) |
 | `--token <token>` | Gateway credential (if required) |
 | `--password <password>` | Gateway passphrase (if required) |
 | `--session <key>` | Session key (`"main"`, or `"global"` when scope is global) |
@@ -36,7 +36,7 @@ At startup (`resolveTuiBackend` in `src/tui/tui-backend.ts`):
 
 1. If `--local` is passed, the TUI immediately initializes `EmbeddedTuiBackend` in-process with zero Gateway requirement.
 2. Otherwise, it resolves your Gateway WebSocket URL and probes `/healthz` with an `800 ms` timeout.
-3. If the Gateway responds (`status < 500`), the TUI connects over `GatewayChatClient` (displaying `Gateway :18789 [...]` or `Remote Node [...]` in the status bar).
+3. If the Gateway responds (`status < 500`), the TUI connects over `GatewayChatClient` (displaying `Gateway :19496 [...]` or `Remote Node [...]` in the status bar).
 4. If the Gateway is offline or unreachable, the TUI automatically falls back to `EmbeddedTuiBackend` so local interactive workflows never block.
 
 ## Complete Keyboard Shortcuts

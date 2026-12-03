@@ -18,7 +18,7 @@ Reference guide to top-level configuration sections in `~/.coreblow/coreblow.jso
 
 | Section | Purpose | Key Defaults |
 | :--- | :--- | :--- |
-| `gateway` | Control-plane HTTP/WS server, bind address, auth, `trustedProxies`, `controlUi.allowedOrigins` | `port: 18789`, `bind: "loopback"` |
+| `gateway` | Control-plane HTTP/WS server, bind address, auth, `trustedProxies`, `controlUi.allowedOrigins` | `port: 19496`, `bind: "loopback"` |
 | `agents` | Model primary/fallbacks, workspace paths, timezones (`userTimezone`), per-agent overrides | Default agent + `per-channel-peer` safety |
 | `session` | DM scope isolation (`dmScope`), reset/compaction behavior | `dmScope: "per-channel-peer"` |
 | `tools` | Tool profiles, `exec` approvals, `agentToAgent` (A2A) allowlists, web tool SSRF bounds | Least-privilege defaults |
@@ -50,7 +50,7 @@ Avoid committing plaintext credentials inside configuration files by referencing
 {
   // Comments are supported cleanly in coreblow.json
   gateway: {
-    port: 18789,
+    port: 19496,
     bind: "loopback",
     auth: {
       mode: "token",

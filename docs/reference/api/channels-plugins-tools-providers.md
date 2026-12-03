@@ -211,7 +211,7 @@ Authorized operators or external harnesses can execute individual policy-checked
 - **Context Headers**: Preserves optional attribution (`x-coreblow-message-channel`, `x-coreblow-account-id`, `x-coreblow-message-to`, `x-coreblow-thread-id`).
 
 ```bash
-curl -sS -X POST http://127.0.0.1:18789/tools/invoke \
+curl -sS -X POST http://127.0.0.1:19496/tools/invoke \
   -H "Authorization: Bearer $COREBLOW_GATEWAY_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"tool":"memory_search","args":{"query":"CoreFlow Kanban"}}'

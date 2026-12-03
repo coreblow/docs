@@ -120,7 +120,7 @@ CoreBlow offers dedicated search surfaces across indexed Cory long-term memory, 
 
 ```bash
 curl -sS -H "Authorization: Bearer $COREBLOW_GATEWAY_TOKEN" \
-  "http://127.0.0.1:18789/api/cory/search?q=gateway+authentication&limit=10"
+  "http://127.0.0.1:19496/api/cory/search?q=gateway+authentication&limit=10"
 ```
 
 Use `coreblow memory search "<query>"` from the CLI to inspect scores and source chunks directly without crafting HTTP requests.

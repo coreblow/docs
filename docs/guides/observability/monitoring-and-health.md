@@ -13,15 +13,15 @@ Monitor every running CoreBlow Gateway continuously across HTTP health endpoints
 
 ## HTTP Liveness & Readiness Probes
 
-The Gateway exposes lightweight health endpoints on its control port (`18789` default, or `3000` in container templates):
+The Gateway exposes lightweight health endpoints on its control port (`19496` default, or `3000` in container templates):
 
 ```bash
 # Public liveness probe (200 OK when HTTP/control plane responds)
-curl -sf http://127.0.0.1:18789/healthz
+curl -sf http://127.0.0.1:19496/healthz
 
 # Authenticated readiness check off-loopback
 curl -sf -H "Authorization: Bearer $COREBLOW_GATEWAY_TOKEN" \
-  http://127.0.0.1:18789/readyz
+  http://127.0.0.1:19496/readyz
 ```
 
 Container setups (`docker-compose.yml`, Kubernetes StatefulSet) poll `GET /healthz` every `30s` cleanly without requiring authentication tokens.

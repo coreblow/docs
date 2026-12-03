@@ -3,7 +3,7 @@ title: Production Deployment Checklist
 description: Hardening, TLS reverse proxy termination, single-writer SQLite persistence, health probes, and security audits for production CoreBlow Gateways.
 read_when:
   - Deploying CoreBlow to a remote VPS, VM, or production container host
-  - Terminating HTTPS/WSS in front of loopback Gateway port 18789
+  - Terminating HTTPS/WSS in front of loopback Gateway port 19496
   - Verifying zero-leak secrets and OWASP ASI01-ASI10 safeguards before go-live
 ---
 
@@ -13,15 +13,15 @@ Running CoreBlow continuously in production requires four core guarantees: encry
 
 ## 1. Bind Loopback & Terminate TLS at the Edge
 
-Keep the CoreBlow Gateway bound exclusively to loopback (`127.0.0.1:18789`) when co-located with Nginx or Caddy, or bind inside a private container network (`--bind lan --port 3000`) behind an edge TLS proxy:
+Keep the CoreBlow Gateway bound exclusively to loopback (`127.0.0.1:19496`) when co-located with Nginx or Caddy, or bind inside a private container network (`--bind lan --port 3000`) behind an edge TLS proxy:
 
 ```bash
 coreblow config set gateway.bind loopback
-coreblow gateway --bind loopback --port 18789
+coreblow gateway --bind loopback --port 19496
 ```
 
 - Set a strong high-entropy `COREBLOW_GATEWAY_TOKEN` (`coreblow gateway token`).
-- Never expose plaintext `18789` or `3000` directly on `0.0.0.0` security groups or firewalls.
+- Never expose plaintext `19496` or `3000` directly on `0.0.0.0` security groups or firewalls.
 - Configure `gateway.trustedProxies` strictly to known reverse proxy CIDRs (`["127.0.0.1"]`) and allowlist browser hosts explicitly in `gateway.controlUi.allowedOrigins`.
 
 ## 2. Single-Writer State Persistence (`~/.coreblow`)
@@ -46,7 +46,7 @@ Run these non-interactive checks before opening traffic:
 coreblow config validate --json
 coreblow security audit --deep --json
 coreblow channels status --probe
-curl -fsS http://127.0.0.1:18789/healthz
+curl -fsS http://127.0.0.1:19496/healthz
 ```
 
 Resolve any reported permission or bind warnings cleanly with `coreblow security audit --fix`.

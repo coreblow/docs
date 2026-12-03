@@ -2,7 +2,7 @@
 title: "Proxy Configuration"
 description: "Configure reverse proxies (Nginx, Caddy, Cloudflare), gateway.trustedProxies deny-by-default rules, WebSocket upgrades, and outbound HTTP proxies."
 read_when:
-  - Putting Nginx, Caddy, or Cloudflare Tunnel in front of Gateway port 18789
+  - Putting Nginx, Caddy, or Cloudflare Tunnel in front of Gateway port 19496
 ---
 
 # Proxy Configuration
@@ -37,7 +37,7 @@ Forward `Upgrade` and `Connection` headers for WebSocket control frames and disa
 
 ```nginx
 location / {
-  proxy_pass http://127.0.0.1:18789;
+  proxy_pass http://127.0.0.1:19496;
   proxy_http_version 1.1;
   proxy_set_header Upgrade $http_upgrade;
   proxy_set_header Connection "upgrade";

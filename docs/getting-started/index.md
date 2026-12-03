@@ -23,11 +23,11 @@ read_when:
 | **Containers & NAS** | `ghcr.io/coreblow/coreblow:2.6.0` | Production multi-stage Debian Bookworm / Slim OCI images (`Dockerfile`) |
 | **CoreBlow Studio Desktop** | [GitHub Releases](https://github.com/coreblow/coreblow/releases) | Sole canonical Electron Desktop app (`apps/desktop/`) for macOS, Linux, Windows |
 
-## Port & Runtime Defaults (`18789` vs. `3000`)
+## Port & Runtime Defaults (`19496` vs. `3000`)
 
 Avoid port confusion across native and containerized installs:
 
-- **Native CLI / Daemon Gateway Default (`18789`):** `coreblow gateway` and `coreblow onboard --install-daemon` bind loopback `ws://127.0.0.1:18789` (`COREBLOW_PORT`) unless overridden in `coreblow.json` (`gateway.port`). Web Control UI, WebSocket JSON-RPC, and OpenAI-compatible HTTP routes all share this single port.
+- **Native CLI / Daemon Gateway Default (`19496`):** `coreblow gateway` and `coreblow onboard --install-daemon` bind loopback `ws://127.0.0.1:19496` (`COREBLOW_PORT`) unless overridden in `coreblow.json` (`gateway.port`). Web Control UI, WebSocket JSON-RPC, and OpenAI-compatible HTTP routes all share this single port.
 - **Docker Compose Stack Default (`3000`):** The repository `Dockerfile` and `docker-compose.yml` launch `coreblow-gateway` on `--bind lan --port 3000` (`${COREBLOW_GATEWAY_PORT:-3000}:3000`) with a `/healthz` probe so `coreblow-cli` shares the container network cleanly.
 
 > **Note:** On a fresh install, CoreBlow includes **no hardcoded default LLM fallback**. You explicitly pick a local model (`ollama`, `vllm`) or configure a cloud provider key during onboarding.

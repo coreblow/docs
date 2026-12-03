@@ -36,7 +36,7 @@ coreblow channels status --json
 Invoke registered tools directly over HTTP (`2 MB` payload cap) honoring Gateway RBAC, sandbox rules, and tool profiles:
 
 ```bash
-curl -sS http://127.0.0.1:18789/tools/invoke \
+curl -sS http://127.0.0.1:19496/tools/invoke \
   -H "Authorization: Bearer $COREBLOW_GATEWAY_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
@@ -49,7 +49,7 @@ curl -sS http://127.0.0.1:18789/tools/invoke \
 
 ## 3. OpenAI SDKs & WebSocket Control RPC
 
-Point existing OpenAI client scripts at `http://127.0.0.1:18789/v1` (passing `$COREBLOW_GATEWAY_TOKEN` as the API key) or connect automated controllers to `ws://127.0.0.1:18789` for `cron.list`, `cron.add`, `cron.run`, `sessions.list`, and `agent` RPC calls.
+Point existing OpenAI client scripts at `http://127.0.0.1:19496/v1` (passing `$COREBLOW_GATEWAY_TOKEN` as the API key) or connect automated controllers to `ws://127.0.0.1:19496` for `cron.list`, `cron.add`, `cron.run`, `sessions.list`, and `agent` RPC calls.
 
 ## Related Documentation
 

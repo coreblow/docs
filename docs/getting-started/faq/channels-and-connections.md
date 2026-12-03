@@ -27,10 +27,10 @@ coreblow channels logs --channel <id> --lines 100
 ```
 
 ## Why do Desktop, Control UI, `corechat`, or Node Hosts get `ECONNREFUSED` or WebSocket drops?
-1. Confirm the Gateway is active and listening on expected port (`18789` native / `3000` Compose default):
+1. Confirm the Gateway is active and listening on expected port (`19496` native / `3000` Compose default):
    ```bash
    coreblow gateway status
-   curl -fsS http://127.0.0.1:18789/healthz
+   curl -fsS http://127.0.0.1:19496/healthz
    coreblow doctor --net
    ```
 2. Verify `COREBLOW_GATEWAY_TOKEN` matches between the Gateway server and client.

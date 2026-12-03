@@ -9,7 +9,7 @@ read_when:
 
 # Deploying CoreBlow on AWS
 
-On Amazon Web Services, CoreBlow runs cleanly on **Amazon EC2**, **Amazon Lightsail**, or **Amazon ECS** paired with persistent storage for `~/.coreblow` (`COREBLOW_STATE_DIR`) and HTTPS/WSS TLS termination in front of port `18789` (or `3000` inside containers).
+On Amazon Web Services, CoreBlow runs cleanly on **Amazon EC2**, **Amazon Lightsail**, or **Amazon ECS** paired with persistent storage for `~/.coreblow` (`COREBLOW_STATE_DIR`) and HTTPS/WSS TLS termination in front of port `19496` (or `3000` inside containers).
 
 ## AWS Architecture Comparison
 
@@ -30,8 +30,8 @@ coreblow config set gateway.bind loopback
 coreblow gateway install
 ```
 
-1. Terminate TLS `1.2`/`1.3` on Caddy or Nginx and proxy `/` + `/ws` WebSocket upgrades to `127.0.0.1:18789` (`gateway.trustedProxies: ["127.0.0.1"]`).
-2. Lock EC2 Security Groups to inbound TCP `443` only (restrict TCP `22` to administrator IPs or Tailscale), keeping ports `18789` and `3000` unexposed to `0.0.0.0/0`.
+1. Terminate TLS `1.2`/`1.3` on Caddy or Nginx and proxy `/` + `/ws` WebSocket upgrades to `127.0.0.1:19496` (`gateway.trustedProxies: ["127.0.0.1"]`).
+2. Lock EC2 Security Groups to inbound TCP `443` only (restrict TCP `22` to administrator IPs or Tailscale), keeping ports `19496` and `3000` unexposed to `0.0.0.0/0`.
 3. Supply `COREBLOW_GATEWAY_TOKEN` and provider keys (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`) via a mode `0600` systemd `EnvironmentFile` or AWS Systems Manager Parameter Store.
 
 ## Post-Deploy Verification

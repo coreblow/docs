@@ -9,7 +9,7 @@ read_when:
 
 # coreblow gateway
 
-Run, inspect, query, and manage CoreBlow's WebSocket and HTTP Gateway control plane (`ws://127.0.0.1:18789` by default).
+Run, inspect, query, and manage CoreBlow's WebSocket and HTTP Gateway control plane (`ws://127.0.0.1:19496` by default).
 
 ## Usage
 
@@ -36,7 +36,7 @@ coreblow gateway --help
 
 | Flag | Description |
 | --- | --- |
-| `--port <port>` | WebSocket/HTTP listen port (default: `18789`; `--dev` shifts to `19001`) |
+| `--port <port>` | WebSocket/HTTP listen port (default: `19496`; `--dev` shifts to `19001`) |
 | `--bind <mode>` | Bind mode: `loopback`, `tailnet`, `lan`, `auto`, or `custom` |
 | `--auth <mode>` | Auth mode: `none`, `token`, `password`, or `trusted-proxy` |
 | `--token <token>` | Shared Gateway credential (defaults to `COREBLOW_GATEWAY_TOKEN` env var) |
@@ -73,7 +73,7 @@ coreblow gateway probe
 
 | Failure Symptom | Likely Cause | Recovery Action |
 | --- | --- | --- |
-| Port `18789` already in use (`EADDRINUSE`) | Existing listener running on port `18789` | Run `coreblow gateway run --force` or stop old daemon with `coreblow gateway stop` |
+| Port `19496` already in use (`EADDRINUSE`) | Existing listener running on port `19496` | Run `coreblow gateway run --force` or stop old daemon with `coreblow gateway stop` |
 | Gateway refuses to start unconfigured | Missing `gateway.mode=local` in config | Run `coreblow onboard` or pass `--allow-unconfigured` for ephemeral runs |
 | RPC `Unauthorized` error | Missing or mismatched `COREBLOW_GATEWAY_TOKEN` | Export active `COREBLOW_GATEWAY_TOKEN` or inspect config via `coreblow config get gateway.auth` |
 

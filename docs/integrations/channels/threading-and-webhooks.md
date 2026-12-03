@@ -90,7 +90,7 @@ coreblow channels status --probe
 coreblow channels logs --channel telegram --lines 100
 ```
 
-`getBotChannelsStatus` inspects `telegram`, `discord`, `slack`, `whatsapp`, `signal`, and `webchat` configs, checks whether credentials (`token`, `botToken`, `apiKey`, `appToken`, or `accounts`) are present, verifies `loopProtection` (`active` whenever a channel is enabled so bot-to-bot echo loops are suppressed), and queries the Gateway `/api/status` endpoint on `COREBLOW_PORT` (default `18789`) when running.
+`getBotChannelsStatus` inspects `telegram`, `discord`, `slack`, `whatsapp`, `signal`, and `webchat` configs, checks whether credentials (`token`, `botToken`, `apiKey`, `appToken`, or `accounts`) are present, verifies `loopProtection` (`active` whenever a channel is enabled so bot-to-bot echo loops are suppressed), and queries the Gateway `/api/status` endpoint on `COREBLOW_PORT` (default `19496`) when running.
 
 ### Control Command Authorization
 
