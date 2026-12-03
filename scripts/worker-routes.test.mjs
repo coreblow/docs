@@ -128,14 +128,15 @@ const CROSS_REPO_EXTERNAL_PATHS = [
   "/windows",
 ];
 
-test("GET / returns 200 with CoreBlow #E95420 palette, canonical v2 links, and no inline search blob", async () => {
+test("GET / returns 200 with clean light palette, canonical v2 links, and no inline search blob", async () => {
   const res = await worker.fetch(new Request("https://docs.coreblow.com/"));
   assert.equal(res.status, 200);
   const body = await res.text();
-  assert.ok(body.includes("#E95420"), "Expected Core Orange #E95420 accent in CSS");
-  assert.ok(body.includes("#F2F0EB"), "Expected Warm Ivory #F2F0EB in CSS");
-  assert.ok(body.includes("#171C1F"), "Expected Graphite #171C1F in CSS");
-  assert.ok(body.includes("#96938D"), "Expected Stone Grey #96938D in CSS");
+  assert.ok(body.includes("#1A73E8"), "Expected primary blue #1A73E8 accent in CSS");
+  assert.ok(body.includes("#FFFFFF"), "Expected clean white #FFFFFF background in CSS");
+  assert.ok(body.includes("#F8F9FA"), "Expected soft surface #F8F9FA in CSS");
+  assert.ok(body.includes("#202124"), "Expected dark ink #202124 in CSS");
+  assert.ok(body.includes("/assets/coreblow-vortex.png"), "Expected canonical CoreBlow Vortex logo");
   assert.equal(body.includes('id="docs-search-index"'), false, "Expected lazy search without inline JSON blob");
   assert.ok(body.includes("/search-index.json"), "Expected lazy fetch call to /search-index.json");
   assert.ok(body.includes("data-theme-toggle"), "Expected dark/light theme toggle");
@@ -222,4 +223,63 @@ test("Doc pages render frontmatter meta description, callouts, and copy-code but
   const body = await res.text();
   assert.match(body, /<meta name="description" content="[^"]*BlueBubbles[^"]*"/i);
   assert.ok(body.includes("data-copy-code"), "Expected copy-code button on code blocks");
+});
+
+test("Markdown parser, TOC, sidebar casing, syntax highlighting, and /raw endpoint work cleanly", async () => {
+  const schemaRes = await worker.fetch(
+    new Request("https://docs.coreblow.com/reference/config/agent-and-model-schema"),
+  );
+  assert.equal(schemaRes.status, 200);
+  const html = await schemaRes.text();
+
+  // Table cell escaped pipe inside inline code stays intact
+  assert.ok(
+    html.includes("<code>string | object</code>"),
+    "Expected escaped pipe inside table backticks to stay in single code cell",
+  );
+  // Escaped backticks inside inline code render cleanly without literal backslash
+  assert.ok(
+    html.includes("<code>&quot;Run `coreblow model` to select an active model or `coreblow onboard` to configure a provider.&quot;</code>") ||
+      html.includes('<code>"Run `coreblow model` to select an active model or `coreblow onboard` to configure a provider."</code>'),
+    "Expected escaped backticks inside inline code to unescape cleanly",
+  );
+  // Right TOC preserves underscores and includes trailing headings (no 12-item slice)
+  assert.ok(html.includes("DEFAULT_TIER_ROUTES"), "Expected underscore preservation in TOC");
+  assert.ok(html.includes("Daybreak Failover Order"), "Expected trailing headings in TOC");
+  assert.ok(html.includes("Related Documentation"), "Expected Related Documentation in TOC");
+  // Actions, mobile TOC, feedback, heading anchors, and syntax highlighting
+  assert.equal(html.includes('class="doc-path"'), false, "Raw internal .md path should not be rendered");
+  assert.ok(html.includes("data-copy-page"), "Expected Copy page action");
+  assert.ok(html.includes("mobile-toc"), "Expected mobile On this page dropdown");
+  assert.ok(html.includes("data-copy-anchor"), "Expected heading copy-link anchors");
+  assert.ok(html.includes("tok-k") && html.includes("tok-s"), "Expected syntax highlighting spans");
+  assert.ok(html.includes("data-feedback"), "Expected feedback widget");
+  // Sidebar normalized casing on Reference tab
+  assert.ok(html.includes(">AGENTS.dev<"), "Expected AGENTS.dev sidebar label");
+  assert.ok(html.includes(">CLI &amp; SDK<"), "Expected CLI & SDK sidebar label");
+
+  // Getting Started sidebar casing
+  const startRes = await worker.fetch(new Request("https://docs.coreblow.com/getting-started"));
+  const startHtml = await startRes.text();
+  assert.ok(startHtml.includes(">BSD &amp; NAS<"));
+  assert.ok(startHtml.includes(">macOS<"));
+  assert.ok(startHtml.includes(">NixOS<"));
+  assert.ok(startHtml.includes(">FAQ<"));
+
+  // Raw markdown endpoint
+  const rawRes = await worker.fetch(
+    new Request("https://docs.coreblow.com/raw/reference/config/agent-and-model-schema"),
+  );
+  assert.equal(rawRes.status, 200);
+  assert.match(rawRes.headers.get("Content-Type") || "", /text\/markdown/i);
+  assert.equal(rawRes.headers.get("X-Content-Type-Options"), "nosniff");
+  const rawMd = await rawRes.text();
+  assert.ok(rawMd.includes("Agent, Model, Provider & Decision Router Schemas"));
+
+  // Security headers on HTML and asset responses
+  assert.equal(schemaRes.headers.get("X-Content-Type-Options"), "nosniff");
+  assert.equal(schemaRes.headers.get("X-Frame-Options"), "DENY");
+  assert.equal(schemaRes.headers.get("Referrer-Policy"), "strict-origin-when-cross-origin");
+  assert.match(schemaRes.headers.get("Content-Security-Policy") || "", /default-src 'self'/);
+  assert.equal(html.includes("unpkg.com"), false);
 });
