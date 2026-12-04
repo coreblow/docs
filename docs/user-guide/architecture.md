@@ -1,6 +1,6 @@
 ---
 title: "Architecture Overview"
-description: "CoreBlow 12-service Hybrid OOP/DOP microkernel, CoreFlow orchestration, Cory 4-layer memory, sandboxing boundaries, and satellite fleet."
+description: "CoreBlow 12-service isolated microkernel with deterministic pipelines, CoreFlow orchestration, Cory 4-layer memory, sandboxing boundaries, and satellite fleet."
 read_when:
   - Understanding CoreBlow's 12-service microkernel and runtime layers
 ---
@@ -9,13 +9,13 @@ read_when:
 
 ## System Architecture
 
-CoreBlow is a self-hosted AI Agent-OS and Enterprise Gateway built on a **12-service Hybrid OOP/DOP microkernel** in TypeScript (`src/gateway/microkernel-services.ts`). Stateful authorities (SQLite WAL ledgers, CoreHub tier policies, CoreFlow orchestration, browser cleanup, and registries) stay behind explicit `GatewayService` OOP boundaries, while hot paths (prompt assembly, RRF ranking, SSE streaming, model routing, and skill distillation) execute as pure Data-Oriented Programming (DOP) transforms.
+CoreBlow is a self-hosted AI Agent-OS and Enterprise Gateway built on a **12-service isolated microkernel** in TypeScript (`src/gateway/microkernel-services.ts`). Stateful authorities (SQLite WAL ledgers, CoreHub tier policies, CoreFlow orchestration, browser cleanup, and registries) stay behind explicit `GatewayService` boundaries, while hot paths (prompt assembly, RRF ranking, SSE streaming, model routing, and skill distillation) execute as pure deterministic data pipelines.
 
 ```
 +------------------------------------------------------------------------+
 |                         CoreBlow Control Plane                         |
 +------------------------------------------------------------------------+
-|                    12-Service Hybrid Microkernel                       |
+|                   12-Service Isolated Microkernel                      |
 |  * provider-runtime        * tool-runtime        * cory-memory         |
 |  * rag-runtime             * browser-runtime     * cory-skill-synthesizer |
 |  * voice-runtime           * extension-tier-policy * corehub-app-store |

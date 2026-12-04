@@ -1,6 +1,6 @@
 ---
 title: CoreFlow & 12-Service Microkernel Architecture
-description: Hybrid OOP/DOP microkernel architecture, ServiceRegistry topological boot across 12 kernel services, and CoreFlow 3-tier orchestration with 5 deterministic PR gates.
+description: Service-isolated microkernel architecture, ServiceRegistry topological boot across 12 kernel services, and CoreFlow 3-tier orchestration with 5 deterministic PR gates.
 read_when:
   - Understanding CoreBlow internal microkernel services and startup order
   - Configuring CoreFlow multi-agent orchestration, Kanban DAGs, or deterministic PR gates
@@ -8,12 +8,12 @@ read_when:
 
 # CoreFlow & 12-Service Microkernel Architecture
 
-CoreBlow separates side-effecting runtime infrastructure cleanly from pure inference and orchestration transforms using a **Hybrid OOP + DOP Microkernel** (`src/gateway/microkernel-services.ts`, `src/gateway/service-registry.ts`) paired with the **CoreFlow** multi-agent orchestration engine (`src/agents/war-room/`, `src/agents/cognitive/tier-router.ts`, `src/agents/pr-workflow/deterministic-gates.ts`).
+CoreBlow separates side-effecting runtime infrastructure cleanly from pure inference and orchestration transforms using a **Service-Isolated Microkernel** (`src/gateway/microkernel-services.ts`, `src/gateway/service-registry.ts`) paired with the **CoreFlow** multi-agent orchestration engine (`src/agents/war-room/`, `src/agents/cognitive/tier-router.ts`, `src/agents/pr-workflow/deterministic-gates.ts`).
 
-## Hybrid OOP / DOP Boundary
+## Stateful Service Boundaries & Deterministic Pipelines
 
-- **OOP `GatewayService` Modules:** Own mutable runtime handles such as SQLite WAL connections, file locks, timers, HTTP/WebSocket sockets, and `start()` / `stop()` / `health()` lifecycles.
-- **Pure DOP Functions:** Perform deterministic transforms over immutable state snapshots (`classifyExecutionTier`, `unifiedHybridRecall`, `distillTrajectoryToSkillCandidate`, `prepareZeroStallCompaction`) without hidden global side effects.
+- **Stateful `GatewayService` Modules:** Own mutable runtime handles such as SQLite WAL connections, file locks, timers, HTTP/WebSocket sockets, and `start()` / `stop()` / `health()` lifecycles.
+- **Deterministic Data Pipelines:** Perform deterministic transforms over immutable state snapshots (`classifyExecutionTier`, `unifiedHybridRecall`, `distillTrajectoryToSkillCandidate`, `prepareZeroStallCompaction`) without hidden global side effects.
 
 ## Deterministic Boot Across 12 Microkernel Services
 
