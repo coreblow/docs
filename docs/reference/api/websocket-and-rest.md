@@ -30,9 +30,9 @@ CoreBlow's primary control-plane protocol is a typed WebSocket JSON-RPC stream o
 
 Authorization enforces strict least-privilege scopes (`METHOD_SCOPE_GROUPS`):
 
-- `operator.read`: `health`, `status`, `models.list`, `commands.list`, `chat.history`, `sessions.list`, `goals.list/get`, `kanban.list`, `workspace.files`, `workspace.read`, `logs.tail`, `usage.status`.
+- `operator.read`: `health`, `status`, `models.list`, `commands.list`, `plugins.list`, `chat.history`, `sessions.list`, `goals.list/get`, `kanban.list`, `workspace.files`, `workspace.read`, `logs.tail`, `usage.status`.
 - `operator.write`: `agent`, `send`, `chat.send`, `chat.abort`, `goals.set/wait/cancel`, `kanban.create/claim/update/complete`, `sessions.create/send/steer/abort`.
-- `operator.admin`: `config.*`, `secrets.*`, `exec.approvals.*`, `cron.*`, `agents.*`, `sessions.patch/reset/delete/compact`, `wizard.*`, `update.*`.
+- `operator.admin`: `config.*`, `plugins.setEnabled`, `secrets.*`, `exec.approvals.*`, `cron.*`, `agents.*`, `sessions.patch/reset/delete/compact`, `wizard.*`, `update.*`.
 - `operator.approvals` / `operator.pairing`: Approval resolution and node/device pairing workflows.
 
 Unclassified RPC methods default to deny (`403` missing-scope error).
@@ -55,7 +55,11 @@ Non-loopback and state-changing REST calls require `Authorization: Bearer <token
 | `/hooks/wake`, `/hooks/agent`, `/hooks/<mapping>` | `POST` | External trigger ingestion (`20`/`60s` rate cap) |
 | `/.well-known/agent.json`, `/a2a` | `GET`, `POST` | Agent Card discovery & A2A JSON-RPC federation |
 | `/api/corehub/status`, `/api/corehub/storefront`, `/api/corehub/system/estop` | `GET`, `POST` | Microkernel status, storefront lifecycle, Emergency Stop |
-| `/api/corehub/sessions`, `/api/corehub/nodes`, `/api/corehub/mcp/servers` | `GET`, `POST`, `DELETE` | Unified session, remote node, and MCP server registries |
+| `/api/corehub/plugins`, `/api/corehub/plugins/:id/toggle` | `GET`, `POST` | Canonical plugin inventory and enable/disable lifecycle backed by `~/.coreblow/coreblow.json` |
+| `/api/corehub/channels`, `/api/corehub/channels/:platform/configure`, `/api/corehub/channels/:platform/test` | `GET`, `POST` | Canonical channel status, credentials, and connectivity checks synced with `coreblow.json` |
+| `/api/corehub/config` | `GET`, `PATCH`, `POST` | Redacted canonical config snapshot (`hash`) and `baseHash`-guarded merge patch (`409 Conflict` on stale hash, preserving redacted secrets) |
+| `/api/corehub/sessions`, `/api/corehub/sessions/:id` | `GET`, `POST`, `DELETE` | Bidirectional session bridge unifying Desktop sessions with canonical Gateway `sessions.json` + JSONL transcripts (protects `main` session with `400`) |
+| `/api/corehub/nodes`, `/api/corehub/mcp/servers` | `GET`, `POST`, `DELETE` | Remote node and MCP server registries |
 | `/api/corehub/war-room/rooms`, `/api/corehub/coreflow/rooms` | `GET`, `POST` | CoreFlow multi-agent War Room coordination |
 | `/api/cory/search`, `/api/cory/layers`, `/api/cory/remember`, `/api/cory/wiki/compile` | `GET`, `POST`, `PUT`, `DELETE` | Built-in Cory memory, proposals, and knowledge wiki |
 

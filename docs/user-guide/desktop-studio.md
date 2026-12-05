@@ -32,6 +32,15 @@ coreblow desktop --session latest
 
 - **Built-In Update Banner (`electron-updater`)**: Checks GitHub Releases cleanly (toggleable in Settings) and alerts you inside the window when a verified update is ready.
 
+## Gateway Single-Source-of-Truth Sync
+
+CoreBlow Studio Desktop stays synchronized with the local Gateway (`~/.coreblow/coreblow.json`) so changes made in Desktop, Web Control UI, and CLI always reflect the same live state:
+
+- **Automatic Local Authentication (IPC)**: The Electron main process reads `gateway.auth.token` from `~/.coreblow/coreblow.json` and provides it privately to the renderer over IPC (`coreblowDesktop.gateway.getAuthToken()`), attaching `Authorization: Bearer` headers automatically on loopback requests.
+- **Canonical Plugins & Channels**: Enabling or disabling plugins in CoreHub or configuring messaging channels (`telegram`, `discord`, `slack`, `whatsapp`, `signal`, `imessage`) writes directly to Gateway (`POST /api/corehub/plugins/:id/toggle` and `POST /api/corehub/channels/:platform/configure`) rather than isolated browser `localStorage`.
+- **Optimistic-Concurrency Runtime Settings**: Core runtime preferences (`agents.defaults.thinkingDefault`, `memory.backend`, `logging.redactSensitive`) hydrate from `GET /api/corehub/config` and save via `PATCH /api/corehub/config` using `baseHash` conflict detection (`409 Conflict` auto-reloads and retries once without clobbering redacted secrets).
+- **Unified Cross-Surface Sessions**: Threads created in Desktop mirror into the canonical Gateway session store (`sessions.json` + JSONL transcripts), and threads from Web Control UI, CLI, or external channels appear in the Desktop sidebar and refresh automatically when selected.
+
 ## Security Isolation Posture
 
 CoreBlow Studio Desktop enforces hardened Electron isolation boundaries:

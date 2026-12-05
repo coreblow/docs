@@ -24,7 +24,9 @@ Group rooms and native threads append room IDs and `:thread:<id>` / `:topic:<id>
 
 ## History Persistence, Caps & Compaction
 
-- **On-Disk Transcripts:** JSONL turn histories persist under `~/.coreblow/sessions/` and surface uniformly through `listUnifiedSessions` and Web Control UI's **Sessions** (`sessions`) tab.
+- **Canonical Gateway Store & Bidirectional Bridge:** Canonical session metadata (`~/.coreblow/agents/<agentId>/sessions/sessions.json`) and per-session JSONL transcripts serve as the shared source of truth across Web Control UI (`sessions.list` / `sessions.get`), CLI (`coreblow sessions`), and CoreBlow Studio Desktop (`/api/corehub/sessions`).
+- **Desktop ↔ Gateway Mirroring:** Conversations created or updated in Desktop mirror automatically to canonical keys (`agent:<defaultAgentId>:desktop:<id>`) with standard JSONL transcript lines so they appear immediately in Web Control UI and CLI. Conversely, Web, CLI, cron, and channel sessions surface in Desktop with automatic surface tagging, deduplication, and full transcript hydration.
+- **Protected `main` Session:** Deleting a session through `sessions.delete` or `DELETE /api/corehub/sessions/:id` removes it from both stores while protecting the canonical `main` session (`agent:<defaultAgentId>:main`) with HTTP `400` / RPC `INVALID_REQUEST`.
 - **Retrieval Bound:** `chat.history` enforces a **`128 KB`** per-message limit (`CHAT_HISTORY_MAX_SINGLE_MESSAGE_BYTES`) so huge tool outputs never freeze browser or Desktop rendering.
 - **Compaction & Pruning:** Trigger compaction cleanly via `/compact`, Web Control UI `sessions.compact`, or CLI `coreblow sessions` maintenance commands.
 
