@@ -12,12 +12,11 @@ Periodic background check checklist read on Gateway heartbeat intervals. Keep th
 ## Periodic Checklist
 
 ```markdown
-# Keep this file empty (or with only comments) to skip heartbeat API calls.
+# Keep this file empty (or with only comments) to skip periodic heartbeat runs.
 
-# Add concise periodic monitoring tasks below when needed:
-# - Check urgent pending commitments or unread priority notifications.
+# Add explicit monitoring tasks below when you want CoreBlow to check something periodically.
 ```
 
 ## Notes
 
-- Save as `HEARTBEAT.md` at your workspace root; remove active lines to disable scheduled heartbeat turns without changing `coreblow.json`.
+- Save as `HEARTBEAT.md` at your workspace root; remove active lines (comments, empty list markers, markdown code fences, and standalone `HEARTBEAT_OK` lines are ignored) to skip scheduled heartbeat turns without changing `coreblow.json`.

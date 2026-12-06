@@ -3,12 +3,12 @@ title: Slash Commands
 read_when:
   - Using interactive / commands in coreblow tui or Web Control UI Chat
   - Looking up Session, Model, CoreFlow, Memory, or System slash aliases
-description: Canonical reference for all 36 CoreBlow slash commands across Session, Model, CoreFlow, Tools, and System categories plus dynamic installed skills.
+description: Canonical reference for all 37 CoreBlow slash commands across Session, Model, CoreFlow, Tools, and System categories plus dynamic installed skills.
 ---
 
 # Slash Commands
 
-CoreBlow defines **36 canonical slash commands** in `src/tui/slash-registry.ts` (`COREBLOW_SLASH_COMMANDS`) shared across the Ink TUI (`tui`), Web Control UI (`web`), and Gateway `commands.list` (`gateway`). Typing `/` in the TUI composer opens live autocomplete across all canonical commands and installed skills.
+CoreBlow defines **37 canonical slash commands** in `src/tui/slash-registry.ts` (`COREBLOW_SLASH_COMMANDS`) shared across the Ink TUI (`tui`), Web Control UI (`web`), and Gateway `commands.list` (`gateway`). Typing `/` in the TUI composer opens live autocomplete across all canonical commands and installed skills.
 
 ## Session Commands (10)
 
@@ -25,7 +25,7 @@ CoreBlow defines **36 canonical slash commands** in `src/tui/slash-registry.ts` 
 | `/btw` | — | `<question>` | `tui`, `web`, `gateway` | Ask a side question without interrupting active context |
 | `/exit` | `/quit` | — | `tui` | Exit CoreBlow TUI |
 
-## Model & Runtime Control Commands (11)
+## Model & Runtime Control Commands (12)
 
 | Command | Aliases | Arguments | Surfaces | Description |
 | --- | --- | --- | --- | --- |
@@ -39,6 +39,7 @@ CoreBlow defines **36 canonical slash commands** in `src/tui/slash-registry.ts` 
 | `/mode` | — | `[basic\|pro]` | `tui` | Switch between Basic and Pro UI mode |
 | `/sandbox` | — | — | `tui` | Configure OS-level shell sandbox mode |
 | `/backend` | — | — | `tui` | Switch shell and tool execution backend |
+| `/auth` | `/keys` | — | `tui` | View, add, remove, or reset API keys across all providers |
 | `/pool` | — | — | `tui` | Manage credential pool and failover |
 
 ## CoreFlow Orchestration Commands (5)
@@ -71,9 +72,18 @@ CoreBlow defines **36 canonical slash commands** in `src/tui/slash-registry.ts` 
 | `/version` | — | — | `tui`, `web`, `gateway` | Show running CoreBlow version and runtime |
 | `/help` | — | `[filter]` | `tui`, `web`, `gateway` | Show available slash commands and skills |
 
+## TUI Auth Modal Shortcuts
+
+Running `/auth` (or `/keys`) in the TUI opens the unified credential view across `auth-profiles.json`, `models.providers`, credential pools, environment variables, and external CLIs:
+
+- `a`: Add a credential via the provider setup wizard.
+- `d` (or `Delete`): Remove a writable credential (read-only env vars and external CLI tokens show unset guidance).
+- `c`: Reset cooldown or billing pause state across credentials.
+- `Esc`: Close the modal.
+
 ## Dynamic Installed Skills (`53` Bundled + Workspace)
 
-Beyond the 36 canonical built-in commands, `loadInstalledSkillsMetadata` lazily scans `SKILL.md` frontmatter from CoreBlow's **53 bundled skills** plus active workspace directories (`skills/` and `.agents/skills/`, where workspace slugs override bundled slugs). Every discovered skill becomes directly invocable as `/<skill-name> [task]` with `[skill]` badges in autocomplete.
+Beyond the 37 canonical built-in commands, `loadInstalledSkillsMetadata` lazily scans `SKILL.md` frontmatter from CoreBlow's **53 bundled skills** plus active workspace directories (`skills/` and `.agents/skills/`, where workspace slugs override bundled slugs). Every discovered skill becomes directly invocable as `/<skill-name> [task]` with `[skill]` badges in autocomplete.
 
 ```bash
 # Filter installed skills inside the TUI

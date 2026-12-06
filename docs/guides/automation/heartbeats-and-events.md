@@ -11,6 +11,10 @@ read_when:
 
 CoreBlow's **Heartbeat Runner** (`src/infra/heartbeat-runner.ts`) evaluates proactive agent checks (`HEARTBEAT.md` / `DEFAULT_HEARTBEAT_FILENAME`), pending system events, and due commitments without blocking foreground user conversations.
 
+## Opt-In HEARTBEAT.md Semantics
+
+Default workspaces ship `HEARTBEAT.md` as a comment-only opt-in stub so newly initialized workspaces do not execute background heartbeat model turns until you add an explicit monitoring task. `isHeartbeatContentEffectivelyEmpty` (`src/auto-reply/heartbeat.ts`) skips lines that contain only whitespace, markdown comment headers, empty list markers, markdown code fence markers, or standalone `HEARTBEAT_OK` acknowledgements, treating files with no other lines as effectively empty.
+
 ## Busy-Lane Yielding & Skip Safety
 
 Before starting a background heartbeat turn, the runner inspects active Gateway queues (`HEARTBEAT_ALWAYS_BUSY_LANES = [CommandLane.Cron, CommandLane.CronNested]`) and emits typed skip statuses whenever higher-priority traffic is active:

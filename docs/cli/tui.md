@@ -22,7 +22,7 @@ coreblow tui --help
 | `--url <url>` | Gateway WebSocket URL (defaults to `gateway.remote.url` or `ws://127.0.0.1:19496`) |
 | `--token <token>` | Gateway credential (if required) |
 | `--password <password>` | Gateway passphrase (if required) |
-| `--session <key>` | Session key (`"main"`, or `"global"` when scope is global) |
+| `--session <key>` | Explicit session key to attach or resume (when omitted, each TUI launch creates an isolated `agent:main:tui:<8hex>` session) |
 | `--thinking <level>` | Override initial reasoning effort level |
 | `--message <text>` | Send an initial message immediately after connecting |
 | `--history-limit <n>` | Maximum history entries to load (default: `"200"`) |
@@ -72,18 +72,24 @@ Large multi-line pastes (`> 3` lines or `> 800` chars) automatically collapse in
 | `@git:<N>` | Injects recent commit history (`git log -n N --oneline`, clamped between `1` and `10`). |
 | `@lead`, `@coder`, `@researcher`, `@auditor`, `@verifier`, `@all` | Routes the prompt to a **CoreFlow** War Room specialist (or broadcasts to `@all`), preferring Gateway `/api/corehub/warroom/delegate` with automatic local coordinator fallback. |
 
+## Session Isolation and Live Exec Approvals
+
+- **Fresh session per TUI launch:** Omitting `--session` initializes an isolated `agent:main:tui:<8hex>` key (`resolveInitialTuiSessionKey` in `src/tui/ink/CoreBlowApp.tsx`) so concurrent or repeated TUI sessions never overwrite each other's transcript. Pass `--session <key>` on launch or press `Ctrl+P` (`/sessions` / `/resume`) to return to an earlier session.
+- **Pending approval tool rows:** When a tool returns an `approval-pending` status, `ToolRow` renders `!` and `[approval required]` instead of a premature `✓` completion badge and truncates long target paths cleanly without colliding with badges or timings.
+- **Gateway exec approval modal:** Gateway `exec.approval.requested` events matching the active session open `ApprovalModal` directly in the TUI and submit decisions through `exec.approval.resolve` (`1`/`o` Allow once, `2`/`s` Allow for this session, `3`/`a` Always allow pattern, `4`/`d`/`Esc` Deny, `Tab` add a steering comment).
+
 ## All 13 Interactive TUI Modals
 
 | # | Modal | Trigger | Purpose & Esc/Back Behavior |
 | :---: | :--- | :--- | :--- |
-| 1 | `ModelPickerModal` | `/model` or `Ctrl+L` | Adaptive provider -> model picker (`←/→` reasoning effort, `s` session-only, `Enter` save default). `Esc` clears filter -> returns to provider group list -> closes modal. |
+| 1 | `ModelPickerModal` | `/model` or `Ctrl+L` | Adaptive provider -> model picker preserving multi-segment prefixes (`openrouter/...`, `custom-.../...`); `←/→` reasoning effort, `s` session-only, `Enter` save default, `Esc` steps back or closes. |
 | 2 | `FirstRunWizard` | `/setup` (or unconfigured first run) | 4-stage setup wizard (`mode_theme` -> `provider` -> `credentials` -> `model`). `Esc` steps back stage-by-stage before cancelling. |
 | 3 | `HelpModal` | `/help` | Full searchable list of canonical slash commands and installed skills (`Esc`, `q`, or `Enter` closes). |
 | 4 | `DiffView` | `/diff` | Inspects uncommitted workspace `git diff` (`Esc`, `q`, or `Enter` closes). |
 | 5 | `RewindModal` | `/rewind` or `Esc×2` | Rewind file/chat state to a recorded checkpoint (`Enter` both, `c` code only, `m` chat only, `Esc` cancel). |
-| 6 | `ApprovalModal` | Tool execution guard | Interactive allow/deny/steering approval prompt (`Esc` or `d` denies). |
+| 6 | `ApprovalModal` | Tool execution guard / Gateway `exec.approval.requested` | Interactive allow/deny/steering prompt (`1`/`o`, `2`/`s`, `3`/`a`, `4`/`d`/`Esc`, `Tab` comment). |
 | 7 | `SessionPickerModal` | `/sessions`, `/resume`, or `Ctrl+P` | Browse and resume saved SQLite WAL / unified sessions (`Esc` closes). |
-| 8 | `PoolModal` | `/pool` | Inspect and manage provider credential pool and failover state (`Esc` closes). |
+| 8 | `PoolModal` | `/auth`, `/keys`, or `/pool` | Manage credentials across all sources and failover state (`a` add, `d`/`Delete` remove writable, `c` reset cooldowns, `Esc` closes). |
 | 9 | `MemoryModal` | `/memory` | Review **Cory** dialectic user model and pending memory proposals (`Esc` closes). |
 | 10 | `SandboxModal` | `/sandbox` | Switch OS-level shell sandbox mode and persist to config (`Esc` closes). |
 | 11 | `CronModal` | `/cron` or `/schedule` | Create, pause/resume, run, inspect logs, or delete scheduled CoreFlow jobs (`Esc` steps back from sub-views to jobs list, then closes). |

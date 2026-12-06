@@ -34,11 +34,14 @@ coreblow models --help
 | `status` | Show configured model state and readiness |
 | `set <model>` | Set the default primary model (`provider/model`) |
 | `set-image <model>` | Set the default image/vision model |
+| `remove [target]` | Remove a saved model, fallback, image fallback, or alias (`rm`, interactive picker when omitted, `--yes`) |
 | `scan` | Scan OpenRouter free models for tool and image capabilities |
 | `aliases` | Manage model aliases (`list`, `add`, `remove`) |
 | `fallbacks` | Manage model fallback chain (`list`, `add`, `remove`, `clear`) |
 | `image-fallbacks` | Manage image model fallback chain (`list`, `add`, `remove`, `clear`) |
-| `auth` | Manage model auth profiles and token ordering |
+| `auth` | Legacy hidden compatibility surface sharing the [`coreblow auth`](/cli/auth) engine (`list`, `add`, `remove`/`rm`/`logout`, `reset`, `login`, `setup-token`, `paste-token`, `login-github-copilot`, `order`) |
+
+For day-to-day credential management, prefer [`coreblow auth`](/cli/auth); `coreblow models auth` remains available as a hidden compatibility surface for scripts and per-agent automation.
 
 ## Examples
 
@@ -54,6 +57,10 @@ coreblow models set anthropic/claude-3-7-sonnet
 
 # Add a fallback model for automatic failover
 coreblow models fallbacks add openai/gpt-4o-mini
+
+# Interactively pick and remove a saved model, fallback, or alias
+coreblow models remove
+coreblow models rm openai/gpt-4o-mini --yes
 
 # Scan OpenRouter models for tool calling support
 coreblow models scan

@@ -63,6 +63,7 @@
   ],
   "slashCommands": [
     "/agent",
+    "/auth",
     "/backend",
     "/bots",
     "/btw",
@@ -131,11 +132,11 @@
   ],
   "counts": {
     "cliCommands": 59,
-    "slashCommands": 36,
+    "slashCommands": 37,
     "webUiTabs": 14,
     "microkernelServices": 12,
     "extensions": 143,
-    "bundledSkills": 53,
+    "bundledSkills": 54,
     "pluginSdkSubpaths": 439
   }
 }
