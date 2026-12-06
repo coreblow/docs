@@ -13,8 +13,22 @@ CoreBlow isolates shell execution, untrusted scripts, and programmatic multi-ste
 
 ## Host OS Sandboxes (`src/security/os-sandbox.ts`)
 
-- **macOS Apple Seatbelt (`/usr/bin/sandbox-exec`)**: Enforces write-path allowlists (`allowWritePaths`) and protects sensitive user dotfiles (`.coreblow`, `.git/hooks`, `.git/config`, `.zshrc`, `.bashrc`) from unapproved writes or credential harvesting.
-- **Linux Bubblewrap (`/usr/bin/bwrap` / `corebox`)**: Mounts read-only host trees inside isolated Linux namespaces (`SandboxMode`: `"off" | "regular" | "auto-allow"`).
+Shell execution in `Workspace` and `Guarded` execution profiles applies kernel-level OS write isolation by default (`enableOsSandbox !== false`), enabling `denyReadCredentials: true` and `allowToolchainCaches: true`. `GET /api/corehub/security/status` reports runtime sandbox availability (`seatbelt`, `bwrap`, or `none`):
+
+- **macOS Apple Seatbelt (`/usr/bin/sandbox-exec`)**: Restricts filesystem writes to the active workspace (`cwd`), temporary directories (`/tmp`, `/private/tmp`), explicit `allowWritePaths`, and developer toolchain caches (`~/.npm`, `~/.pnpm-store`, `~/.local/share/pnpm`, `~/.bun`, `~/.cargo`, `~/.cache`, `~/Library/Caches`, `~/Library/pnpm`). Protected paths (`.coreblow`, `.git/hooks`, `.git/config`, `.zshrc`, `.bashrc`, `.bash_profile`, `.profile`, `.coreblow/.env`) remain write-denied even inside `cwd`, and `denyReadCredentials` blocks reads from `~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.kube`, and `~/.coreblow/credentials`.
+- **Linux Bubblewrap (`/usr/bin/bwrap` / `corebox`)**: Mounts the host root read-only (`--ro-bind / /`), binds `cwd`, `/tmp`, and existing toolchain caches writable, re-binds protected workspace dotfiles read-only, and shadows credential directories (`--tmpfs`) when `denyReadCredentials` is enabled (`SandboxMode`: `"off" | "regular" | "auto-allow"`).
+- **Exclusions & Fallback**: Container CLI commands (`docker`, `docker *`, `podman`, `podman *`) are excluded by default so container runtimes manage their own isolation. When no OS sandbox engine is available, execution falls back to path-guarded mode unless `failIfUnavailable: true` is set.
+
+## Smart Risk Reviewer & Loop Circuit Breakers (`src/security/smart-approval.ts`)
+
+Every shell tool call passes through `classifyCommandRisk` and runtime loop bounds before execution:
+
+- **Four-Tier Risk Classification**: Commands are classified into `safe`, `flagged`, `manual-only` (such as destructive or UI-automating `osascript`/`osacompile`), or `hardline` (invisible Unicode/bidirectional control characters, `rm -rf /`, `rm -rf ~`, `mkfs`, raw `dd` wipes, fork bombs, `chmod -R 777 /`, PowerShell `Format-Volume`/`Clear-Disk`, and operator `commandDenylist` entries).
+- **Auxiliary LLM Risk Review (`evaluateSmartCommandRisk`)**: In `Guarded` mode (for non-allowlisted commands) and `Workspace` mode (for `flagged` commands), unquoted `#` shell comments are stripped before sending the command (`temperature: 0`, `max_tokens: 16`, `6000 ms` timeout) for a single-word verdict: `APPROVE`, `DENY`, or `ESCALATE`. Timeouts, HTTP errors, and unparseable responses fail closed to `ESCALATE` (requiring interactive operator approval).
+- **Loop Circuit Breakers & Shared Budget (`src/agents/coreblow-react-engine.ts`)**:
+  - **Consecutive-Denial Circuit Breaker**: `recordCommandDenial` tracks consecutive security denials per session and trips after `3` consecutive denials, instructing the agent to stop retrying command variations and consult the operator.
+  - **Identical Tool-Failure Circuit Breaker**: `runCoreBlowReActLoop` canonicalizes tool calls and halts the loop after `3` consecutive identical tool failures.
+  - **Shared `IterationBudget`**: Bounds total steps across parent ReAct turns and delegated subagents (`Math.max(maxTurns * 3, 16)`, default `maxTurns: 8`).
 
 ## Multi-Backend Execution Router (`src/sandbox/multi-backend-executor.ts`)
 

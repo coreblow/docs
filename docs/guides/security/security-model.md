@@ -41,6 +41,14 @@ CoreBlow builds zero-trust isolation directly into the Gateway microkernel (`src
 - **Emergency Stop (`src/security/emergency-stop.ts`)**: `coreblow pause` (or Control UI E-Stop) atomically halts ReAct tool loops and agent execution across the Gateway until `coreblow resume`.
 - **Checkpoint Manager (`src/security/checkpoint-manager.ts`)**: Captures file hashes and backups before `write_file`/`patch`/`multi_patch`, supporting instant `/rollback`.
 
+## Guardrails Enforcement Policies (`src/security/guardrails.ts`)
+
+`GuardrailsEngine` coordinates `ToxicityDetector`, `BiasDetector`, `PIIScanner`, `ContentFilter`, and `SafetyReport` across five enforcement policies (`coding-safe`, `standard`, `strict`, `permissive`, `monitor`):
+
+- **`coding-safe` (Developer & Operator Default)**: Used by default for authenticated operator sessions (`Zone 1`/`Zone 2`) and `AgentLifecycle`. Disables false-positive `profanity`/`spam` content-filter rules, neutralizes technical coding phrases (such as `kill <pid>`, `process.kill`, `pkill`, `sql injection attack`, `attack surface`, `threat model`, and `fork bomb`) before threat matching, and configures `PIIScanner` to skip loopback/RFC1918 IPv4 addresses (`skipPrivateIps`), verify 16-digit card candidates via Luhn checksum (`validateCreditCardLuhn`), and ignore unformatted numeric timestamps/build IDs (`skipUnformattedPhones`).
+- **`standard` (Public Ingress Default)**: Applied automatically when `trustZone` is `zone0` or `public`, enforcing full toxicity, content-filter, and PII masking controls.
+- **`strict` / `permissive` / `monitor`**: `strict` blocks on toxic content, bias, PII, and content violations; `permissive` masks PII without blocking; `monitor` records findings for audit without blocking or masking.
+
 ## Related Documentation
 
 - [Security Design Model](/guides/security)

@@ -40,7 +40,7 @@ Forward remote port `19496` cleanly to your workstation while keeping `gateway.b
 ssh -N -L 19496:127.0.0.1:19496 user@gateway-host
 ```
 
-Then open `http://127.0.0.1:19496` or launch `coreblow tui` locally as if the Gateway were running on your laptop.
+Then open `http://127.0.0.1:19496` or launch `coreblow tui` locally as if the Gateway were running on your laptop. In **CoreBlow Studio Desktop**, **Settings → Gateway Connection → Connect via SSH** generates the exact port-forwarding command for your configured host, user, and ports and probes `http://127.0.0.1:19496` on reconnect.
 
 ## Option 3: Reverse Proxy (Caddy / Nginx)
 

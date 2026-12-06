@@ -15,7 +15,7 @@ Every CoreBlow **agent** combines a dedicated cognitive runtime (`CognitiveCoord
 1. **Ingress & Route Resolution:** Inbound turns resolve deterministically to an `agentId` and `sessionKey` via channel bindings (`resolveAgentRoute` in `src/routing/resolve-route.ts`) or explicit `--agent` targeting.
 2. **Bootstrap & Memory Hydration:** Loads workspace files (`AGENTS.md`, `SOUL.md`, `TOOLS.md`, `IDENTITY.md`, `USER.md`, `CONSTRAINTS.md`), executes `before_prompt_build` hooks (`evaluatePreLlmCallHook`), and injects matching `verified_active` EvoLoop skills plus hybrid Cory recall.
 3. **Model Selection & Adaptive Routing:** Evaluates agent/session model overrides (`agents.list[].model` → `agents.defaults.model.primary`), Daybreak quota failover, and `decision-router.ts` task tiers.
-4. **Tool Loop & Exec Approvals:** Executes tool calls inside configured sandbox/profile boundaries, pausing cleanly for interactive `exec.approval.requested` operator consent on guarded commands.
+4. **Tool Loop & Exec Approvals:** Executes tool calls inside configured OS sandbox (`Seatbelt`/`bwrap`) and execution profile boundaries, routes flagged or guarded shell commands through the Smart Risk Reviewer (`APPROVE`/`DENY`/`ESCALATE`), pauses cleanly for interactive `exec.approval.requested` operator consent when escalated, and enforces both a shared `IterationBudget` and 3-strike denial/tool-failure circuit breakers.
 5. **Streaming, Persistence & Learning:** Streams text tokens cleanly via Gateway WebSocket / channel `draft-stream-loop`, appends the turn to session transcripts, and distills high-confidence trajectories cleanly behind Trust Zone gates.
 
 ## Managing Multiple Agents (`coreblow agents`)

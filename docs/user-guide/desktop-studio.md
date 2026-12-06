@@ -23,7 +23,8 @@ Each tagged release publishes platform installers alongside cryptographic checks
 
 ## Daily Workflow & Features
 
-- **Native Menu Bar & System Tray**: Displays real-time Gateway `Online`/`Offline` status with quick actions (`Open CoreBlow`, `New Chat` via `coreblow:tray:new-chat`, `Restart Gateway`, `Check for Updates`, `Quit`) plus hide-to-tray background behavior.
+- **Native Menu Bar & System Tray (`apps/desktop/electron/gateway-lifecycle.ts`)**: Displays real-time Gateway `Online`/`Offline` status with quick actions (`Open CoreBlow`, `New Chat` via `coreblow:tray:new-chat`, `Restart Gateway`, `Check for Updates`, `Quit`) plus hide-to-tray background behavior. **Restart Gateway** handles both desktop-managed child daemons (stopping, pausing, and respawning via `ensureGatewayDaemon`) and externally-managed CLI/service daemons (delegating to `coreblow gateway restart`, probing health, and surfacing structured guidance if manual restart is needed).
+- **Composer Model Selection & War Room Streaming**: The Composer passes the active model selection (`activeModel`) directly to `/api/corehub/chat/react` alongside `modelTier` without hardcoded tier-to-model overrides (falling back to `DecisionRouter` only when set to `Auto (DecisionRouter)`). Live War Room screen streams (`subscribeWarRoomScreen`) automatically switch from `EventSource` to authenticated `fetch()` SSE streaming whenever a Gateway Bearer token is configured.
 - **Seamless CLI Session Handoff (`--session`)**: Pick up an ongoing terminal thread inside the Desktop workspace without exporting or re-pasting history:
 
 ```bash
@@ -32,25 +33,46 @@ coreblow desktop --session latest
 
 - **Built-In Update Banner (`electron-updater`)**: Checks GitHub Releases cleanly (toggleable in Settings) and alerts you inside the window when a verified update is ready.
 
+## 1-Click Security Presets & Safety Controls
+
+Under **Settings → Safety & Permissions**, CoreBlow Studio Desktop provides three 1-click security presets alongside a live **OS Sandbox Runtime Status** badge (`GET /api/corehub/security/status`):
+
+| Preset | Execution Boundary | Guardrails Policy | PII Masking | Secret Redaction | Checkpoints |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Coding Safe (Recommended)** | `Workspace` (OS Sandbox) | `coding-safe` | Off | On | `30` |
+| **Public Channel / Strict** | `Guarded` (Allowlist + Smart Reviewer) | `standard` | On | On | `30` |
+| **Trusted Power Operator** | `Full access` (Hardline Blocklist) | `coding-safe` | Off | On | `50` |
+
+## Remote Gateway Nodes & SSH Tunnel Mode
+
+Under **Settings → Gateway Connection**, choose between three connection modes:
+
+- **Local gateway**: Connects to the private loopback daemon on `127.0.0.1:19496`.
+- **Remote gateway**: Connects Desktop to a 24/7 VPS, Tailscale (`https:` / `wss:`), or Docker Gateway node. Desktop's Content Security Policy permits remote `https:`, `wss:`, `http:`, and `ws:` targets via `connect-src` while keeping `default-src 'self'` and `script-src 'self'` strict.
+- **Connect via SSH**: Configures `sshHost`, `sshUser`, `sshPort`, `sshRemotePort` (default `19496`), and identity key path, renders the exact tunnel command (`ssh -N -L 19496:127.0.0.1:<remotePort> <user>@<host> -p <sshPort>`), and verifies tunnel health against `http://127.0.0.1:19496` with actionable reconnect guidance if the tunnel is not yet running.
+
 ## Gateway Single-Source-of-Truth Sync
 
 CoreBlow Studio Desktop stays synchronized with the local Gateway (`~/.coreblow/coreblow.json`) so changes made in Desktop, Web Control UI, and CLI always reflect the same live state:
 
 - **Automatic Local Authentication (IPC)**: The Electron main process reads `gateway.auth.token` from `~/.coreblow/coreblow.json` and provides it privately to the renderer over IPC (`coreblowDesktop.gateway.getAuthToken()`), attaching `Authorization: Bearer` headers automatically on loopback requests.
 - **Canonical Plugins & Channels**: Enabling or disabling plugins in CoreHub or configuring messaging channels (`telegram`, `discord`, `slack`, `whatsapp`, `signal`, `imessage`) writes directly to Gateway (`POST /api/corehub/plugins/:id/toggle` and `POST /api/corehub/channels/:platform/configure`) rather than isolated browser `localStorage`.
-- **Optimistic-Concurrency Runtime Settings**: Core runtime preferences (`agents.defaults.thinkingDefault`, `memory.backend`, `logging.redactSensitive`) hydrate from `GET /api/corehub/config` and save via `PATCH /api/corehub/config` using `baseHash` conflict detection (`409 Conflict` auto-reloads and retries once without clobbering redacted secrets).
+- **Optimistic-Concurrency Runtime Settings & Visible Sync Banner**: Core runtime preferences (`agents.defaults.thinkingDefault`, `memory.backend`, `logging.redactSensitive`) hydrate from `GET /api/corehub/config` and save via `PATCH /api/corehub/config` using `baseHash` conflict detection (`409 Conflict` auto-reloads and retries once without clobbering redacted secrets). Settings displays a live `runtimeSyncStatus` banner (`Syncing ...`, `Synced ...`, `Sync skipped: ...`, or `Sync failed: ...` with a Dismiss control).
 - **Unified Cross-Surface Sessions**: Threads created in Desktop mirror into the canonical Gateway session store (`sessions.json` + JSONL transcripts), and threads from Web Control UI, CLI, or external channels appear in the Desktop sidebar and refresh automatically when selected.
 
 ## Security Isolation Posture
 
 CoreBlow Studio Desktop enforces hardened Electron isolation boundaries:
 
-- Renderer windows enable `webPreferences.sandbox: true` and strict Content Security Policy rules (`'unsafe-eval'` disabled).
+- Renderer windows enable `webPreferences.sandbox: true` and strict `default-src 'self'` / `script-src 'self'` Content Security Policy rules (`'unsafe-eval'` disabled).
+- Packaged `file://` renderer origins (`Origin: null` / `file://`) are accepted by the Gateway solely for verified local loopback clients (`isLocalClient: true`) so remote CSRF protections remain enforced.
+- External terminal launching (`apps/desktop/electron/terminal-launcher.ts`) validates target working directories (rejecting `.asar` paths) and spawns host terminals with `shell: false` argument arrays so spaces, quotes, `$`, or backticks in paths never trigger shell interpolation.
 - Managed local Gateway daemon spawns isolate execution via `ELECTRON_RUN_AS_NODE=1`.
 - Screen-capture capabilities require explicit interactive user consent before sharing frames into any agent turn.
 
 ## Related Documentation
 
 - [Desktop OS Install Guides](/getting-started/install/macos)
+- [Execution Sandboxing & Smart Risk Review](/guides/security/sandboxing)
 - [Web Control UI](/user-guide/web-control-ui)
 - [Gateway Architecture & Lifecycle](/user-guide/gateway)

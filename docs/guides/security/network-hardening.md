@@ -23,7 +23,8 @@ Paired remote Node Hosts support SHA-256 certificate pinning cleanly via `corebl
 
 ## Browser Origin (CORS/CSWSH) & Security Headers (CSP)
 
-- **`checkBrowserOrigin`**: Rejects cross-origin WebSocket upgrades (preventing Cross-Site WebSocket Hijacking) with `403 Forbidden` unless the `Origin` matches loopback or `gateway.controlUi.allowedOrigins`.
+- **`checkBrowserOrigin` (`src/gateway/origin-check.ts`)**: Rejects cross-origin requests and WebSocket upgrades with `403 Forbidden` unless the `Origin` matches loopback, `gateway.controlUi.allowedOrigins`, or `local-file` (`Origin: null`, `file://`, or `file:///...`) **strictly when `isLocalClient: true`** for packaged Desktop shells—keeping remote CSRF protection intact.
+- **CORS Preflight on CoreHub & Cory Routes (`src/gateway/microkernel-services.ts`)**: `OPTIONS` preflight requests evaluate `Access-Control-Request-Method` against mutation endpoints, run `checkOrigin()`, and return `Access-Control-Allow-Methods: POST, PATCH, PUT, DELETE, OPTIONS` with `Access-Control-Allow-Headers: Content-Type, Authorization, X-CoreBlow-Scopes` and `Vary: Origin`.
 - **Hardened HTTP Headers (`src/gateway/http-common.ts` & `control-ui.ts`)**: Enforces `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY`, and a strict self-hosted `Content-Security-Policy` (`frame-ancestors 'none'`, zero external script CDNs).
 
 ## Outbound SSRF Protection (`assertSafeA2aUrl`)
