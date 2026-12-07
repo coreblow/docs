@@ -24,15 +24,16 @@ Paired remote Node Hosts support SHA-256 certificate pinning cleanly via `corebl
 ## Browser Origin (CORS/CSWSH) & Security Headers (CSP)
 
 - **`checkBrowserOrigin` (`src/gateway/origin-check.ts`)**: Rejects cross-origin requests and WebSocket upgrades with `403 Forbidden` unless the `Origin` matches loopback, `gateway.controlUi.allowedOrigins`, or `local-file` (`Origin: null`, `file://`, or `file:///...`) **strictly when `isLocalClient: true`** for packaged Desktop shells—keeping remote CSRF protection intact.
-- **CORS Preflight on CoreHub & Cory Routes (`src/gateway/microkernel-services.ts`)**: `OPTIONS` preflight requests evaluate `Access-Control-Request-Method` against mutation endpoints, run `checkOrigin()`, and return `Access-Control-Allow-Methods: POST, PATCH, PUT, DELETE, OPTIONS` with `Access-Control-Allow-Headers: Content-Type, Authorization, X-CoreBlow-Scopes` and `Vary: Origin`.
+- **Authenticated CoreHub & Cory Routes (`src/gateway/microkernel-services.ts`)**: Sensitive read and mutation endpoints (`/api/corehub/auth/*`, `/api/corehub/providers/pools`, `/api/corehub/sessions*`, `/api/corehub/nodes`, `/api/nodes`, `/api/corehub/checkpoints`, `/api/corehub/mcp/servers`, `/api/corehub/pairing`, `/api/corehub/channels`, `/api/corehub/config`, and all `/api/cory/*` routes) enforce scoped Gateway authentication (`operator.read` / `operator.admin`) and browser `Origin` validation without wildcard `*` CORS. `OPTIONS` preflights reflect only validated origins with `Vary: Origin`, and credential/channel state files (`.env` and `channels/config.json`) persist atomically with `0600` permissions.
 - **Hardened HTTP Headers (`src/gateway/http-common.ts` & `control-ui.ts`)**: Enforces `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY`, and a strict self-hosted `Content-Security-Policy` (`frame-ancestors 'none'`, zero external script CDNs).
 
-## Outbound SSRF Protection (`assertSafeA2aUrl`)
+## Outbound SSRF Protection (`assertSafeA2aUrl`, `validateProviderDiscoveryUrl`, `web_fetch`)
 
-Outbound web-fetch and A2A federation tools resolve DNS and block access to private/internal targets (`ASI01` / `ASI08`):
+Outbound web-fetch, provider discovery, and A2A federation paths enforce scheme and address guards (`ASI01` / `ASI08`):
 
-- Non-HTTPS URLs on remote A2A federation endpoints.
-- Loopback (`127.0.0.0/8`, `::1`), cloud metadata / link-local (`169.254.0.0/16`), RFC1918 subnets (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`), IPv6 ULA (`fc00::/7`), `.local`, and `.internal`.
+- Non-HTTPS URLs on remote A2A federation endpoints; non-`http:`/`https:` schemes or embedded `user:pass@` URL credentials on `/api/corehub/auth/models/discover`, `/api/corehub/auth/credentials`, and `web_fetch`.
+- Cloud metadata and link-local ranges (`169.254.0.0/16`, `0.0.0.0/8`, `100.100.100.200`, `[::ffff:169.254.*]`, `fe80::/10`, `fd00:ec2::254`, `metadata.google.internal`, `metadata.goog`) are blocked unconditionally—including across HTTP `301`/`302`/`307`/`308` redirects (`redirect: "manual"` with per-hop re-validation).
+- Loopback (`127.0.0.0/8`, `::1`), RFC1918 subnets (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`), IPv6 ULA (`fc00::/7`), `.local`, and `.internal` are blocked on A2A federation and by default on `web_fetch` (`browserPrivateUrlGuard`, configurable in Desktop Settings), while local provider discovery continues permitting loopback Ollama and local proxies.
 
 ## Transport Rate Limiters & Payload Quotas
 

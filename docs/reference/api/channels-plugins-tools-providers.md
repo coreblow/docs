@@ -185,12 +185,16 @@ Programmatic and HTTP/RPC contracts powering model provider registration, creden
 
 ### Gateway Endpoints & WebSocket RPCs
 
-| Surface | Path / Method | Behavior |
-| :--- | :--- | :--- |
-| WebSocket | `models.list` | Returns discovered models alongside resolved `defaultModel` (`null` if unconfigured) |
-| HTTP `GET` | `/api/corehub/providers/pools` | Lists credential rotation pools with masked API keys (`maskApiKey`) |
-| HTTP `POST`/`DELETE` | `/api/corehub/providers/*` | Adds or removes pooled API credentials cleanly |
-| HTTP `GET` | `/v1/models` | OpenAI-compatible model listing for external SDK integrations |
+| Surface | Path / Method | Scope & Security | Behavior |
+| :--- | :--- | :--- | :--- |
+| WebSocket | `models.list` | `operator.read` | Returns discovered models alongside resolved `defaultModel` (`null` if unconfigured) |
+| HTTP `GET` | `/api/corehub/auth/providers` | `operator.read` + `Origin` check | Returns the canonical `KNOWN_AUTH_PROVIDERS` catalog (12 cloud providers plus `custom` and `ollama`) with masked credential status across CLI, TUI, and Desktop |
+| HTTP `POST` | `/api/corehub/auth/credentials` | `operator.admin` + `Origin` check | Persists cloud API keys (`auth-profiles.json`), 2-field Custom OpenAI-Compatible Endpoints (`models.providers.custom` + atomic `0600` `.env`), or Local Ollama (`OLLAMA_HOST`) with SSRF URL validation |
+| HTTP `POST` | `/api/corehub/auth/models/discover` | `operator.admin` + `Origin` check | Probes Custom OpenAI-Compatible `/models` (or `/v1/models`) and Local Ollama `/api/tags` with `http:`/`https:` scheme, cloud metadata IP, and redirect validation |
+| HTTP `DELETE` | `/api/corehub/auth/credentials/:id` | `operator.admin` + `Origin` check | Removes a synced credential profile (`<provider>:default` or unified entry ID) across canonical stores |
+| HTTP `GET` | `/api/corehub/providers/pools` | `operator.read` + `Origin` check | Lists credential rotation pools with masked API keys (`maskApiKey`) |
+| HTTP `POST`/`DELETE` | `/api/corehub/providers/*` | `operator.admin` + `Origin` check | Adds or removes pooled API credentials cleanly |
+| HTTP `GET` | `/v1/models` | Gateway auth | OpenAI-compatible model listing for external SDK integrations |
 
 ### Core Runtime Contracts (`src/providers/`)
 

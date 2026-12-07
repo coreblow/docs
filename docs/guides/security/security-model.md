@@ -32,7 +32,7 @@ CoreBlow builds zero-trust isolation directly into the Gateway microkernel (`src
 
 ## Trust Zones (`src/security/trust-zones.ts`)
 
-- **Zone `0` (`public`)**: Group chats, unverified webhooks, and external web content; cannot silently mutate private Cory `USER.md` / durable `MEMORY.md` layers or promote EvoLoop skills.
+- **Zone `0` (`public`)**: Group chats, unverified webhooks, and external web content (`zone0`, `public`, `untrusted`, `webhook`); blocked across prompt `remember:`/`ingat:` directives, the `memory_store` tool, and Dialectic User Modeling (`normalizeTrustZone`) from mutating private Cory `USER.md` / durable `MEMORY.md` / `constraint` layers or promoting EvoLoop skills (signals stage to the review proposal queue instead).
 - **Zone `1` (`authenticated`)**: Known paired peers isolated by `dmScope: "per-channel-peer"` with read/write policies bounded by configured tool profiles.
 - **Zone `2` (`operator`)**: Local CLI, authenticated Control UI sessions, and approved nodes permitted to apply config (`operator.admin`), manage checkpoints (`/rollback`), and resolve execution approvals.
 
@@ -45,7 +45,7 @@ CoreBlow builds zero-trust isolation directly into the Gateway microkernel (`src
 
 `GuardrailsEngine` coordinates `ToxicityDetector`, `BiasDetector`, `PIIScanner`, `ContentFilter`, and `SafetyReport` across five enforcement policies (`coding-safe`, `standard`, `strict`, `permissive`, `monitor`):
 
-- **`coding-safe` (Developer & Operator Default)**: Used by default for authenticated operator sessions (`Zone 1`/`Zone 2`) and `AgentLifecycle`. Disables false-positive `profanity`/`spam` content-filter rules, neutralizes technical coding phrases (such as `kill <pid>`, `process.kill`, `pkill`, `sql injection attack`, `attack surface`, `threat model`, and `fork bomb`) before threat matching, and configures `PIIScanner` to skip loopback/RFC1918 IPv4 addresses (`skipPrivateIps`), verify 16-digit card candidates via Luhn checksum (`validateCreditCardLuhn`), and ignore unformatted numeric timestamps/build IDs (`skipUnformattedPhones`).
+- **`coding-safe` (Developer & Operator Default)**: Used by default for authenticated operator sessions (`Zone 1`/`Zone 2`) and `AgentLifecycle`. Disables false-positive `profanity`/`spam` content-filter rules, neutralizes technical coding phrases (such as `kill <pid>`, `process.kill`, `pkill`, `sql injection attack`, `attack surface`, `threat model`, and `fork bomb`) before threat matching, and configures `PIIScanner` (using single-pass offset-based span replacement) to skip loopback/RFC1918 IPv4 addresses (`skipPrivateIps`), verify 16-digit card candidates via Luhn checksum (`validateCreditCardLuhn`), and ignore unformatted numeric timestamps/build IDs (`skipUnformattedPhones`).
 - **`standard` (Public Ingress Default)**: Applied automatically when `trustZone` is `zone0` or `public`, enforcing full toxicity, content-filter, and PII masking controls.
 - **`strict` / `permissive` / `monitor`**: `strict` blocks on toxic content, bias, PII, and content violations; `permissive` masks PII without blocking; `monitor` records findings for audit without blocking or masking.
 
