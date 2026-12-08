@@ -3295,7 +3295,15 @@ export const LOCALIZED_DOCS = {
       ],
       "content": "# Konfigurasi CoreBlow\n\nSeluruh pengaturan inti CoreBlow disimpan secara terstruktur di `~/.coreblow/coreblow.json`, sedangkan rahasia/API key disimpan terpisah di `~/.coreblow/.env` (izin file `0600`) dan `auth-profiles.json`.\n\n## Lokasi File Utama\n\n| File | Fungsi |\n| --- | --- |\n| `~/.coreblow/coreblow.json` | Konfigurasi utama Gateway, model default, provider kustom, saluran, dan kebijakan eksekusi. |\n| `~/.coreblow/.env` | Variabel lingkungan rahasia (`ANTHROPIC_API_KEY`, `XIAOMI_API_KEY`, dll.) dengan izin `0600`. |\n| `~/.coreblow/sessions/` | Riwayat sesi percakapan dan memori SQLite WAL. |\n\n## Contoh Ringkas `coreblow.json`\n\n```json\n{\n  \"gateway\": {\n    \"mode\": \"local\"\n  },\n  \"agents\": {\n    \"defaults\": {\n      \"model\": {\n        \"primary\": \"xiaomi/mimo-v2-flash\"\n      },\n      \"thinkingDefault\": \"medium\"\n    }\n  },\n  \"tools\": {\n    \"exec\": {\n      \"security\": \"allowlist\",\n      \"ask\": \"on-miss\"\n    }\n  }\n}\n```\n\n## Validasi & Kelola dari CLI\n\n```bash\n# Cek lokasi dan validitas file konfigurasi\ncoreblow config file\ncoreblow config validate --json\n\n# Baca atau ubah nilai tertentu secara aman\ncoreblow config get agents.defaults.thinkingDefault\ncoreblow config set agents.defaults.thinkingDefault high\n```\n\n> [!TIP]\n> Gunakan `coreblow setup` atau `coreblow doctor` untuk memperbarui dan memvalidasi konfigurasi tanpa risiko salah sintaks JSON."
     }
-  ]
+  ],
+  "zh": [],
+  "ja": [],
+  "ko": [],
+  "es": [],
+  "pt": [],
+  "de": [],
+  "fr": [],
+  "ar": []
 };
 export const DOCS_CONFIG = {
   "$schema": "https://mintlify.com/docs.json",
@@ -9687,5 +9695,13 @@ export const LOCALIZED_SEARCH_INDEX = {
         "Memeriksa lokasi file konfigurasi, model default, atau thinkingDefault"
       ]
     }
-  ]
+  ],
+  "zh": [],
+  "ja": [],
+  "ko": [],
+  "es": [],
+  "pt": [],
+  "de": [],
+  "fr": [],
+  "ar": []
 };
