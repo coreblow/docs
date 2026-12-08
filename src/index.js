@@ -402,12 +402,6 @@ function renderShell(content, options = {}) {
   const hideToc = Boolean(options.hideToc);
   const title = options.title ? `${options.title} | ${ui.siteName}` : ui.siteName;
   const metaDescription = options.description || DEFAULT_DESCRIPTION;
-  const topLinks = topNav
-    .map(
-      (item) =>
-        `<a class="${isActiveTabRoute(canonicalRoute, item.label) ? "active" : ""}" href="${escapeAttr(localizeRoute(item.route, locale))}">${escapeHtml(translateTabLabel(item.label, locale))}</a>`,
-    )
-    .join("");
   const sidebar = renderSidebar(canonicalRoute, locale);
   const toc = hideToc ? "" : renderToc(options.toc ?? [], locale);
   const alternateLinks = [
@@ -456,24 +450,36 @@ function renderShell(content, options = {}) {
       --bg: #FFFFFF;
       --surface: #FFFFFF;
       --surface-2: #F8F9FA;
-      --surface-3: #F1F3F4;
-      --header-bg: rgba(255, 255, 255, 0.94);
+      --surface-3: #F1F3F5;
+      --header-bg: rgba(255, 255, 255, 0.92);
       --text: #202124;
       --muted: #5F6368;
-      --stone: #5F6368;
-      --line: #DADCE0;
-      --line-soft: rgba(32, 33, 36, 0.08);
-      --line-strong: rgba(32, 33, 36, 0.22);
+      --stone: #6B7280;
+      --line: #E5E7EB;
+      --line-soft: rgba(32, 33, 36, 0.075);
+      --line-strong: rgba(32, 33, 36, 0.20);
       --nav-hover-bg: rgba(32, 33, 36, 0.04);
-      --nav-active-bg: rgba(32, 33, 36, 0.07);
+      --nav-active-bg: rgba(32, 33, 36, 0.065);
       --status-green: #146C37;
       --accent: rgb(251 82 7 / 92%);
       --accent-hover: rgb(224 68 4);
-      --accent-soft: rgb(251 82 7 / 10%);
+      --accent-soft: rgb(251 82 7 / 9%);
       --accent-ink: #FFFFFF;
-      --code: #171C1F;
-      --code-text: #F8FAFC;
-      --shadow: 0 4px 16px rgba(60, 64, 67, 0.08);
+      --code: #F6F8FA;
+      --code-header-bg: #EFF2F5;
+      --code-border: rgba(32, 33, 36, 0.09);
+      --code-text: #1F2328;
+      --code-muted: #57606A;
+      --copy-bg: #FFFFFF;
+      --copy-border: rgba(32, 33, 36, 0.14);
+      --copy-text: #24292F;
+      --tok-c: #6E7781;
+      --tok-s: #116329;
+      --tok-k: #0550AE;
+      --tok-n: #953800;
+      --tok-f: #6639BA;
+      --tok-v: #9A3412;
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
       --scrollbar-thumb: #BDC1C6;
       --scrollbar-track: #F1F3F4;
       --font-display: "Plus Jakarta Sans", Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -482,15 +488,15 @@ function renderShell(content, options = {}) {
     }
     :root[data-theme="dark"] {
       color-scheme: dark;
-      --bg: #0F1418;
-      --surface: #151B20;
-      --surface-2: #1B2228;
-      --surface-3: #242D35;
-      --header-bg: rgba(15, 20, 24, 0.92);
+      --bg: #0C0E10;
+      --surface: #131619;
+      --surface-2: #171B1F;
+      --surface-3: #20262C;
+      --header-bg: rgba(12, 14, 16, 0.90);
       --text: #F1F5F9;
       --muted: #94A3B8;
       --stone: #94A3B8;
-      --line: #2B343D;
+      --line: #262E37;
       --line-soft: rgba(255, 255, 255, 0.08);
       --line-strong: rgba(241, 245, 249, 0.22);
       --nav-hover-bg: rgba(241, 245, 249, 0.05);
@@ -498,10 +504,22 @@ function renderShell(content, options = {}) {
       --status-green: #22C55E;
       --accent: rgb(251 82 7 / 92%);
       --accent-hover: rgb(255 112 46);
-      --accent-soft: rgb(251 82 7 / 16%);
+      --accent-soft: rgb(251 82 7 / 15%);
       --accent-ink: #FFFFFF;
-      --code: #0A0E12;
+      --code: #0D1115;
+      --code-header-bg: #131920;
+      --code-border: rgba(255, 255, 255, 0.08);
       --code-text: #F1F5F9;
+      --code-muted: #94A3B8;
+      --copy-bg: rgba(255, 255, 255, 0.06);
+      --copy-border: rgba(255, 255, 255, 0.14);
+      --copy-text: #E2E8F0;
+      --tok-c: #94A3B8;
+      --tok-s: #86EFAC;
+      --tok-k: #93C5FD;
+      --tok-n: #FCD34D;
+      --tok-f: #C4B5FD;
+      --tok-v: #FDBA74;
       --shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
       --scrollbar-thumb: #475569;
       --scrollbar-track: #1B2228;
@@ -543,17 +561,18 @@ function renderShell(content, options = {}) {
       margin: 0 auto;
     }
     .topbar {
-      display: flex;
-      justify-content: space-between;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(240px, 420px) minmax(0, 1fr);
       gap: 16px;
       align-items: center;
-      min-height: 62px;
+      min-height: 56px;
     }
     .brand-wrap {
       display: flex;
       align-items: center;
       gap: 10px;
       min-width: 0;
+      justify-self: start;
     }
     .brand {
       display: inline-flex;
@@ -562,34 +581,35 @@ function renderShell(content, options = {}) {
       text-decoration: none;
       font-family: var(--font-display);
       font-weight: 700;
-      font-size: 18px;
+      font-size: 17px;
       letter-spacing: -0.02em;
       white-space: nowrap;
     }
     .mark {
       display: grid;
       place-items: center;
-      width: 30px;
-      height: 30px;
+      width: 28px;
+      height: 28px;
       flex-shrink: 0;
     }
     .brand-pill {
       font-size: 11px;
       font-weight: 600;
       color: var(--muted);
-      background: var(--surface-3);
-      padding: 2px 8px;
-      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--line-soft);
+      padding: 2px 7px;
+      border-radius: 6px;
     }
     .drawer-toggle {
       display: none;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      min-height: 36px;
-      padding: 0 12px;
+      min-height: 34px;
+      padding: 0 11px;
       border: 1px solid var(--line);
-      border-radius: 999px;
+      border-radius: 8px;
       background: var(--surface);
       color: var(--text);
       font: inherit;
@@ -600,20 +620,22 @@ function renderShell(content, options = {}) {
     .top-actions {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-shrink: 0;
+      justify-self: end;
     }
     .search-trigger {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      min-width: 240px;
-      min-height: 38px;
+      width: 100%;
+      min-width: 0;
+      min-height: 36px;
       border: 1px solid var(--line);
-      border-radius: 999px;
+      border-radius: 9px;
       background: var(--surface-2);
       color: var(--muted);
-      padding: 0 10px 0 14px;
+      padding: 0 9px 0 12px;
       font: inherit;
       font-size: 13.5px;
       cursor: pointer;
@@ -632,22 +654,23 @@ function renderShell(content, options = {}) {
     .kbd {
       margin-left: auto;
       border: 1px solid var(--line);
-      border-radius: 999px;
+      border-radius: 6px;
       background: var(--surface);
       color: var(--muted);
-      padding: 2px 8px;
+      padding: 1px 6px;
+      font-family: var(--font-mono);
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 600;
       flex-shrink: 0;
     }
     .theme-toggle {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-height: 36px;
-      padding: 0 14px;
+      min-height: 34px;
+      padding: 0 12px;
       border: 1px solid var(--line);
-      border-radius: 999px;
+      border-radius: 8px;
       background: var(--surface);
       color: var(--text);
       font: inherit;
@@ -660,45 +683,18 @@ function renderShell(content, options = {}) {
     .external-nav {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 2px;
       color: var(--muted);
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 500;
     }
     .external-nav a {
       text-decoration: none;
-      padding: 6px 10px;
-      border-radius: 999px;
+      padding: 6px 9px;
+      border-radius: 8px;
     }
     .external-nav a:hover {
-      background: var(--surface-3);
-      color: var(--text);
-    }
-    .product-nav {
-      display: flex;
-      gap: 4px;
-      overflow-x: auto;
-      padding: 6px 0 10px;
-      border-top: 1px solid var(--line-soft);
-      scrollbar-width: none;
-    }
-    .product-nav::-webkit-scrollbar { display: none; }
-    .product-nav a {
-      flex: 0 0 auto;
-      border-radius: 999px;
-      color: var(--muted);
-      padding: 6px 14px;
-      text-decoration: none;
-      font-size: 13.5px;
-      font-weight: 600;
-      transition: background-color 120ms ease, color 120ms ease;
-    }
-    .product-nav a:hover {
       background: var(--nav-hover-bg);
-      color: var(--text);
-    }
-    .product-nav a.active {
-      background: var(--nav-active-bg);
       color: var(--text);
     }
     .shell { width: min(1400px, calc(100% - 32px)); margin: 0 auto; }
@@ -710,9 +706,9 @@ function renderShell(content, options = {}) {
     }
     .sidebar {
       position: sticky;
-      top: 122px;
+      top: 76px;
       align-self: start;
-      max-height: calc(100vh - 140px);
+      max-height: calc(100vh - 92px);
       overflow: auto;
       padding-right: 16px;
       border-right: 1px solid var(--line-soft);
@@ -738,8 +734,8 @@ function renderShell(content, options = {}) {
     .sidebar-mobile-ext a {
       display: inline-flex;
       align-items: center;
-      padding: 5px 12px;
-      border-radius: 999px;
+      padding: 5px 11px;
+      border-radius: 8px;
       background: var(--surface-2);
       border: 1px solid var(--line);
       font-size: 12.5px;
@@ -797,9 +793,9 @@ function renderShell(content, options = {}) {
     .sidebar-subgroup summary::-webkit-details-marker { display: none; }
     .toc {
       position: sticky;
-      top: 122px;
+      top: 76px;
       align-self: start;
-      max-height: calc(100vh - 140px);
+      max-height: calc(100vh - 92px);
       overflow: auto;
       color: var(--muted);
       font-size: 13px;
@@ -828,6 +824,12 @@ function renderShell(content, options = {}) {
       background: var(--nav-active-bg);
       color: var(--text);
       font-weight: 600;
+    }
+    .home-shell {
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 4px 8px 28px;
     }
     .content {
       min-width: 0;
@@ -871,7 +873,7 @@ function renderShell(content, options = {}) {
       min-height: 30px;
       padding: 0 11px;
       border: 1px solid var(--line);
-      border-radius: 999px;
+      border-radius: 8px;
       background: var(--surface);
       color: var(--muted);
       font: inherit;
@@ -934,12 +936,12 @@ function renderShell(content, options = {}) {
       text-decoration: none;
     }
     .mobile-toc-list a:hover { background: var(--surface); color: var(--accent); }
-    .hero { padding: 12px 0 28px; }
+    .hero { padding: 8px 0 24px; }
     .eyebrow {
       display: inline-flex;
-      margin: 0 0 14px;
-      padding: 4px 12px;
-      border-radius: 999px;
+      margin: 0 0 12px;
+      padding: 4px 10px;
+      border-radius: 8px;
       background: var(--accent-soft);
       color: var(--accent);
       font-size: 12px;
@@ -948,65 +950,28 @@ function renderShell(content, options = {}) {
       text-transform: uppercase;
     }
     .hero h1 {
-      margin: 0 0 14px;
+      margin: 0 0 12px;
       font-family: var(--font-display);
-      font-size: clamp(2rem, 3.8vw, 2.85rem);
-      line-height: 1.1;
+      font-size: clamp(2rem, 3.6vw, 2.7rem);
+      line-height: 1.12;
       letter-spacing: -0.025em;
       font-weight: 700;
     }
-    .lead { max-width: 680px; margin: 0; color: var(--muted); font-size: 17px; line-height: 1.6; }
-    .home-search-pill {
-      margin-top: 22px;
-      max-width: 560px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 10px 8px 18px;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      background: var(--surface);
-      box-shadow: var(--shadow);
-      cursor: pointer;
-      color: var(--muted);
-      font: inherit;
-      font-size: 15px;
-      width: 100%;
-      text-align: left;
-    }
-    .home-search-pill:hover { border-color: var(--accent); }
-    .home-search-placeholder {
-      flex: 1;
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .home-search-pill .pill-go {
-      margin-left: auto;
-      padding: 7px 14px;
-      border-radius: 999px;
-      background: var(--accent);
-      color: var(--accent-ink);
-      font-size: 13px;
-      font-weight: 600;
-      flex-shrink: 0;
-      white-space: nowrap;
-    }
+    .lead { max-width: 680px; margin: 0; color: var(--muted); font-size: 16.5px; line-height: 1.62; }
     .home-install {
-      margin-top: 20px;
-      max-width: 560px;
+      margin-top: 14px;
+      max-width: none;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 10px 12px 10px 16px;
-      border-radius: 14px;
+      padding: 10px 12px 10px 14px;
+      border-radius: 10px;
       background: var(--code);
       color: var(--code-text);
       font-family: var(--font-mono);
       font-size: 13px;
-      border: 1px solid var(--line-soft);
+      border: 1px solid var(--code-border);
     }
     .home-install code {
       overflow-x: auto;
@@ -1022,24 +987,24 @@ function renderShell(content, options = {}) {
     .search input {
       flex: 1;
       min-width: 0;
-      min-height: 44px;
+      min-height: 42px;
       border: 1px solid var(--line);
-      border-radius: 999px;
+      border-radius: 10px;
       background: var(--surface);
       color: var(--text);
-      padding: 0 18px;
+      padding: 0 14px;
       font: inherit;
     }
     .button {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-height: 42px;
+      min-height: 40px;
       border: 1px solid var(--accent);
-      border-radius: 999px;
+      border-radius: 10px;
       background: var(--accent);
       color: var(--accent-ink);
-      padding: 0 22px;
+      padding: 0 18px;
       font-size: 14px;
       font-weight: 600;
       text-decoration: none;
@@ -1053,6 +1018,7 @@ function renderShell(content, options = {}) {
       font-family: var(--font-display);
       font-size: 18px;
       font-weight: 700;
+      letter-spacing: -0.015em;
       color: var(--text);
     }
     .cards {
@@ -1060,10 +1026,17 @@ function renderShell(content, options = {}) {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 14px;
     }
+    .cards.is-hairline {
+      gap: 1px;
+      background: var(--line);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+    }
     .card {
-      border: 1px solid var(--line-soft);
-      border-radius: 18px;
-      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
       padding: 20px 22px;
       text-decoration: none;
       display: flex;
@@ -1073,17 +1046,47 @@ function renderShell(content, options = {}) {
     }
     .card:hover {
       border-color: var(--line-strong);
-      background: var(--nav-hover-bg);
+      background: var(--surface-2);
+    }
+    .cards.is-hairline .card {
+      border: 0;
+      border-radius: 0;
+      flex-direction: row;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 20px 22px;
+    }
+    .cards.is-hairline .card:hover {
+      background: var(--surface-2);
+    }
+    .card-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--accent);
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .card-body {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
     }
     .card.is-highlight {
       background: var(--surface);
       border-color: var(--line);
     }
-    .card h3 { margin: 0; font-family: var(--font-display); font-size: 17px; font-weight: 700; }
-    .card p { margin: 0; color: var(--muted); line-height: 1.5; font-size: 14px; }
+    .card h3 { margin: 0; font-family: var(--font-display); font-size: 16px; font-weight: 700; }
+    .card p { margin: 0; color: var(--muted); line-height: 1.5; font-size: 13.5px; }
     .area-links {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 10px;
     }
     .area-link {
@@ -1091,10 +1094,10 @@ function renderShell(content, options = {}) {
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 14px 18px;
-      border-radius: 14px;
-      border: 1px solid var(--line-soft);
-      background: var(--surface-2);
+      padding: 13px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface);
       text-decoration: none;
       font-size: 14px;
       font-weight: 600;
@@ -1103,7 +1106,7 @@ function renderShell(content, options = {}) {
     }
     .area-link:hover {
       border-color: var(--line-strong);
-      background: var(--nav-hover-bg);
+      background: var(--surface-2);
       color: var(--text);
     }
     .doc-body { line-height: 1.72; font-size: 16px; }
@@ -1112,7 +1115,7 @@ function renderShell(content, options = {}) {
       line-height: 1.25;
       margin: 30px 0 12px;
       letter-spacing: -0.015em;
-      scroll-margin-top: 132px;
+      scroll-margin-top: 84px;
       display: flex;
       align-items: baseline;
       gap: 8px;
@@ -1152,55 +1155,59 @@ function renderShell(content, options = {}) {
     .code-block {
       position: relative;
       margin: 18px 0;
-      border-radius: 16px;
+      border-radius: 12px;
       background: var(--code);
-      border: 1px solid var(--line-soft);
+      border: 1px solid var(--code-border);
       overflow: hidden;
     }
     .code-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 8px 14px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      color: #94A3B8;
+      padding: 7px 12px;
+      background: var(--code-header-bg);
+      border-bottom: 1px solid var(--code-border);
+      color: var(--code-muted);
       font-size: 12px;
       font-family: var(--font-mono);
     }
     .copy-btn {
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.06);
-      color: #F1F5F9;
-      padding: 3px 11px;
+      border: 1px solid var(--copy-border);
+      border-radius: 8px;
+      background: var(--copy-bg);
+      color: var(--copy-text);
+      padding: 3px 10px;
       font: inherit;
       font-size: 11px;
       font-weight: 600;
       cursor: pointer;
+      flex-shrink: 0;
+      transition: border-color 140ms ease, color 140ms ease;
     }
-    .copy-btn:hover { border-color: var(--accent); color: var(--accent-hover); }
+    .copy-btn:hover { border-color: var(--line-strong); color: var(--text); }
     .doc-body pre {
       margin: 0;
       overflow-x: auto;
       background: var(--code);
       color: var(--code-text);
-      padding: 16px 18px;
+      padding: 15px 16px;
       line-height: 1.55;
-      scrollbar-color: #475569 #0D1114;
+      font-size: 13.5px;
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
       scrollbar-width: thin;
     }
     .doc-body pre code { background: transparent; padding: 0; color: inherit; }
-    .tok-c { color: #94A3B8; font-style: italic; }
-    .tok-s { color: #86EFAC; }
-    .tok-k { color: #93C5FD; }
-    .tok-n { color: #FCD34D; }
-    .tok-f { color: #C4B5FD; }
-    .tok-v { color: #FDBA74; }
+    .tok-c { color: var(--tok-c); font-style: italic; }
+    .tok-s { color: var(--tok-s); }
+    .tok-k { color: var(--tok-k); }
+    .tok-n { color: var(--tok-n); }
+    .tok-f { color: var(--tok-f); }
+    .tok-v { color: var(--tok-v); }
     .doc-body blockquote {
       margin: 18px 0;
       border-left: 4px solid var(--accent);
       background: var(--surface-2);
-      border-radius: 0 12px 12px 0;
+      border-radius: 0 10px 10px 0;
       padding: 12px 16px;
       color: var(--muted);
     }
@@ -1208,7 +1215,7 @@ function renderShell(content, options = {}) {
       margin: 18px 0;
       border: 1px solid var(--line-soft);
       border-left: 4px solid var(--accent);
-      border-radius: 14px;
+      border-radius: 12px;
       background: var(--surface-2);
       padding: 14px 18px;
     }
@@ -1237,7 +1244,7 @@ function renderShell(content, options = {}) {
       max-inline-size: 100%;
       overflow-x: auto;
       border: 1px solid var(--line);
-      border-radius: 14px;
+      border-radius: 12px;
       scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
       scrollbar-width: thin;
     }
@@ -1266,8 +1273,8 @@ function renderShell(content, options = {}) {
     .doc-feedback {
       margin-top: 36px;
       padding: 16px 18px;
-      border-radius: 14px;
-      border: 1px solid var(--line-soft);
+      border-radius: 12px;
+      border: 1px solid var(--line);
       background: var(--surface-2);
       display: flex;
       align-items: center;
@@ -1286,7 +1293,7 @@ function renderShell(content, options = {}) {
     .feedback-btn {
       min-height: 30px;
       padding: 0 12px;
-      border-radius: 999px;
+      border-radius: 8px;
       border: 1px solid var(--line);
       background: var(--surface);
       color: var(--text);
@@ -1326,7 +1333,7 @@ function renderShell(content, options = {}) {
       flex-direction: column;
       gap: 4px;
       padding: 16px 18px;
-      border-radius: 16px;
+      border-radius: 12px;
       border: 1px solid var(--line);
       background: var(--surface);
       text-decoration: none;
@@ -1357,7 +1364,7 @@ function renderShell(content, options = {}) {
       margin: 56px auto auto;
       padding: 0;
       border: 1px solid var(--line);
-      border-radius: 20px;
+      border-radius: 14px;
       background: var(--surface);
       color: var(--text);
       box-shadow: var(--shadow);
@@ -1392,7 +1399,7 @@ function renderShell(content, options = {}) {
     }
     .command-close-btn {
       border: 1px solid var(--line);
-      border-radius: 999px;
+      border-radius: 8px;
       background: var(--surface-2);
       color: var(--muted);
       padding: 4px 10px;
@@ -1417,10 +1424,10 @@ function renderShell(content, options = {}) {
     }
     .command-chip {
       border: 1px solid var(--line);
-      border-radius: 999px;
+      border-radius: 8px;
       background: var(--surface-2);
       color: var(--text);
-      padding: 5px 12px;
+      padding: 5px 11px;
       font: inherit;
       font-size: 12.5px;
       font-weight: 600;
@@ -1433,7 +1440,7 @@ function renderShell(content, options = {}) {
     }
     .command-result {
       display: block;
-      border-radius: 12px;
+      border-radius: 10px;
       padding: 11px 14px;
       text-decoration: none;
     }
@@ -1469,33 +1476,32 @@ function renderShell(content, options = {}) {
       .toc { display: none; }
       .mobile-toc { display: block; }
     }
+    @media (max-width: 1080px) {
+      .topbar { grid-template-columns: auto minmax(160px, 1fr) auto; }
+    }
     @media (max-width: 820px) {
       .drawer-toggle { display: inline-flex; padding: 0 10px; min-height: 34px; font-size: 12.5px; }
       .external-nav { display: none; }
       .brand-pill { display: none; }
       .brand { font-size: 16px; gap: 8px; }
       .brand-wrap { gap: 8px; }
-      .topbar { min-height: 56px; gap: 8px; }
+      .topbar { display: flex; justify-content: space-between; min-height: 54px; gap: 8px; }
       .top-actions { gap: 6px; }
-      .product-nav {
-        padding-right: 20px;
-        -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent 100%);
-        mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent 100%);
-      }
       .search-trigger {
-        min-width: 36px;
-        width: 36px;
-        min-height: 36px;
-        height: 36px;
+        margin-left: auto;
+        min-width: 34px;
+        width: 34px;
+        min-height: 34px;
+        height: 34px;
         padding: 0;
+        border-radius: 8px;
         justify-content: center;
       }
       .search-trigger-label,
       .search-trigger .kbd { display: none; }
       .theme-toggle { min-height: 34px; padding: 0 10px; font-size: 12.5px; }
       .layout { grid-template-columns: minmax(0, 1fr); padding-top: 20px; }
-      .home-search-pill { padding: 6px 8px 6px 14px; font-size: 14px; }
-      .home-search-pill .pill-go { padding: 6px 12px; font-size: 12px; }
+      .home-shell { padding: 4px 0 24px; }
       .sidebar {
         position: fixed;
         top: 0;
@@ -1513,12 +1519,9 @@ function renderShell(content, options = {}) {
       .sidebar.open { transform: translateX(0); }
       .sidebar-header { display: flex; }
       .sidebar-mobile-ext { display: flex; }
-      .cards, .doc-pager { grid-template-columns: minmax(0, 1fr); }
+      .cards, .cards.is-hairline, .doc-pager { grid-template-columns: minmax(0, 1fr); }
       .pager-link.is-next { grid-column: 1; text-align: left; }
       .search { flex-direction: column; }
-      .product-nav { display: none; }
-      .sidebar-mobile-tabs { display: flex; }
-      .timeline { grid-template-columns: minmax(0, 1fr); }
       .integrations-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     /* Upgraded Layout, Language Switcher, Split Actions, Sidebar Accordion, Timeline, Tabs & Diagram */
@@ -1531,9 +1534,9 @@ function renderShell(content, options = {}) {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      min-height: 36px;
-      padding: 0 11px;
-      border-radius: 999px;
+      min-height: 34px;
+      padding: 0 10px;
+      border-radius: 8px;
       border: 1px solid var(--line);
       background: var(--surface);
       color: var(--text);
@@ -1549,7 +1552,7 @@ function renderShell(content, options = {}) {
       top: calc(100% + 6px);
       min-width: 188px;
       padding: 6px;
-      border-radius: 14px;
+      border-radius: 12px;
       border: 1px solid var(--line);
       background: var(--surface);
       box-shadow: var(--shadow);
@@ -1565,7 +1568,7 @@ function renderShell(content, options = {}) {
       justify-content: space-between;
       gap: 10px;
       padding: 8px 10px;
-      border-radius: 9px;
+      border-radius: 8px;
       color: var(--text);
       text-decoration: none;
       font-size: 13px;
@@ -1574,22 +1577,39 @@ function renderShell(content, options = {}) {
     .lang-option:hover { background: var(--nav-hover-bg); color: var(--text); }
     .lang-option.is-active { background: var(--nav-active-bg); color: var(--text); font-weight: 600; }
     .lang-code { font-family: var(--font-mono); font-size: 11px; opacity: 0.75; }
-    .sidebar-mobile-tabs {
-      display: none;
+    .sidebar-sections {
+      display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 2px;
       margin-bottom: 16px;
       padding-bottom: 14px;
       border-bottom: 1px solid var(--line-soft);
     }
-    .sidebar-mobile-tabs-label {
-      padding: 0 10px 4px;
+    .sidebar-sections-label {
+      padding: 0 10px 6px;
       font-size: 11px;
       letter-spacing: 0.07em;
       text-transform: uppercase;
       font-weight: 700;
       color: var(--stone);
     }
+    .sidebar-sections a {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .sidebar-sections a svg { flex-shrink: 0; opacity: 0.76; }
+    .sidebar-sections a.active {
+      background: var(--nav-active-bg);
+      color: var(--text);
+      font-weight: 600;
+    }
+    .sidebar-sections a.active svg { color: var(--accent); opacity: 1; }
     .sidebar-group-details { margin-bottom: 14px; }
     .sidebar-group-details > summary {
       display: flex;
@@ -1627,7 +1647,7 @@ function renderShell(content, options = {}) {
       top: calc(100% + 6px);
       min-width: 205px;
       padding: 6px;
-      border-radius: 14px;
+      border-radius: 12px;
       border: 1px solid var(--line);
       background: var(--surface);
       box-shadow: var(--shadow);
@@ -1645,7 +1665,7 @@ function renderShell(content, options = {}) {
       width: 100%;
       padding: 8px 10px;
       border: 0;
-      border-radius: 9px;
+      border-radius: 8px;
       background: transparent;
       color: var(--text);
       font: inherit;
@@ -1661,8 +1681,8 @@ function renderShell(content, options = {}) {
       align-items: center;
       gap: 8px;
       margin: 0 0 14px;
-      padding: 5px 14px;
-      border-radius: 999px;
+      padding: 5px 12px;
+      border-radius: 8px;
       background: var(--surface);
       border: 1px solid var(--line);
       color: var(--text);
@@ -1671,7 +1691,7 @@ function renderShell(content, options = {}) {
       text-decoration: none;
       transition: border-color 140ms ease, background-color 140ms ease;
     }
-    .release-pill:hover { border-color: var(--line-strong); background: var(--nav-hover-bg); }
+    .release-pill:hover { border-color: var(--line-strong); background: var(--surface-2); }
     .release-pill-dot {
       width: 7px;
       height: 7px;
@@ -1681,26 +1701,25 @@ function renderShell(content, options = {}) {
     }
     .code-tabs {
       margin: 18px 0;
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      background: var(--surface-2);
+      border: 1px solid var(--code-border);
+      border-radius: 12px;
+      background: var(--code);
       overflow: hidden;
     }
-    .hero .code-tabs { max-width: 640px; margin-top: 20px; }
     .code-tabs-bar {
       display: flex;
       flex-wrap: wrap;
       gap: 4px;
-      padding: 8px 10px;
-      border-bottom: 1px solid var(--line-soft);
-      background: var(--surface-2);
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--code-border);
+      background: var(--code-header-bg);
     }
     .code-tab-btn {
       border: 1px solid transparent;
-      border-radius: 999px;
+      border-radius: 8px;
       background: transparent;
       color: var(--muted);
-      padding: 5px 12px;
+      padding: 5px 11px;
       font: inherit;
       font-size: 12.5px;
       font-weight: 600;
@@ -1717,19 +1736,30 @@ function renderShell(content, options = {}) {
     .code-tab-panel .code-block { margin: 0; border: 0; border-radius: 0; }
     .code-tab-panel .home-install { margin: 0; max-width: none; border: 0; border-radius: 0; }
     .timeline {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
-      margin-top: 10px;
-    }
-    .timeline-step {
-      border: 1px solid var(--line-soft);
-      border-radius: 18px;
-      background: var(--surface-2);
-      padding: 18px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 0;
+      margin-top: 14px;
+    }
+    .timeline-step {
+      position: relative;
+      display: grid;
+      grid-template-columns: 30px minmax(0, 1fr);
+      gap: 16px;
+      padding: 0 0 24px;
+    }
+    .timeline-step:last-child { padding-bottom: 4px; }
+    .timeline-rail {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .timeline-step:not(:last-child) .timeline-rail::after {
+      content: "";
+      flex: 1;
+      width: 1px;
+      background: var(--line);
+      margin-top: 8px;
     }
     .timeline-num {
       display: inline-flex;
@@ -1738,25 +1768,25 @@ function renderShell(content, options = {}) {
       width: 26px;
       height: 26px;
       border-radius: 999px;
-      background: var(--accent);
-      color: var(--accent-ink);
-      font-family: var(--font-display);
-      font-size: 13px;
-      font-weight: 800;
-    }
-    .timeline-step h3 { margin: 2px 0 0; font-family: var(--font-display); font-size: 15.5px; font-weight: 700; }
-    .timeline-step p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
-    .timeline-cmd {
-      margin-top: auto;
-      padding: 8px 10px;
-      border-radius: 10px;
-      background: var(--code);
-      color: var(--code-text);
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
       font-family: var(--font-mono);
       font-size: 12px;
-      overflow-x: auto;
-      white-space: nowrap;
+      font-weight: 700;
+      flex-shrink: 0;
     }
+    .timeline-body {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-top: 2px;
+    }
+    .timeline-step h3 { margin: 0; font-family: var(--font-display); font-size: 16px; font-weight: 700; }
+    .timeline-step p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
+    .timeline-body .code-tabs { margin: 6px 0 0; }
+    .timeline-body .home-install { margin: 6px 0 0; }
     .integrations-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1766,35 +1796,33 @@ function renderShell(content, options = {}) {
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 12px 14px;
-      border-radius: 14px;
-      border: 1px solid var(--line-soft);
-      background: var(--surface-2);
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface);
       text-decoration: none;
       color: var(--text);
       font-size: 13.5px;
       font-weight: 600;
       transition: border-color 140ms ease, background-color 140ms ease;
     }
-    .integration-tile:hover { border-color: var(--line-strong); background: var(--nav-hover-bg); color: var(--text); }
+    .integration-tile:hover { border-color: var(--line-strong); background: var(--surface-2); color: var(--text); }
     .integration-badge {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 28px;
-      height: 28px;
+      width: 32px;
+      height: 32px;
       border-radius: 8px;
-      background: var(--accent-soft);
+      border: 1px solid var(--line-soft);
+      background: var(--surface-2);
       color: var(--accent);
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 800;
       flex-shrink: 0;
     }
     .arch-card {
       border: 1px solid var(--line);
-      border-radius: 18px;
-      background: var(--surface-2);
+      border-radius: 12px;
+      background: var(--surface);
       padding: 16px 18px;
     }
     .arch-card-head {
@@ -1811,7 +1839,7 @@ function renderShell(content, options = {}) {
       width: min(980px, calc(100vw - 32px));
       padding: 20px;
       border: 1px solid var(--line);
-      border-radius: 20px;
+      border-radius: 16px;
       background: var(--surface);
       color: var(--text);
       box-shadow: var(--shadow);
@@ -1821,7 +1849,7 @@ function renderShell(content, options = {}) {
     .doc-accordion {
       margin: 16px 0;
       border: 1px solid var(--line);
-      border-radius: 14px;
+      border-radius: 12px;
       background: var(--surface-2);
       overflow: hidden;
     }
@@ -1846,7 +1874,7 @@ function renderShell(content, options = {}) {
       gap: 10px;
       margin: 0 0 18px;
       padding: 10px 14px;
-      border-radius: 12px;
+      border-radius: 10px;
       border: 1px solid rgb(251 82 7 / 28%);
       background: var(--accent-soft);
       color: var(--text);
@@ -1863,18 +1891,18 @@ function renderShell(content, options = {}) {
           <button class="drawer-toggle" type="button" data-toggle-sidebar aria-label="${escapeAttr(ui.menu)}">${escapeHtml(ui.menu)}</button>
           <a class="brand" href="${escapeAttr(localizeRoute("/", locale))}">
             <span class="mark" aria-hidden="true">
-              <img src="/assets/coreblow-vortex.png" width="28" height="28" alt="" style="display:block;object-fit:contain;" />
+              <img src="/assets/coreblow-vortex.png" width="26" height="26" alt="" style="display:block;object-fit:contain;" />
             </span>
             <span>${escapeHtml(ui.siteName)}</span>
           </a>
           <span class="brand-pill">${escapeHtml(ui.versionBadge)}</span>
         </div>
+        <button class="search-trigger" type="button" data-open-search aria-label="${escapeAttr(ui.searchDocs)}">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span class="search-trigger-label">${escapeHtml(ui.searchDocs)}</span>
+          <span class="kbd">⌘K</span>
+        </button>
         <div class="top-actions">
-          <button class="search-trigger" type="button" data-open-search aria-label="${escapeAttr(ui.searchDocs)}">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <span class="search-trigger-label">${escapeHtml(ui.searchDocs)}</span>
-            <span class="kbd">⌘K</span>
-          </button>
           <nav class="external-nav" aria-label="External navigation">
             <a href="https://coreblow.com">${escapeHtml(ui.website)}</a>
             <a href="https://coreblow.com/corehub">${escapeHtml(ui.corehub)}</a>
@@ -1892,9 +1920,6 @@ function renderShell(content, options = {}) {
           <button class="theme-toggle" type="button" data-theme-toggle data-label-dark="${escapeAttr(ui.themeDark)}" data-label-light="${escapeAttr(ui.themeLight)}" aria-label="${escapeAttr(ui.toggleThemeAria)}">${escapeHtml(ui.themeDark)}</button>
         </div>
       </div>
-      <nav class="product-nav" aria-label="Documentation navigation">
-        ${topLinks}
-      </nav>
     </div>
   </header>
   <div class="drawer-backdrop" data-close-sidebar></div>
@@ -2416,6 +2441,27 @@ function renderArchitectureSvg() {
   </svg>`;
 }
 
+function svgIcon(size, innerPaths) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${innerPaths}</svg>`;
+}
+
+const SECTION_ICONS = {
+  "Getting Started": svgIcon(15, '<circle cx="12" cy="12" r="9"/><polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5"/>'),
+  "User Guide": svgIcon(15, '<path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/>'),
+  Guides: svgIcon(15, '<polygon points="12 3 2 8 12 13 22 8 12 3"/><polyline points="2 13 12 18 22 13"/><polyline points="2 17.5 12 22.5 22 17.5"/>'),
+  Integrations: svgIcon(15, '<path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a6 6 0 0 1-12 0V8Z"/>'),
+  CLI: svgIcon(15, '<polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>'),
+  "Developer Guide": svgIcon(15, '<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>'),
+  Reference: svgIcon(15, '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>'),
+};
+
+const FEATURED_ICONS = {
+  "/getting-started/quickstart": svgIcon(18, '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>'),
+  "/getting-started": svgIcon(18, '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>'),
+  "/cli": svgIcon(18, '<rect x="3" y="4" width="18" height="16" rx="2"/><polyline points="7 10 10 13 7 16"/><line x1="12" y1="16" x2="16" y2="16"/>'),
+  "/user-guide/gateway": svgIcon(18, '<rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/><circle cx="6" cy="6.5" r="1"/><circle cx="6" cy="17.5" r="1"/>'),
+};
+
 function renderHome(locale = "en") {
   const ui = tUi(locale);
   const loc = (r) => localizeRoute(r, locale);
@@ -2428,19 +2474,19 @@ function renderHome(locale = "en") {
   const featured = featuredRoutes
     .map((r) => {
       const resolved = resolveDocForLocale(r, locale);
-      return resolved?.doc ? { ...resolved.doc, route: loc(r) } : null;
+      return resolved?.doc ? { ...resolved.doc, route: loc(r), canonicalRoute: r } : null;
     })
     .filter(Boolean);
 
   const integrationTiles = [
-    { code: "TG", label: "Telegram", href: "/integrations/channels/telegram" },
-    { code: "DC", label: "Discord", href: "/integrations/channels/discord" },
-    { code: "SL", label: "Slack", href: "/integrations/channels/slack" },
-    { code: "WA", label: "WhatsApp", href: "/integrations/channels/whatsapp" },
-    { code: "AI", label: "43+ Providers", href: "/integrations/providers" },
-    { code: "OL", label: "Ollama / Local", href: "/integrations/providers" },
-    { code: "MX", label: "Matrix & Teams", href: "/integrations/channels/matrix" },
-    { code: "PL", label: "Plugins & MCP", href: "/integrations/plugins" },
+    { icon: svgIcon(17, '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>'), label: "Telegram", href: "/integrations/channels/telegram" },
+    { icon: svgIcon(17, '<rect x="2" y="6" width="20" height="12" rx="4"/><circle cx="9" cy="12" r="1.3"/><circle cx="15" cy="12" r="1.3"/><path d="M7.5 16c1.5-1 7.5-1 9 0"/>'), label: "Discord", href: "/integrations/channels/discord" },
+    { icon: svgIcon(17, '<line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/>'), label: "Slack", href: "/integrations/channels/slack" },
+    { icon: svgIcon(17, '<path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 20.5l1.7-5.5A8.4 8.4 0 1 1 21 11.5Z"/><path d="M9.5 9.5c.6 1.8 2.2 3.4 4 4"/>'), label: "WhatsApp", href: "/integrations/channels/whatsapp" },
+    { icon: svgIcon(17, '<path d="m12 3 1.9 4.8L18.7 9.7l-4.8 1.9L12 16.4l-1.9-4.8L5.3 9.7l4.8-1.9Z"/><path d="M19 16v4"/><path d="M17 18h4"/>'), label: "43+ Providers", href: "/integrations/providers" },
+    { icon: svgIcon(17, '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.3 7 12 12 20.7 7"/><line x1="12" y1="22" x2="12" y2="12"/>'), label: "Ollama / Local", href: "/integrations/providers" },
+    { icon: svgIcon(17, '<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8.2 7.2 10.6 15.8"/><path d="M15.8 7.2 13.4 15.8"/><line x1="8.5" y1="6" x2="15.5" y2="6"/>'), label: "Matrix & Teams", href: "/integrations/channels/matrix" },
+    { icon: svgIcon(17, '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v7"/><path d="M14 17.5h7"/>'), label: "Plugins & MCP", href: "/integrations/plugins" },
   ];
 
   const exploreRoutes = [
@@ -2454,7 +2500,8 @@ function renderHome(locale = "en") {
 
   const archSvg = renderArchitectureSvg();
 
-  return `<div class="hero">
+  return `<div class="home-shell">
+  <div class="hero">
     <a class="release-pill" href="${escapeAttr(loc("/getting-started/upgrading-and-rollbacks"))}">
       <span class="release-pill-dot" aria-hidden="true"></span>
       <span>${escapeHtml(ui.homeReleasePill)}</span>
@@ -2462,61 +2509,67 @@ function renderHome(locale = "en") {
     </a>
     <h1>${escapeHtml(ui.homeTitle)}</h1>
     <p class="lead">${escapeHtml(ui.homeLead)}</p>
-    <div class="code-tabs" data-code-tabs>
-      <div class="code-tabs-bar" role="tablist" aria-label="Install method">
-        <button class="code-tab-btn" type="button" role="tab" aria-selected="true" tabindex="0">${escapeHtml(ui.homeTabUnix)}</button>
-        <button class="code-tab-btn" type="button" role="tab" aria-selected="false" tabindex="-1">${escapeHtml(ui.homeTabWin)}</button>
-        <button class="code-tab-btn" type="button" role="tab" aria-selected="false" tabindex="-1">${escapeHtml(ui.homeTabNpm)}</button>
-      </div>
-      <div class="code-tab-panel" role="tabpanel">
-        <div class="home-install">
-          <code>curl -fsSL https://coreblow.com/install.sh | sh</code>
-          <button class="copy-btn" type="button" data-copy-code>${escapeHtml(ui.copy)}</button>
-        </div>
-      </div>
-      <div class="code-tab-panel" role="tabpanel" hidden>
-        <div class="home-install">
-          <code>irm https://coreblow.com/install.ps1 | iex</code>
-          <button class="copy-btn" type="button" data-copy-code>${escapeHtml(ui.copy)}</button>
-        </div>
-      </div>
-      <div class="code-tab-panel" role="tabpanel" hidden>
-        <div class="home-install">
-          <code>npm install -g coreblow &amp;&amp; coreblow setup</code>
-          <button class="copy-btn" type="button" data-copy-code>${escapeHtml(ui.copy)}</button>
-        </div>
-      </div>
-    </div>
-    <div class="quick-actions">
-      <a class="button" href="${escapeAttr(loc("/getting-started/quickstart"))}">${escapeHtml(ui.homeCtaStart)}</a>
-      <a class="button secondary" href="${escapeAttr(loc("/getting-started"))}">${escapeHtml(ui.homeCtaInstall)}</a>
-      <a class="button secondary" href="${escapeAttr(loc("/cli"))}">${escapeHtml(ui.homeCtaCli)}</a>
-    </div>
+  </div>
+  <h2 class="home-section-label" style="margin-top:8px;">${escapeHtml(ui.homeStartHere)}</h2>
+  <div class="cards is-hairline">
+    ${featured.map((doc) => renderCard(doc, { icon: FEATURED_ICONS[doc.canonicalRoute] })).join("")}
   </div>
   <h2 class="home-section-label">${escapeHtml(ui.homeQuickstartTitle)}</h2>
   <div class="timeline">
     <div class="timeline-step">
-      <span class="timeline-num">1</span>
-      <h3>${escapeHtml(ui.homeStep1Title)}</h3>
-      <p>${escapeHtml(ui.homeStep1Desc)}</p>
-      <div class="timeline-cmd">curl -fsSL https://coreblow.com/install.sh | sh</div>
+      <div class="timeline-rail"><span class="timeline-num">1</span></div>
+      <div class="timeline-body">
+        <h3>${escapeHtml(ui.homeStep1Title)}</h3>
+        <p>${escapeHtml(ui.homeStep1Desc)}</p>
+        <div class="code-tabs" data-code-tabs>
+          <div class="code-tabs-bar" role="tablist" aria-label="Install method">
+            <button class="code-tab-btn" type="button" role="tab" aria-selected="true" tabindex="0">${escapeHtml(ui.homeTabUnix)}</button>
+            <button class="code-tab-btn" type="button" role="tab" aria-selected="false" tabindex="-1">${escapeHtml(ui.homeTabWin)}</button>
+            <button class="code-tab-btn" type="button" role="tab" aria-selected="false" tabindex="-1">${escapeHtml(ui.homeTabNpm)}</button>
+          </div>
+          <div class="code-tab-panel" role="tabpanel">
+            <div class="home-install">
+              <code>curl -fsSL https://coreblow.com/install.sh | sh</code>
+              <button class="copy-btn" type="button" data-copy-code>${escapeHtml(ui.copy)}</button>
+            </div>
+          </div>
+          <div class="code-tab-panel" role="tabpanel" hidden>
+            <div class="home-install">
+              <code>irm https://coreblow.com/install.ps1 | iex</code>
+              <button class="copy-btn" type="button" data-copy-code>${escapeHtml(ui.copy)}</button>
+            </div>
+          </div>
+          <div class="code-tab-panel" role="tabpanel" hidden>
+            <div class="home-install">
+              <code>npm install -g coreblow &amp;&amp; coreblow setup</code>
+              <button class="copy-btn" type="button" data-copy-code>${escapeHtml(ui.copy)}</button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
     <div class="timeline-step">
-      <span class="timeline-num">2</span>
-      <h3>${escapeHtml(ui.homeStep2Title)}</h3>
-      <p>${escapeHtml(ui.homeStep2Desc)}</p>
-      <div class="timeline-cmd">coreblow setup</div>
+      <div class="timeline-rail"><span class="timeline-num">2</span></div>
+      <div class="timeline-body">
+        <h3>${escapeHtml(ui.homeStep2Title)}</h3>
+        <p>${escapeHtml(ui.homeStep2Desc)}</p>
+        <div class="home-install">
+          <code>coreblow setup</code>
+          <button class="copy-btn" type="button" data-copy-code>${escapeHtml(ui.copy)}</button>
+        </div>
+      </div>
     </div>
     <div class="timeline-step">
-      <span class="timeline-num">3</span>
-      <h3>${escapeHtml(ui.homeStep3Title)}</h3>
-      <p>${escapeHtml(ui.homeStep3Desc)}</p>
-      <div class="timeline-cmd">coreblow</div>
+      <div class="timeline-rail"><span class="timeline-num">3</span></div>
+      <div class="timeline-body">
+        <h3>${escapeHtml(ui.homeStep3Title)}</h3>
+        <p>${escapeHtml(ui.homeStep3Desc)}</p>
+        <div class="home-install">
+          <code>coreblow</code>
+          <button class="copy-btn" type="button" data-copy-code>${escapeHtml(ui.copy)}</button>
+        </div>
+      </div>
     </div>
-  </div>
-  <h2 class="home-section-label">${escapeHtml(ui.homeStartHere)}</h2>
-  <div class="cards">
-    ${featured.map((doc, idx) => renderCard(doc, { highlight: idx === 0 })).join("")}
   </div>
   <h2 class="home-section-label">${escapeHtml(ui.homeIntegrationsTitle)}</h2>
   <p class="lead" style="font-size:14.5px;margin-bottom:14px;">${escapeHtml(ui.homeIntegrationsDesc)}</p>
@@ -2524,7 +2577,7 @@ function renderHome(locale = "en") {
     ${integrationTiles
       .map(
         (tile) =>
-          `<a class="integration-tile" href="${escapeAttr(loc(tile.href))}"><span class="integration-badge" aria-hidden="true">${escapeHtml(tile.code)}</span><span>${escapeHtml(tile.label)}</span></a>`,
+          `<a class="integration-tile" href="${escapeAttr(loc(tile.href))}"><span class="integration-badge" aria-hidden="true">${tile.icon}</span><span>${escapeHtml(tile.label)}</span></a>`,
       )
       .join("")}
   </div>
@@ -2551,6 +2604,7 @@ function renderHome(locale = "en") {
           `<a class="area-link" href="${escapeAttr(item.href)}"><span>${escapeHtml(item.label)}</span><span aria-hidden="true">&rsaquo;</span></a>`,
       )
       .join("")}
+  </div>
   </div>`;
 }
 
@@ -2588,11 +2642,11 @@ function renderSidebar(activeRoute, locale = "en") {
     })
     .join("");
 
-  const mobileTabsHtml = topNav
-    .map(
-      (item) =>
-        `<a class="${isActiveTabRoute(activeRoute, item.label) ? "active" : ""}" href="${escapeAttr(localizeRoute(item.route, locale))}">${escapeHtml(translateTabLabel(item.label, locale))}</a>`,
-    )
+  const sectionLinksHtml = topNav
+    .map((item) => {
+      const icon = SECTION_ICONS[item.label] ?? "";
+      return `<a class="${isActiveTabRoute(activeRoute, item.label) ? "active" : ""}" href="${escapeAttr(localizeRoute(item.route, locale))}">${icon}<span>${escapeHtml(translateTabLabel(item.label, locale))}</span></a>`;
+    })
     .join("");
 
   return `<aside class="sidebar">
@@ -2605,10 +2659,10 @@ function renderSidebar(activeRoute, locale = "en") {
       <a href="https://coreblow.com/corehub">${escapeHtml(ui.corehub)}</a>
       <a href="https://github.com/coreblow/docs" target="_blank" rel="noopener">${escapeHtml(ui.github)}</a>
     </div>
-    <div class="sidebar-mobile-tabs" aria-label="${escapeAttr(ui.sections)}">
-      <span class="sidebar-mobile-tabs-label">${escapeHtml(ui.sections)}</span>
-      ${mobileTabsHtml}
-    </div>
+    <nav class="sidebar-sections" aria-label="${escapeAttr(ui.sections)}">
+      <span class="sidebar-sections-label">${escapeHtml(ui.sections)}</span>
+      ${sectionLinksHtml}
+    </nav>
     ${groups}
   </aside>`;
 }
@@ -2892,9 +2946,13 @@ function renderNotFound(route, locale = "en") {
 
 function renderCard(doc, options = {}) {
   const cls = options.highlight ? "card is-highlight" : "card";
-  return `<a class="${cls}" href="${escapeAttr(doc.route)}">
+  const body = `<div class="card-body">
     <h3>${escapeHtml(doc.title)}</h3>
     <p>${escapeHtml(doc.description || doc.summary || doc.path)}</p>
+  </div>`;
+  const inner = options.icon ? `<span class="card-icon" aria-hidden="true">${options.icon}</span>${body}` : `<h3>${escapeHtml(doc.title)}</h3><p>${escapeHtml(doc.description || doc.summary || doc.path)}</p>`;
+  return `<a class="${cls}" href="${escapeAttr(doc.route)}">
+    ${inner}
   </a>`;
 }
 
