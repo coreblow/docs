@@ -195,8 +195,10 @@ export const UI_STRINGS = {
     homeStep3Title: "Start chatting or connect channels",
     homeStep3Desc: "Launch the Ink TUI, open CoreBlow Studio Desktop, or bridge Telegram, Discord, Slack & WhatsApp.",
     homeStartHere: "Start here",
-    homeIntegrationsTitle: "Channels & Model Providers",
-    homeIntegrationsDesc: "Connect messaging surfaces and 43+ bundled AI providers under one unified Gateway.",
+    homeIntegrationsTitle: "Messaging Channels",
+    homeIntegrationsDesc:
+      "Connect CoreBlow directly to your messaging platforms with DM pairing, allowlists, and per-channel session isolation.",
+    homeChannelsAll: "All 22 channels",
     homeArchTitle: "How CoreBlow works",
     homeArchExpand: "Expand diagram",
     homeArchClose: "Close",
@@ -284,9 +286,10 @@ export const UI_STRINGS = {
     homeStep3Desc:
       "Buka Ink TUI, CoreBlow Studio Desktop, atau hubungkan Telegram, Discord, Slack & WhatsApp.",
     homeStartHere: "Mulai di sini",
-    homeIntegrationsTitle: "Saluran & Provider Model",
+    homeIntegrationsTitle: "Saluran Pesan",
     homeIntegrationsDesc:
-      "Hubungkan platform chat dan 43+ provider AI dalam satu Gateway terpadu.",
+      "Hubungkan CoreBlow langsung ke platform chat Anda dengan DM pairing, allowlist, dan isolasi sesi per saluran.",
+    homeChannelsAll: "Semua 22 saluran",
     homeArchTitle: "Cara kerja CoreBlow",
     homeArchExpand: "Perbesar diagram",
     homeArchClose: "Tutup",
