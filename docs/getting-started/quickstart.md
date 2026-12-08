@@ -13,21 +13,33 @@ Follow this walkthrough to install **CoreBlow**, authenticate an AI model provid
 
 ## Step 1: Install & Check Runtime Requirements
 
-Install CoreBlow using the staged universal bootstrapper (automatically verifies and, if needed, provisions `Node.js >= 22.12.0` with SHA-256 verification), or install directly via `npm`:
+Install CoreBlow using the staged universal bootstrapper (automatically verifies and, if needed, provisions `Node.js >= 22.12.0` with SHA-256 verification), or install directly via `npm` or Docker:
 
+:::tabs
+@tab macOS / Linux
 ```bash
 # Universal POSIX sh installer (macOS / Linux / WSL2)
 curl -fsSL https://coreblow.com/install.sh | sh
-
-# Or headless CLI-only provisioning (skips onboarding & Desktop prompts)
-curl -fsSL https://coreblow.com/install-cli.sh | sh
-
-# Or install directly via npm with Node.js >= 22.12.0 active
+```
+@tab Windows PowerShell
+```powershell
+# Automated Node 22 LTS bootstrap + CoreBlow CLI
+irm https://coreblow.com/install.ps1 | iex
+```
+@tab npm / pnpm
+```bash
+# Direct global install with Node.js >= 22.12.0 active
 npm install -g coreblow
 coreblow --version
 ```
+@tab Docker
+```bash
+docker run --rm -it ghcr.io/coreblow/coreblow:2.6.0 --version
+```
+:::
 
-You can also preview all installer stages safely with `sh scripts/install.sh --dry-run --json` or probe CLI readiness via `coreblow --fetch` and `coreblow doctor`.
+> [!TIP]
+> Preview all installer stages safely with `sh scripts/install.sh --dry-run --json`, or inspect your local environment with `coreblow --fetch` and `coreblow doctor`.
 
 ## Step 2: Run Interactive Onboarding (`coreblow onboard`)
 

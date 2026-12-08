@@ -1,6 +1,7 @@
 {
   "version": 1,
   "excludedPrefixes": [
+    "id/",
     "ja-JP/",
     "ko-KR/",
     "zh-CN/",

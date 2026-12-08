@@ -2539,256 +2539,100 @@
             "tab": "CLI",
             "groups": [
               {
-                "group": "CLI Reference & Commands",
+                "group": "CLI Overview",
                 "pages": [
-                  {
-                    "label": "CLI Overview",
-                    "page": "cli"
-                  },
-                  {
-                    "label": "Commands",
-                    "page": "cli/commands"
-                  },
-                  {
-                    "label": "Slash Commands (36)",
-                    "page": "cli/slash-commands"
-                  },
-                  {
-                    "label": "coreblow acp",
-                    "page": "cli/acp"
-                  },
-                  {
-                    "label": "coreblow agent",
-                    "page": "cli/agent"
-                  },
-                  {
-                    "label": "coreblow agents",
-                    "page": "cli/agents"
-                  },
-                  {
-                    "label": "coreblow approvals",
-                    "page": "cli/approvals"
-                  },
-                  {
-                    "label": "coreblow auth",
-                    "page": "cli/auth"
-                  },
-                  {
-                    "label": "coreblow backup",
-                    "page": "cli/backup"
-                  },
-                  {
-                    "label": "coreblow bots",
-                    "page": "cli/bots"
-                  },
-                  {
-                    "label": "coreblow browser",
-                    "page": "cli/browser"
-                  },
-                  {
-                    "label": "coreblow channels",
-                    "page": "cli/channels"
-                  },
-                  {
-                    "label": "coreblow chat",
-                    "page": "cli/chat"
-                  },
-                  {
-                    "label": "coreblow commitments",
-                    "page": "cli/commitments"
-                  },
-                  {
-                    "label": "coreblow completion",
-                    "page": "cli/completion"
-                  },
-                  {
-                    "label": "coreblow config",
-                    "page": "cli/config"
-                  },
-                  {
-                    "label": "coreblow configure",
-                    "page": "cli/configure"
-                  },
-                  {
-                    "label": "coreblow corebot",
-                    "page": "cli/corebot"
-                  },
-                  {
-                    "label": "coreblow crestodian",
-                    "page": "cli/crestodian"
-                  },
-                  {
-                    "label": "coreblow cron",
-                    "page": "cli/cron"
-                  },
-                  {
-                    "label": "coreblow daemon",
-                    "page": "cli/daemon"
-                  },
-                  {
-                    "label": "coreblow dashboard",
-                    "page": "cli/dashboard"
-                  },
-                  {
-                    "label": "coreblow desktop",
-                    "page": "cli/desktop"
-                  },
-                  {
-                    "label": "coreblow devices",
-                    "page": "cli/devices"
-                  },
-                  {
-                    "label": "coreblow directory",
-                    "page": "cli/directory"
-                  },
-                  {
-                    "label": "coreblow dns",
-                    "page": "cli/dns"
-                  },
-                  {
-                    "label": "coreblow docs",
-                    "page": "cli/docs"
-                  },
-                  {
-                    "label": "coreblow doctor",
-                    "page": "cli/doctor"
-                  },
-                  {
-                    "label": "coreblow export-trajectory",
-                    "page": "cli/export-trajectory"
-                  },
-                  {
-                    "label": "coreblow flows",
-                    "page": "cli/flows"
-                  },
-                  {
-                    "label": "coreblow gateway",
-                    "page": "cli/gateway"
-                  },
-                  {
-                    "label": "coreblow health",
-                    "page": "cli/health"
-                  },
-                  {
-                    "label": "coreblow hooks",
-                    "page": "cli/hooks"
-                  },
-                  {
-                    "label": "coreblow kanban",
-                    "page": "cli/kanban"
-                  },
-                  {
-                    "label": "coreblow logs",
-                    "page": "cli/logs"
-                  },
-                  {
-                    "label": "coreblow mcp",
-                    "page": "cli/mcp"
-                  },
-                  {
-                    "label": "coreblow memory",
-                    "page": "cli/memory"
-                  },
-                  {
-                    "label": "coreblow message",
-                    "page": "cli/message"
-                  },
-                  {
-                    "label": "coreblow migrate",
-                    "page": "cli/migrate"
-                  },
-                  {
-                    "label": "coreblow model",
-                    "page": "cli/model"
-                  },
-                  {
-                    "label": "coreblow models",
-                    "page": "cli/models"
-                  },
-                  {
-                    "label": "coreblow node",
-                    "page": "cli/node"
-                  },
-                  {
-                    "label": "coreblow nodes",
-                    "page": "cli/nodes"
-                  },
-                  {
-                    "label": "coreblow onboard",
-                    "page": "cli/onboard"
-                  },
-                  {
-                    "label": "coreblow pairing",
-                    "page": "cli/pairing"
-                  },
-                  {
-                    "label": "coreblow pause",
-                    "page": "cli/pause"
-                  },
-                  {
-                    "label": "coreblow plugins",
-                    "page": "cli/plugins"
-                  },
-                  {
-                    "label": "coreblow qr",
-                    "page": "cli/qr"
-                  },
-                  {
-                    "label": "coreblow reset",
-                    "page": "cli/reset"
-                  },
-                  {
-                    "label": "coreblow resume",
-                    "page": "cli/resume"
-                  },
-                  {
-                    "label": "coreblow sandbox",
-                    "page": "cli/sandbox"
-                  },
-                  {
-                    "label": "coreblow secrets",
-                    "page": "cli/secrets"
-                  },
-                  {
-                    "label": "coreblow security",
-                    "page": "cli/security"
-                  },
-                  {
-                    "label": "coreblow sessions",
-                    "page": "cli/sessions"
-                  },
-                  {
-                    "label": "coreblow setup",
-                    "page": "cli/setup"
-                  },
-                  {
-                    "label": "coreblow skills",
-                    "page": "cli/skills"
-                  },
-                  {
-                    "label": "coreblow status",
-                    "page": "cli/status"
-                  },
-                  {
-                    "label": "coreblow system",
-                    "page": "cli/system"
-                  },
-                  {
-                    "label": "coreblow tui",
-                    "page": "cli/tui"
-                  },
-                  {
-                    "label": "coreblow uninstall",
-                    "page": "cli/uninstall"
-                  },
-                  {
-                    "label": "coreblow update",
-                    "page": "cli/update"
-                  },
-                  {
-                    "label": "coreblow webhooks",
-                    "page": "cli/webhooks"
-                  }
+                  { "label": "CLI Overview", "page": "cli" },
+                  { "label": "Commands", "page": "cli/commands" },
+                  { "label": "Slash Commands (36)", "page": "cli/slash-commands" }
+                ]
+              },
+              {
+                "group": "Setup & Configuration",
+                "pages": [
+                  { "label": "coreblow setup", "page": "cli/setup" },
+                  { "label": "coreblow onboard", "page": "cli/onboard" },
+                  { "label": "coreblow configure", "page": "cli/configure" },
+                  { "label": "coreblow config", "page": "cli/config" },
+                  { "label": "coreblow auth", "page": "cli/auth" },
+                  { "label": "coreblow crestodian", "page": "cli/crestodian" },
+                  { "label": "coreblow migrate", "page": "cli/migrate" },
+                  { "label": "coreblow completion", "page": "cli/completion" },
+                  { "label": "coreblow docs", "page": "cli/docs" },
+                  { "label": "coreblow update", "page": "cli/update" },
+                  { "label": "coreblow uninstall", "page": "cli/uninstall" },
+                  { "label": "coreblow reset", "page": "cli/reset" }
+                ]
+              },
+              {
+                "group": "Chat, TUI & Models",
+                "pages": [
+                  { "label": "coreblow tui", "page": "cli/tui" },
+                  { "label": "coreblow chat", "page": "cli/chat" },
+                  { "label": "coreblow desktop", "page": "cli/desktop" },
+                  { "label": "coreblow model", "page": "cli/model" },
+                  { "label": "coreblow models", "page": "cli/models" },
+                  { "label": "coreblow agent", "page": "cli/agent" },
+                  { "label": "coreblow agents", "page": "cli/agents" },
+                  { "label": "coreblow sessions", "page": "cli/sessions" },
+                  { "label": "coreblow memory", "page": "cli/memory" }
+                ]
+              },
+              {
+                "group": "Gateway & Operations",
+                "pages": [
+                  { "label": "coreblow gateway", "page": "cli/gateway" },
+                  { "label": "coreblow daemon", "page": "cli/daemon" },
+                  { "label": "coreblow dashboard", "page": "cli/dashboard" },
+                  { "label": "coreblow status", "page": "cli/status" },
+                  { "label": "coreblow health", "page": "cli/health" },
+                  { "label": "coreblow logs", "page": "cli/logs" },
+                  { "label": "coreblow node", "page": "cli/node" },
+                  { "label": "coreblow nodes", "page": "cli/nodes" },
+                  { "label": "coreblow devices", "page": "cli/devices" },
+                  { "label": "coreblow system", "page": "cli/system" },
+                  { "label": "coreblow backup", "page": "cli/backup" },
+                  { "label": "coreblow pause", "page": "cli/pause" },
+                  { "label": "coreblow resume", "page": "cli/resume" }
+                ]
+              },
+              {
+                "group": "Agents, Automation & Tools",
+                "pages": [
+                  { "label": "coreblow acp", "page": "cli/acp" },
+                  { "label": "coreblow bots", "page": "cli/bots" },
+                  { "label": "coreblow browser", "page": "cli/browser" },
+                  { "label": "coreblow commitments", "page": "cli/commitments" },
+                  { "label": "coreblow corebot", "page": "cli/corebot" },
+                  { "label": "coreblow cron", "page": "cli/cron" },
+                  { "label": "coreblow export-trajectory", "page": "cli/export-trajectory" },
+                  { "label": "coreblow flows", "page": "cli/flows" },
+                  { "label": "coreblow hooks", "page": "cli/hooks" },
+                  { "label": "coreblow kanban", "page": "cli/kanban" },
+                  { "label": "coreblow mcp", "page": "cli/mcp" },
+                  { "label": "coreblow plugins", "page": "cli/plugins" },
+                  { "label": "coreblow sandbox", "page": "cli/sandbox" },
+                  { "label": "coreblow skills", "page": "cli/skills" },
+                  { "label": "coreblow webhooks", "page": "cli/webhooks" }
+                ]
+              },
+              {
+                "group": "Channels & Messaging",
+                "pages": [
+                  { "label": "coreblow channels", "page": "cli/channels" },
+                  { "label": "coreblow directory", "page": "cli/directory" },
+                  { "label": "coreblow dns", "page": "cli/dns" },
+                  { "label": "coreblow message", "page": "cli/message" },
+                  { "label": "coreblow pairing", "page": "cli/pairing" },
+                  { "label": "coreblow qr", "page": "cli/qr" }
+                ]
+              },
+              {
+                "group": "Security & Diagnostics",
+                "pages": [
+                  { "label": "coreblow approvals", "page": "cli/approvals" },
+                  { "label": "coreblow doctor", "page": "cli/doctor" },
+                  { "label": "coreblow secrets", "page": "cli/secrets" },
+                  { "label": "coreblow security", "page": "cli/security" }
                 ]
               }
             ]

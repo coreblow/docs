@@ -257,7 +257,7 @@ export function runDocsCoverageCheck(options = {}) {
   let compiledPillars = [];
   const excludedPrefixes = Array.isArray(manifest?.excludedPrefixes)
     ? manifest.excludedPrefixes
-    : ["ja-JP/", "ko-KR/", "zh-CN/", "_generated/"];
+    : ["id/", "ja-JP/", "ko-KR/", "zh-CN/", "_generated/"];
 
   if (manifest) {
     if (!Array.isArray(manifest.pillars) || manifest.pillars.length !== 8) {

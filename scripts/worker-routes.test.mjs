@@ -128,11 +128,12 @@ const CROSS_REPO_EXTERNAL_PATHS = [
   "/windows",
 ];
 
-test("GET / returns 200 with clean light palette, canonical v2 links, and no inline search blob", async () => {
+test("GET / returns 200 with CoreBlow orange accent, canonical v2 links, and no inline search blob", async () => {
   const res = await worker.fetch(new Request("https://docs.coreblow.com/"));
   assert.equal(res.status, 200);
   const body = await res.text();
-  assert.ok(body.includes("#1A73E8"), "Expected primary blue #1A73E8 accent in CSS");
+  assert.ok(body.includes("rgb(251 82 7 / 92%)"), "Expected CoreBlow orange rgb(251 82 7 / 92%) accent in CSS");
+  assert.equal(body.includes("#1A73E8"), false, "Legacy blue #1A73E8 accent must be replaced");
   assert.ok(body.includes("#FFFFFF"), "Expected clean white #FFFFFF background in CSS");
   assert.ok(body.includes("#F8F9FA"), "Expected soft surface #F8F9FA in CSS");
   assert.ok(body.includes("#202124"), "Expected dark ink #202124 in CSS");
@@ -141,6 +142,13 @@ test("GET / returns 200 with clean light palette, canonical v2 links, and no inl
   assert.ok(body.includes("/search-index.json"), "Expected lazy fetch call to /search-index.json");
   assert.ok(body.includes("data-theme-toggle"), "Expected dark/light theme toggle");
   assert.ok(body.includes("data-toggle-sidebar"), "Expected responsive mobile sidebar drawer toggle");
+  assert.ok(body.includes("data-lang-switcher"), "Expected language switcher dropdown");
+  assert.ok(body.includes('class="layout is-home"'), "Expected homepage 2-column layout without empty TOC");
+  assert.equal(body.includes('class="home-search-pill"'), false, "Expected no duplicate hero search bar");
+  assert.ok(body.includes('role="tablist"'), "Expected interactive OS install tabs in hero");
+  assert.ok(body.includes('class="timeline"'), "Expected 3-step Quickstart timeline");
+  assert.ok(body.includes('class="integrations-grid"'), "Expected Channels & Model Providers grid");
+  assert.ok(body.includes("data-expand-diagram"), "Expected expandable CoreBlow architecture diagram");
 
   // Every homepage quick action and featured route must resolve HTTP 200 directly (no redirect hop)
   for (const route of [
@@ -281,5 +289,113 @@ test("Markdown parser, TOC, sidebar casing, syntax highlighting, and /raw endpoi
   assert.equal(schemaRes.headers.get("X-Frame-Options"), "DENY");
   assert.equal(schemaRes.headers.get("Referrer-Policy"), "strict-origin-when-cross-origin");
   assert.match(schemaRes.headers.get("Content-Security-Policy") || "", /default-src 'self'/);
+  assert.match(
+    schemaRes.headers.get("Content-Security-Policy") || "",
+    /https:\/\/static\.cloudflareinsights\.com/,
+  );
   assert.equal(html.includes("unpkg.com"), false);
+});
+
+test("AI-readiness (/llms.txt, .md suffix, Accept: text/markdown) and split page actions work cleanly", async () => {
+  const llmsRes = await worker.fetch(new Request("https://docs.coreblow.com/llms.txt"));
+  assert.equal(llmsRes.status, 200);
+  assert.match(llmsRes.headers.get("Content-Type") || "", /text\/plain/i);
+  const llmsBody = await llmsRes.text();
+  assert.ok(llmsBody.includes("# CoreBlow Docs"));
+  assert.ok(llmsBody.includes("https://docs.coreblow.com/getting-started/quickstart"));
+  assert.ok(llmsBody.includes("Accept: text/markdown"));
+
+  const mdSuffixRes = await worker.fetch(
+    new Request("https://docs.coreblow.com/getting-started/quickstart.md"),
+  );
+  assert.equal(mdSuffixRes.status, 200);
+  assert.match(mdSuffixRes.headers.get("Content-Type") || "", /text\/markdown/i);
+  const mdText = await mdSuffixRes.text();
+  assert.ok(mdText.includes("# End-to-End Quickstart"));
+
+  const acceptMdRes = await worker.fetch(
+    new Request("https://docs.coreblow.com/getting-started/quickstart", {
+      headers: { Accept: "text/markdown" },
+    }),
+  );
+  assert.equal(acceptMdRes.status, 200);
+  assert.match(acceptMdRes.headers.get("Content-Type") || "", /text\/markdown/i);
+
+  const htmlRes = await worker.fetch(
+    new Request("https://docs.coreblow.com/getting-started/quickstart", {
+      headers: { Accept: "text/html,application/xhtml+xml" },
+    }),
+  );
+  assert.equal(htmlRes.status, 200);
+  const html = await htmlRes.text();
+  assert.ok(html.includes("data-doc-split"), "Expected split Copy page action button");
+  assert.ok(html.includes("Open in ChatGPT"), "Expected Open in ChatGPT menu action");
+  assert.ok(html.includes("Open in Claude"), "Expected Open in Claude menu action");
+  assert.ok(html.includes('role="tablist"'), "Expected interactive OS code tabs on quickstart");
+});
+
+test("CLI sidebar groups 62 commands into collapsible functional areas", async () => {
+  const cliRes = await worker.fetch(new Request("https://docs.coreblow.com/cli"));
+  assert.equal(cliRes.status, 200);
+  const html = await cliRes.text();
+  for (const groupLabel of [
+    "CLI Overview",
+    "Setup &amp; Configuration",
+    "Chat, TUI &amp; Models",
+    "Gateway &amp; Operations",
+    "Agents, Automation &amp; Tools",
+    "Channels &amp; Messaging",
+    "Security &amp; Diagnostics",
+  ]) {
+    assert.ok(html.includes(groupLabel), `Expected collapsible CLI group "${groupLabel}"`);
+  }
+  assert.ok(html.includes("sidebar-group-details"), "Expected collapsible sidebar <details> groups");
+});
+
+test("Indonesian locale (/id) serves translated pages, 100% localized UI chrome, locale-sticky links, and fallback banner", async () => {
+  const idHomeRes = await worker.fetch(new Request("https://docs.coreblow.com/id"));
+  assert.equal(idHomeRes.status, 200);
+  const idHomeHtml = await idHomeRes.text();
+  assert.ok(idHomeHtml.includes('<html lang="id"'), "Expected html lang=id");
+  assert.ok(idHomeHtml.includes('hreflang="id"'), "Expected hreflang=id link tag");
+  assert.ok(idHomeHtml.includes("Dokumentasi CoreBlow"), "Expected Indonesian hero title");
+  assert.ok(idHomeHtml.includes("Cari dokumentasi"), "Expected Indonesian search label");
+  assert.ok(idHomeHtml.includes("Mulai Cepat"), "Expected Indonesian CTA");
+  assert.ok(idHomeHtml.includes('href="/id/getting-started/quickstart"'), "Expected locale-sticky links");
+
+  const idQuickstartRes = await worker.fetch(
+    new Request("https://docs.coreblow.com/id/getting-started/quickstart"),
+  );
+  assert.equal(idQuickstartRes.status, 200);
+  const idQuickstartHtml = await idQuickstartRes.text();
+  assert.ok(idQuickstartHtml.includes("Panduan Mulai Cepat"), "Expected translated Indonesian quickstart");
+  assert.ok(idQuickstartHtml.includes("Di halaman ini"), "Expected Indonesian TOC label");
+  assert.ok(idQuickstartHtml.includes("Salin halaman"), "Expected Indonesian Copy page label");
+  assert.ok(idQuickstartHtml.includes("Apakah halaman ini membantu?"), "Expected Indonesian feedback label");
+  assert.equal(
+    idQuickstartHtml.includes('<div class="locale-fallback-banner"'),
+    false,
+    "Translated Indonesian page must not show fallback banner",
+  );
+
+  // Untranslated route under /id keeps Indonesian chrome + shows subtle fallback notice
+  const idFallbackRes = await worker.fetch(new Request("https://docs.coreblow.com/id/reference/api"));
+  assert.equal(idFallbackRes.status, 200);
+  const idFallbackHtml = await idFallbackRes.text();
+  assert.ok(
+    idFallbackHtml.includes('<div class="locale-fallback-banner"'),
+    "Expected fallback banner on untranslated /id route",
+  );
+  assert.ok(idFallbackHtml.includes("Di halaman ini"), "Expected Indonesian UI chrome on fallback page");
+  assert.ok(idFallbackHtml.includes('href="/id/reference/api"'), "Expected /id links preserved");
+
+  // Localized search index returns /id routes
+  const idSearchRes = await worker.fetch(
+    new Request("https://docs.coreblow.com/search-index.json?lang=id"),
+  );
+  assert.equal(idSearchRes.status, 200);
+  const idEntries = await idSearchRes.json();
+  const qsEntry = idEntries.find((item) => item.route === "/id/getting-started/quickstart");
+  assert.ok(qsEntry, "Expected /id/getting-started/quickstart in localized search index");
+  assert.equal(qsEntry.title, "Panduan Mulai Cepat");
 });

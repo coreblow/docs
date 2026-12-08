@@ -1206,7 +1206,7 @@ export const DOCS = [
       "Running coreblow onboard and selecting your first AI model",
       "Starting your first chat, goal, or Desktop handoff session"
     ],
-    "content": "# End-to-End Quickstart\n\nFollow this walkthrough to install **CoreBlow**, authenticate an AI model provider or local runtime, verify Gateway health, and run your first interactive conversation and `/goal` task.\n\n## Step 1: Install & Check Runtime Requirements\n\nInstall CoreBlow using the staged universal bootstrapper (automatically verifies and, if needed, provisions `Node.js >= 22.12.0` with SHA-256 verification), or install directly via `npm`:\n\n```bash\n# Universal POSIX sh installer (macOS / Linux / WSL2)\ncurl -fsSL https://coreblow.com/install.sh | sh\n\n# Or headless CLI-only provisioning (skips onboarding & Desktop prompts)\ncurl -fsSL https://coreblow.com/install-cli.sh | sh\n\n# Or install directly via npm with Node.js >= 22.12.0 active\nnpm install -g coreblow\ncoreblow --version\n```\n\nYou can also preview all installer stages safely with `sh scripts/install.sh --dry-run --json` or probe CLI readiness via `coreblow --fetch` and `coreblow doctor`.\n\n## Step 2: Run Interactive Onboarding (`coreblow onboard`)\n\nLaunch interactive onboarding (or run bare `coreblow` in a fresh environment, which starts onboarding automatically):\n\n```bash\ncoreblow onboard --install-daemon\n```\n\nDuring onboarding, CoreBlow guides you through four safe setup steps:\n\n1. **Workspace Initialization:** Creates your default agent workspace directory and baseline files (`AGENTS.md`, `SOUL.md`, `TOOLS.md`, `IDENTITY.md`, `USER.md`, `HEARTBEAT.md`). See [Agent Workspaces](/user-guide/agent-workspaces).\n2. **Gateway Security:** Configures `gateway.bind: \"loopback\"` (`127.0.0.1:19496`) and generates a strong `COREBLOW_GATEWAY_TOKEN` so local WebSocket and HTTP routes never expose unauthenticated execution.\n3. **Model Selection (`coreblow model`):** CoreBlow leaves unconfigured installs strictly model-agnostic (`activeModel: null`). Pick either a local runtime (`ollama`, `vllm`) or supply a provider key (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, etc.) backed by `SecretRef`.\n4. **Background Service (`--install-daemon`):** Installs a native `LaunchAgent` (macOS), `systemd --user` service (Linux), or Windows background service so the Gateway stays available for Control UI, `/goal` flows, Cron jobs, and messaging channels.\n\n## Step 3: Verify Gateway & Model Connectivity\n\nCheck that the Gateway daemon and selected provider respond cleanly:\n\n```bash\ncoreblow status\ncoreblow health --json\ncoreblow models status --probe\n```\n\nA healthy JSON health response (`HealthSummary` from `coreblow health --json`) confirms the Gateway RPC succeeded (`\"ok\": true`), lists configured channel summaries, and reports active agent heartbeats and session counts:\n\n```json\n{\n  \"ok\": true,\n  \"ts\": 1764633600000,\n  \"durationMs\": 14,\n  \"heartbeatSeconds\": 60,\n  \"defaultAgentId\": \"main\",\n  \"channels\": {},\n  \"agents\": [\n    {\n      \"agentId\": \"main\",\n      \"isDefault\": true\n    }\n  ],\n  \"sessions\": {\n    \"count\": 1\n  }\n}\n```\n\nAt least one configured cloud credential pool or reachable local Ollama/vLLM runtime must report ready in `coreblow models status --probe`.\n\n## Step 4: Start Chatting Across Three Surfaces\n\nChoose any CoreBlow interface—they share the exact same `~/.coreblow` state, Cory 4-layer memory, and active sessions:\n\n```bash\n# 1. Interactive Ink Terminal UI (auto-connects to Gateway or embedded fallback)\ncoreblow tui\n\n# 2. One-shot CLI turn (supports machine-readable --json for scripting)\ncoreblow agent --message \"Inspect this directory and summarize open TODOs.\"\n\n# 3. Open the 14-tab Web Control UI in your default browser\ncoreblow dashboard\n\n# 4. Transfer your active terminal session cleanly into CoreBlow Studio Desktop\ncoreblow desktop --session latest\n```\n\n## Step 5: Run Your First Multi-Step `/goal` & Skill Workflow\n\nInside `coreblow tui`, Web Control UI Chat (`chat`), or a channel DM:\n\n- Type `/status` to inspect active model, context window utilization, and session ID.\n- Type `/goal Build a daily changelog summary script and verify tests pass` (or trigger `goals.*` in the Control UI) to dispatch **CoreFlow** multi-step execution cleanly.\n- Type `/memory` or run `coreblow memory status` to watch **Cory 4-layer memory** automatically preserve durable context across sessions.\n\n## Step 6: Optional First Channel & Hardening Audit\n\nBefore connecting external messaging platforms ([Telegram](/integrations/channels/telegram), [Discord](/integrations/channels/discord), [Slack](/integrations/channels/slack), [WhatsApp](/integrations/channels/whatsapp)):\n\n```bash\n# Keep DM Pairing Guard enabled (default dmPolicy: \"pairing\")\ncoreblow channels add --channel telegram --token \"$TELEGRAM_BOT_TOKEN\"\n\n# Run full baseline security & permissions check\ncoreblow security audit --deep\n```\n\n## Common Failures & Recovery\n\n| Failure Symptom | Likely Cause | Recovery Action |\n| --- | --- | --- |\n| `ECONNREFUSED 127.0.0.1:19496` | Gateway daemon is not running or failed startup | Run `coreblow doctor`, then start/restart with `coreblow gateway start` |\n| No ready model configured | Fresh install intentionally leaves `defaultModel` unset (`null`) | Run `coreblow model` or configure `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` / Ollama |\n| `Unauthorized` / `401` on Control UI | Missing or stale `COREBLOW_GATEWAY_TOKEN` | Reopen via `coreblow dashboard` or verify token with `coreblow gateway token` |\n| Non-interactive onboarding rejected | Running `--non-interactive` without risk acknowledgement | Pass `--accept-risk` alongside `--non-interactive` and `--flow quickstart` |\n\n## Next Steps\n\n- [CoreFlow & 12-Service Microkernel](/user-guide/coreflow-microkernel) — How orchestration, memory, and tool safety work together\n- [Web Control UI](/user-guide/web-control-ui) — Tour all 14 UI tabs (`overview`, `chat`, `sessions`, `coreHub`, `cron`, etc.)\n- [Troubleshooting Hub](/getting-started/troubleshooting) — First-response triage if onboarding or probes fail"
+    "content": "# End-to-End Quickstart\n\nFollow this walkthrough to install **CoreBlow**, authenticate an AI model provider or local runtime, verify Gateway health, and run your first interactive conversation and `/goal` task.\n\n## Step 1: Install & Check Runtime Requirements\n\nInstall CoreBlow using the staged universal bootstrapper (automatically verifies and, if needed, provisions `Node.js >= 22.12.0` with SHA-256 verification), or install directly via `npm` or Docker:\n\n:::tabs\n@tab macOS / Linux\n```bash\n# Universal POSIX sh installer (macOS / Linux / WSL2)\ncurl -fsSL https://coreblow.com/install.sh | sh\n```\n@tab Windows PowerShell\n```powershell\n# Automated Node 22 LTS bootstrap + CoreBlow CLI\nirm https://coreblow.com/install.ps1 | iex\n```\n@tab npm / pnpm\n```bash\n# Direct global install with Node.js >= 22.12.0 active\nnpm install -g coreblow\ncoreblow --version\n```\n@tab Docker\n```bash\ndocker run --rm -it ghcr.io/coreblow/coreblow:2.6.0 --version\n```\n:::\n\n> [!TIP]\n> Preview all installer stages safely with `sh scripts/install.sh --dry-run --json`, or inspect your local environment with `coreblow --fetch` and `coreblow doctor`.\n\n## Step 2: Run Interactive Onboarding (`coreblow onboard`)\n\nLaunch interactive onboarding (or run bare `coreblow` in a fresh environment, which starts onboarding automatically):\n\n```bash\ncoreblow onboard --install-daemon\n```\n\nDuring onboarding, CoreBlow guides you through four safe setup steps:\n\n1. **Workspace Initialization:** Creates your default agent workspace directory and baseline files (`AGENTS.md`, `SOUL.md`, `TOOLS.md`, `IDENTITY.md`, `USER.md`, `HEARTBEAT.md`). See [Agent Workspaces](/user-guide/agent-workspaces).\n2. **Gateway Security:** Configures `gateway.bind: \"loopback\"` (`127.0.0.1:19496`) and generates a strong `COREBLOW_GATEWAY_TOKEN` so local WebSocket and HTTP routes never expose unauthenticated execution.\n3. **Model Selection (`coreblow model`):** CoreBlow leaves unconfigured installs strictly model-agnostic (`activeModel: null`). Pick either a local runtime (`ollama`, `vllm`) or supply a provider key (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, etc.) backed by `SecretRef`.\n4. **Background Service (`--install-daemon`):** Installs a native `LaunchAgent` (macOS), `systemd --user` service (Linux), or Windows background service so the Gateway stays available for Control UI, `/goal` flows, Cron jobs, and messaging channels.\n\n## Step 3: Verify Gateway & Model Connectivity\n\nCheck that the Gateway daemon and selected provider respond cleanly:\n\n```bash\ncoreblow status\ncoreblow health --json\ncoreblow models status --probe\n```\n\nA healthy JSON health response (`HealthSummary` from `coreblow health --json`) confirms the Gateway RPC succeeded (`\"ok\": true`), lists configured channel summaries, and reports active agent heartbeats and session counts:\n\n```json\n{\n  \"ok\": true,\n  \"ts\": 1764633600000,\n  \"durationMs\": 14,\n  \"heartbeatSeconds\": 60,\n  \"defaultAgentId\": \"main\",\n  \"channels\": {},\n  \"agents\": [\n    {\n      \"agentId\": \"main\",\n      \"isDefault\": true\n    }\n  ],\n  \"sessions\": {\n    \"count\": 1\n  }\n}\n```\n\nAt least one configured cloud credential pool or reachable local Ollama/vLLM runtime must report ready in `coreblow models status --probe`.\n\n## Step 4: Start Chatting Across Three Surfaces\n\nChoose any CoreBlow interface—they share the exact same `~/.coreblow` state, Cory 4-layer memory, and active sessions:\n\n```bash\n# 1. Interactive Ink Terminal UI (auto-connects to Gateway or embedded fallback)\ncoreblow tui\n\n# 2. One-shot CLI turn (supports machine-readable --json for scripting)\ncoreblow agent --message \"Inspect this directory and summarize open TODOs.\"\n\n# 3. Open the 14-tab Web Control UI in your default browser\ncoreblow dashboard\n\n# 4. Transfer your active terminal session cleanly into CoreBlow Studio Desktop\ncoreblow desktop --session latest\n```\n\n## Step 5: Run Your First Multi-Step `/goal` & Skill Workflow\n\nInside `coreblow tui`, Web Control UI Chat (`chat`), or a channel DM:\n\n- Type `/status` to inspect active model, context window utilization, and session ID.\n- Type `/goal Build a daily changelog summary script and verify tests pass` (or trigger `goals.*` in the Control UI) to dispatch **CoreFlow** multi-step execution cleanly.\n- Type `/memory` or run `coreblow memory status` to watch **Cory 4-layer memory** automatically preserve durable context across sessions.\n\n## Step 6: Optional First Channel & Hardening Audit\n\nBefore connecting external messaging platforms ([Telegram](/integrations/channels/telegram), [Discord](/integrations/channels/discord), [Slack](/integrations/channels/slack), [WhatsApp](/integrations/channels/whatsapp)):\n\n```bash\n# Keep DM Pairing Guard enabled (default dmPolicy: \"pairing\")\ncoreblow channels add --channel telegram --token \"$TELEGRAM_BOT_TOKEN\"\n\n# Run full baseline security & permissions check\ncoreblow security audit --deep\n```\n\n## Common Failures & Recovery\n\n| Failure Symptom | Likely Cause | Recovery Action |\n| --- | --- | --- |\n| `ECONNREFUSED 127.0.0.1:19496` | Gateway daemon is not running or failed startup | Run `coreblow doctor`, then start/restart with `coreblow gateway start` |\n| No ready model configured | Fresh install intentionally leaves `defaultModel` unset (`null`) | Run `coreblow model` or configure `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` / Ollama |\n| `Unauthorized` / `401` on Control UI | Missing or stale `COREBLOW_GATEWAY_TOKEN` | Reopen via `coreblow dashboard` or verify token with `coreblow gateway token` |\n| Non-interactive onboarding rejected | Running `--non-interactive` without risk acknowledgement | Pass `--accept-risk` alongside `--non-interactive` and `--flow quickstart` |\n\n## Next Steps\n\n- [CoreFlow & 12-Service Microkernel](/user-guide/coreflow-microkernel) — How orchestration, memory, and tool safety work together\n- [Web Control UI](/user-guide/web-control-ui) — Tour all 14 UI tabs (`overview`, `chat`, `sessions`, `coreHub`, `cron`, etc.)\n- [Troubleshooting Hub](/getting-started/troubleshooting) — First-response triage if onboarding or probes fail"
   },
   {
     "title": "Support Channels",
@@ -3186,6 +3186,117 @@ export const DOCS = [
     "content": "# Web Control UI\n\nThe CoreBlow Web Control UI is a single-page browser console served directly by the running Gateway at `http://127.0.0.1:19496`.\n\n## Opening & Authenticating Safely\n\n```bash\ncoreblow dashboard\n```\n\nWhen opened with `?token=<token>` or `#token=<token>`, the UI persists the Gateway credential in browser storage (`coreblow.control.settings.v1`) and immediately clears the token parameter from the browser address bar so credentials do not remain in URL history or screenshots. Each browser generates a local Ed25519 device signing identity (`coreblow.control.device.ed25519.v1`) to authenticate WebSocket challenge handshakes.\n\n## All 14 Console Tabs (`TAB_GROUPS`)\n\nThe sidebar organizes every operator workflow into **4 groups** and **14 tabs** defined in `ui/src/ui/navigation.ts`:\n\n| Group | Tab Key | Tab Label | Key Operations & RPCs |\n| --- | --- | --- | --- |\n| **Chat** | `chat` | Chat | Streaming turns (`chat.send`, `chat.abort`), model dropdown (`models.list`), **Workspace Drawer**, `/` autocomplete, image paste (`5 MB` cap), `<think>` collapse, inline `tool-approval-modal` |\n| **Control** | `overview` | Overview | Gateway `Online`/`Offline` status, `gatewayVersion`, **Emergency Stop (E-Stop)** (`POST /api/corehub/system/estop`), Runtime Posture chips (`dmScope`, `SQLite WAL + FTS5`, `AST Skill Guard`, `MCP Sovereign Bridge`), autonomous `/goal` drawer (`goals.list`, `goals.set`, `goals.cancel`) |\n| **Control** | `sessions` | Sessions | Active sessions list (`sessions.list`), `per-channel-peer` transcripts, `sessions.compact`, `sessions.patch`, reset controls |\n| **Control** | `channels` | Channels | Real-time adapter health (`channels.status`), WhatsApp Web QR linking, webhook readiness |\n| **Control** | `models` | Models | Cloud & local catalog explorer (`models.list`), `autoDiscoverRuntimeEndpoints` (Ollama `11434`, vLLM, LM Studio), key pools (`/api/corehub/providers/pools` with `maskApiKey`) |\n| **Control** | `mcp` | MCP | External stdio/HTTP MCP server manager (`/api/corehub/mcp/servers`), catalog installer (`installFromCatalog`), live schema probe (`probeMcpServer`) |\n| **Control** | `usage` | Usage | Token metrics (`usage.status`, `usage.cost`), prompt cache read/write savings, `totalCostUsd` model attribution |\n| **Control** | `cron` | Cron | Scheduled jobs table (`cron.add`, `cron.update`, `cron.run`, `cron.remove`) and execution logs |\n| **Control** | `coreHub` | CoreHub | Sovereign Storefront (`/api/corehub/storefront`), consent approval (`/api/corehub/consent`), rollback (`/api/corehub/rollback`), checkpoints (`/api/corehub/checkpoints/rollback`), War Room rooms (`/api/corehub/war-room/rooms`), Cory wiki layers (`/api/cory/layers`) |\n| **Agent** | `aiAgents` | AI Agents | Agent roster, workspace roots, bound channels, subagent policies |\n| **Agent** | `skills` | Skills | Built-in/workspace/learned skills (`GET /api/corehub/skills/learned`), `AST Skill Guard` verification (`POST /api/corehub/skills/audit`), immutable `SKILL_LOCKED` toggles (`/api/corehub/skills/lock`) |\n| **Settings** | `config` | Config | Schema-driven form and raw JSON editor (`config.schema`, `config.get`, `config.set`, `config.patch`, `config.apply`), `secrets.reload`, `gateway.restart.request` |\n| **Settings** | `debug` | Debug | `hello-ok` snapshot inspector, interactive WebSocket RPC caller, live event stream (`tick`, `chat`, `agent`, `presence`, `cron`, `exec.approval.requested`) |\n| **Settings** | `logs` | Logs | Cursor-paginated structured JSONL stream (`logs.tail`) with level filters (`debug`, `info`, `warn`, `error`, `fatal`) |\n\n## Signature Chat & Operator Workflows\n\n- **Workspace Drawer (`workspace.files` & `workspace.read`)**: Collapsible right pane listing workspace files cleanly (`WORKSPACE_LIST_MAX_ENTRIES = 120`, `WORKSPACE_LIST_MAX_DEPTH = 2`, automatically skipping `.git`, `node_modules`, `dist`, `.DS_Store`, `.cache`, and symlinks) with containment-checked previews capped at `64 KB` (`WORKSPACE_PREVIEW_MAX_BYTES`).\n- **Slash & Skill Autocomplete (`commands.list`)**: Typing `/` merges built-in browser slash commands with live Gateway commands and enabled skills (`{ surface: \"web\", includeSkills: true }`).\n- **Global Command Palette (`Cmd+K` / `Ctrl+K`) & Themes**: Jump between tabs or sessions instantly and switch UI themes (`core`, `obsidian`, `coredash`), polarity, and locale.\n\n## Auth & WebSocket Troubleshooting (`Failure -> Recovery`)\n\n| Failure Symptom | Likely Cause | Recovery Action |\n| --- | --- | --- |\n| Console stays `Gateway: Offline` | Gateway daemon stopped or WebSocket URL/port mismatch | Verify Gateway on port `19496` with `coreblow gateway status`, then click Reconnect |\n| HTTP `403 Forbidden` on WebSocket upgrade | Browser origin not matching loopback or `gateway.controlUi.allowedOrigins` | Add your Control UI hostname to `gateway.controlUi.allowedOrigins` and restart Gateway |\n| Missing/stale device pairing or auth `401` | Expired `COREBLOW_GATEWAY_TOKEN` or unapproved browser Ed25519 device | Reopen via `coreblow dashboard` and approve pending device requests with `coreblow devices` |\n| Static UI assets report missing (`dist/control-ui`) | Running from an unbuilt source checkout | Build the Control UI bundle in a source checkout — see [Web UI Development](/developer-guide/web-ui-development) |\n\n## Related Documentation\n\n- [Gateway Architecture & Lifecycle](/user-guide/gateway)\n- [CoreFlow Orchestration & Microkernel](/user-guide/coreflow-microkernel)\n- [Web UI Development (Source Builds & HMR)](/developer-guide/web-ui-development)\n- [WebSocket & REST API Reference](/reference/api/websocket-and-rest)"
   }
 ];
+export const LOCALIZED_DOCS = {
+  "id": [
+    {
+      "locale": "id",
+      "title": "Panduan CLI CoreBlow",
+      "canonicalRoute": "/cli",
+      "route": "/id/cli",
+      "path": "docs/id/cli/index.md",
+      "section": "cli",
+      "summary": "Ringkasan lengkap antarmuka baris perintah coreblow, flag global, kontrak --json, dan pengelompokan perintah utama.",
+      "description": "Ringkasan lengkap antarmuka baris perintah coreblow, flag global, kontrak --json, dan pengelompokan perintah utama.",
+      "read_when": [
+        "Mencari referensi perintah CLI coreblow atau flag global",
+        "Menjalankan mode headless -p atau output --json untuk skrip"
+      ],
+      "content": "# Panduan CLI CoreBlow\n\nEntrypoint utama CLI adalah `coreblow`. Menjalankan `coreblow` tanpa argumen di terminal interaktif akan membuka Setup Wizard (bila belum terkonfigurasi) atau langsung meluncurkan Ink TUI terpadu.\n\n## Perintah Harian Paling Sering Dipakai\n\n```bash\n# Luncurkan TUI interaktif\ncoreblow\n\n# Jalankan Setup Wizard (pilih provider, live /models sync, reasoning effort)\ncoreblow setup\n\n# Ganti model atau provider secara interaktif\ncoreblow model\n\n# Tampilkan ringkasan sistem, versi, provider, dan status Gateway\ncoreblow --fetch\n\n# Mode headless untuk skrip / CI (mendukung pipe stdin)\ngit diff | coreblow -p \"Review perubahan ini\" --output-format json\n\n# Diagnosa kesehatan konfigurasi & lingkungan\ncoreblow doctor\n```\n\n## Flag Global\n\n| Flag | Fungsi |\n| --- | --- |\n| `-p, --print <prompt>` | Cetak jawaban ke `stdout` lalu keluar (mode headless; mendukung `--output-format text\\|json\\|stream-json`). |\n| `-c, --continue` | Lanjutkan sesi terakhir pada workspace saat ini. |\n| `-r, --resume [id]` | Lanjutkan sesi berdasarkan ID atau buka pemilih sesi interaktif. |\n| `--fetch` | Tampilkan kartu informasi runtime CoreBlow (OS, versi, model aktif, Gateway). |\n| `--dev` | Isolasi state di `~/.coreblow-dev` dan port Gateway `19001`. |\n| `--profile <nama>` | Isolasi state dan konfigurasi di `~/.coreblow-<nama>`. |\n| `--log-level <level>` | Atur level log (`silent\\|fatal\\|error\\|warn\\|info\\|debug\\|trace`). |\n| `-V, --version` | Tampilkan versi CoreBlow yang terpasang. |\n\n## Kelompok Perintah Utama\n\n| Area | Perintah Utama |\n| --- | --- |\n| **Penyiapan & Konfigurasi** | [`setup`](/cli/setup), [`onboard`](/cli/onboard), [`auth`](/cli/auth), [`config`](/cli/config), [`configure`](/cli/configure), [`update`](/cli/update), [`uninstall`](/cli/uninstall) |\n| **Chat, TUI & Model** | [`tui`](/cli/tui), [`chat`](/cli/chat), [`desktop`](/cli/desktop), [`model`](/cli/model), [`models`](/cli/models), [`agent`](/cli/agent), [`sessions`](/cli/sessions), [`memory`](/cli/memory) |\n| **Gateway & Operasi** | [`gateway`](/cli/gateway), [`daemon`](/cli/daemon), [`dashboard`](/cli/dashboard), [`status`](/cli/status), [`health`](/cli/health), [`logs`](/cli/logs), [`backup`](/cli/backup) |\n| **Agen, Otomasi & Alat** | [`agents`](/cli/agents), [`skills`](/cli/skills), [`plugins`](/cli/plugins), [`mcp`](/cli/mcp), [`cron`](/cli/cron), [`hooks`](/cli/hooks), [`sandbox`](/cli/sandbox), [`browser`](/cli/browser) |\n| **Saluran & Pesan** | [`channels`](/cli/channels), [`message`](/cli/message), [`pairing`](/cli/pairing), [`qr`](/cli/qr), [`directory`](/cli/directory) |\n| **Keamanan & Diagnostik** | [`doctor`](/cli/doctor), [`security`](/cli/security), [`approvals`](/cli/approvals), [`secrets`](/cli/secrets) |\n\n> [!TIP]\n> Gunakan tab sidebar **CLI** di sebelah kiri untuk membuka dokumentasi detail tiap perintah (sudah dikelompokkan berdasarkan area fungsional)."
+    },
+    {
+      "locale": "id",
+      "title": "Memulai & Ringkasan Instalasi",
+      "canonicalRoute": "/getting-started",
+      "route": "/id/getting-started",
+      "path": "docs/id/getting-started/index.md",
+      "section": "getting-started",
+      "summary": "Instal CoreBlow di macOS, Linux, Windows, Homebrew, Nix, Docker, atau CoreBlow Studio Desktop.",
+      "description": "Instal CoreBlow di macOS, Linux, Windows, Homebrew, Nix, Docker, atau CoreBlow Studio Desktop.",
+      "read_when": [
+        "Menginstal CoreBlow untuk pertama kali",
+        "Memilih metode instalasi CLI, Desktop, Docker, Homebrew, atau Nix"
+      ],
+      "content": "# Memulai & Ringkasan Instalasi\n\n**CoreBlow** adalah Agent-OS otonom local-first dan AI Gateway multi-saluran (`Node.js >= 22.12.0`). Seluruh konfigurasi, kredensial, persetujuan pairing, memori Cory 4-lapis, dan riwayat sesi tersimpan rapi di `~/.coreblow` (`COREBLOW_STATE_DIR`) pada perangkat yang Anda kendalikan sendiri.\n\n## Ringkasan Metode Instalasi\n\n| Target Deployment | Perintah Instalasi | Catatan |\n| --- | --- | --- |\n| **macOS & Linux (Direkomendasikan)** | `curl -fsSL https://coreblow.com/install.sh \\| sh` | Otomatis mengecek Node.js 22+ dan meluncurkan `coreblow setup` |\n| **Windows PowerShell** | `irm https://coreblow.com/install.ps1 \\| iex` | Bootstrap otomatis Node.js 22 LTS dan CoreBlow CLI |\n| **npm / pnpm Global** | `npm install -g coreblow` | Instalasi cepat apabila `Node.js >= 22.12.0` sudah aktif |\n| **Homebrew (macOS & Linux)** | `brew install coreblow/tap/coreblow` | Formula resmi di `coreblow/homebrew-tap` |\n| **Nix / NixOS** | `nix run github:coreblow/nix-coreblow` | Flake resmi untuk Darwin & Linux (`x86_64` / `aarch64`) |\n| **Docker / Container** | `ghcr.io/coreblow/coreblow:2.6.0` | Image produksi multi-stage Debian Bookworm / Slim |\n| **CoreBlow Studio Desktop** | [GitHub Releases](https://github.com/coreblow/coreblow/releases) | Aplikasi desktop Electron resmi untuk macOS, Linux, dan Windows |\n\n> [!TIP]\n> Pada instalasi bersih, CoreBlow **tidak memaksakan model bawaan**. Anda bebas memilih model lokal (`ollama`, `vllm`) atau memasukkan API key dari 43+ provider cloud lewat `coreblow setup`.\n\n## Instalasi Satu Baris\n\n:::tabs\n@tab macOS / Linux\n```bash\ncurl -fsSL https://coreblow.com/install.sh | sh\nsource ~/.zshrc\ncoreblow setup\n```\n@tab Windows PowerShell\n```powershell\nirm https://coreblow.com/install.ps1 | iex\ncoreblow setup\n```\n@tab npm / pnpm\n```bash\nnpm install -g coreblow\ncoreblow --version\ncoreblow setup\n```\n@tab Source Build\n```bash\ngit clone https://github.com/coreblow/coreblow.git\ncd coreblow\npnpm install\npnpm build\npnpm coreblow setup\n```\n:::\n\n## Port Default (`19496` vs. `3000`)\n\n- **Native CLI / Gateway Daemon (`19496`):** `coreblow gateway` mengikat loopback `ws://127.0.0.1:19496` secara default untuk Web Control UI, WebSocket JSON-RPC, dan API HTTP lokal.\n- **Docker Compose Stack (`3000`):** Image container menjalankan `coreblow-gateway` pada port `3000` dengan endpoint `/healthz`.\n\n## Langkah Selanjutnya\n\n- [Panduan Mulai Cepat End-to-End](/getting-started/quickstart)\n- [Konfigurasi Gateway & Model](/user-guide/configuration)\n- [Pemecahan Masalah](/getting-started/troubleshooting) · [FAQ](/getting-started/faq)"
+    },
+    {
+      "locale": "id",
+      "title": "Panduan Mulai Cepat",
+      "canonicalRoute": "/getting-started/quickstart",
+      "route": "/id/getting-started/quickstart",
+      "path": "docs/id/getting-started/quickstart.md",
+      "section": "getting-started",
+      "summary": "Mulai dari instalasi hingga Gateway aktif, model terautentikasi dengan live /models sync, reasoning effort, dan sesi chat pertama dalam 5 menit.",
+      "description": "Mulai dari instalasi hingga Gateway aktif, model terautentikasi dengan live /models sync, reasoning effort, dan sesi chat pertama dalam 5 menit.",
+      "read_when": [
+        "Menyiapkan CoreBlow segera setelah instalasi",
+        "Menjalankan coreblow setup untuk menghubungkan API key atau Ollama",
+        "Memulai sesi TUI, CLI, Control UI, atau Desktop pertama"
+      ],
+      "content": "# Panduan Mulai Cepat\n\nIkuti langkah singkat ini untuk memasang **CoreBlow**, menghubungkan provider AI atau model lokal, menyinkronkan model secara live, dan memulai percakapan pertama Anda.\n\n## Langkah 1: Instal CoreBlow CLI\n\nPilih metode instalasi sesuai sistem operasi Anda:\n\n:::tabs\n@tab macOS / Linux\n```bash\ncurl -fsSL https://coreblow.com/install.sh | sh\n```\n@tab Windows PowerShell\n```powershell\nirm https://coreblow.com/install.ps1 | iex\n```\n@tab npm / pnpm\n```bash\nnpm install -g coreblow\ncoreblow --version\n```\n:::\n\n> [!NOTE]\n> Installer otomatis memeriksa `Node.js >= 22.12.0` dan langsung menawarkan peluncuran `coreblow setup` di akhir instalasi.\n\n## Langkah 2: Jalankan Setup Wizard (`coreblow setup`)\n\nJalankan `coreblow setup` (atau ketik `coreblow` langsung pada instalasi baru):\n\n```bash\ncoreblow setup\n```\n\nSetup Wizard memandu Anda melalui 4 langkah cepat:\n\n1. **Pilih Jalur Konfigurasi:** Gunakan API key sendiri (43+ provider), model lokal/endpoint kustom (Ollama / OpenAI-compatible URL), *Full setup*, atau *Blank Slate*.\n2. **Masukkan Kredensial & Auto-Sync Live `/models`:** API key disimpan aman dengan izin `0600` di `~/.coreblow/.env`, lalu CoreBlow otomatis memanggil endpoint `/models` provider untuk menampilkan daftar model aktif secara real-time.\n3. **Atur Tingkat Reasoning (`Select reasoning effort`):** Pilih `minimal`, `low`, `medium` (direkomendasikan), `high`, `xhigh`, `adaptive`, atau nonaktifkan (`off`) — tersimpan ke `agents.defaults.thinkingDefault`.\n4. **Ringkasan Siap Pakai:** Setelah selesai, CoreBlow langsung menampilkan ringkasan model aktif, tingkat reasoning, dan daftar perintah lanjutan.\n\n## Langkah 3: Verifikasi Koneksi & Kesehatan Sistem\n\n```bash\ncoreblow doctor\ncoreblow status\ncoreblow health --json\n```\n\n## Langkah 4: Mulai Chat di Berbagai Permukaan\n\nSemua permukaan CoreBlow berbagi state `~/.coreblow`, memori Cory, dan sesi yang sama:\n\n```bash\n# 1. Buka terminal interaktif Ink TUI\ncoreblow\n\n# 2. Jalankan satu perintah headless (cocok untuk otomasi & pipe)\ncoreblow -p \"Ringkas perubahan git terakhir di repo ini\"\n\n# 3. Buka Web Control UI di browser\ncoreblow dashboard\n\n# 4. Lanjutkan sesi terminal di CoreBlow Studio Desktop\ncoreblow desktop --session latest\n```\n\n> [!TIP]\n> Gunakan `/model` kapan saja di dalam TUI atau jalankan `coreblow model` untuk mengganti provider, model, atau tingkat reasoning tanpa mengulang setup dari awal.\n\n## Langkah Selanjutnya\n\n- [Panduan CLI & 36 Slash Command](/cli)\n- [Konfigurasi Provider AI (43+)](/integrations/providers)\n- [Hubungkan Saluran Pesan (Telegram, Discord, Slack, WhatsApp)](/integrations/channels)"
+    },
+    {
+      "locale": "id",
+      "title": "Dokumentasi CoreBlow",
+      "canonicalRoute": "/",
+      "route": "/id",
+      "path": "docs/id/index.md",
+      "section": "overview",
+      "summary": "Panduan instalasi, referensi CLI, 43+ provider AI, saluran pesan, dan operasional Gateway local-first untuk CoreBlow.",
+      "description": "Panduan instalasi, referensi CLI, 43+ provider AI, saluran pesan, dan operasional Gateway local-first untuk CoreBlow.",
+      "read_when": [
+        "Memulai penggunaan CoreBlow dari awal dalam Bahasa Indonesia",
+        "Mencari panduan instalasi, Setup Wizard, CLI, atau integrasi saluran"
+      ],
+      "content": "# Dokumentasi CoreBlow\n\n**CoreBlow** adalah Agent-OS local-first dan AI Gateway multi-saluran yang berjalan penuh di perangkat atau server Anda (`Node.js >= 22.12.0`).\n\n- **Satu Gateway, Semua Permukaan:** Kelola Ink TUI, CLI, Web Control UI, CoreBlow Studio Desktop, dan saluran pesan (Telegram, Discord, Slack, WhatsApp, Matrix, MS Teams) dari satu state lokal di `~/.coreblow`.\n- **43+ Provider AI & Model Lokal:** Auto-sync live `/models` dari Anthropic, OpenAI, Google Gemini, Xiaomi MiMo, OpenRouter, DeepSeek, Groq, Ollama, vLLM, hingga endpoint OpenAI-compatible kustom.\n- **Keamanan Berlapis:** OS Sandbox (`sandbox-exec` / `bwrap`), persetujuan eksekusi pintar, dan penyimpanan kredensial `0600`.\n\n## Langkah Berikutnya\n\n- [Panduan Mulai Cepat](/getting-started/quickstart) — Instalasi hingga chat pertama dalam 5 menit.\n- [Ringkasan Instalasi](/getting-started) — macOS, Linux, Windows, Homebrew, Nix, Docker, dan Desktop.\n- [Panduan CLI](/cli) — Referensi perintah `coreblow` dan slash command TUI.\n- [Provider Model](/integrations/providers) — Konfigurasi API key, Token Plan, dan Ollama lokal.\n- [Saluran Pesan](/integrations/channels) — Hubungkan Telegram, Discord, Slack, dan WhatsApp."
+    },
+    {
+      "locale": "id",
+      "title": "Saluran Pesan (Messaging Channels)",
+      "canonicalRoute": "/integrations/channels",
+      "route": "/id/integrations/channels",
+      "path": "docs/id/integrations/channels/index.md",
+      "section": "integrations",
+      "summary": "Hubungkan agen CoreBlow ke Telegram, Discord, Slack, WhatsApp, Signal, Matrix, Microsoft Teams, dan saluran lainnya melalui satu Gateway.",
+      "description": "Hubungkan agen CoreBlow ke Telegram, Discord, Slack, WhatsApp, Signal, Matrix, Microsoft Teams, dan saluran lainnya melalui satu Gateway.",
+      "read_when": [
+        "Menghubungkan bot Telegram, Discord, Slack, atau WhatsApp ke CoreBlow",
+        "Mengatur pairing, allowlist, dan isolasi keamanan Trust Zone saluran publik"
+      ],
+      "content": "# Saluran Pesan (Messaging Channels)\n\nCoreBlow Gateway bertindak sebagai jembatan terpadu untuk menghubungkan agen AI Anda ke berbagai aplikasi chat sekaligus menjaga isolasi sesi, allowlist, dan pairing yang aman.\n\n## Saluran Populer\n\n| Saluran | Dokumentasi | Metode Koneksi |\n| --- | --- | --- |\n| **Telegram** | [Panduan Telegram](/integrations/channels/telegram) | Bot Token via BotFather (`botToken`) |\n| **Discord** | [Panduan Discord](/integrations/channels/discord) | Discord Bot Token (`token`) |\n| **Slack** | [Panduan Slack](/integrations/channels/slack) | Socket Mode / Bot Token (`botToken`) |\n| **WhatsApp** | [Panduan WhatsApp](/integrations/channels/whatsapp) | Pairing QR code lokal |\n| **Matrix** | [Panduan Matrix](/integrations/channels/matrix) | Homeserver & Access Token |\n| **Microsoft Teams** | [Panduan MS Teams](/integrations/channels/msteams) | Azure Bot App ID & Secret |\n| **Signal** | [Panduan Signal](/integrations/channels/signal) | Signal CLI account bridge |\n\n## Perintah Pengelolaan Saluran\n\n```bash\n# Lihat daftar saluran yang aktif & status koneksinya\ncoreblow channels list\n\n# Pasangkan perangkat atau akun saluran baru\ncoreblow pairing list\n\n# Kirim pesan uji coba lewat CLI\ncoreblow message --help\n```\n\n> [!WARNING]\n> Untuk saluran yang dapat diakses publik atau grup eksternal, aktifkan preset keamanan **STRICT** atau **CODING SAFE** dan batasi daftar pengirim menggunakan [Keamanan & Pairing Saluran](/integrations/channels/security-and-pairing)."
+    },
+    {
+      "locale": "id",
+      "title": "Provider Model AI (43+ Provider)",
+      "canonicalRoute": "/integrations/providers",
+      "route": "/id/integrations/providers",
+      "path": "docs/id/integrations/providers.md",
+      "section": "integrations",
+      "summary": "Hubungkan 43+ provider LLM cloud, Xiaomi MiMo (standard & Token Plan), Ollama lokal, vLLM, dan endpoint OpenAI-compatible kustom di CoreBlow.",
+      "description": "Hubungkan 43+ provider LLM cloud, Xiaomi MiMo (standard & Token Plan), Ollama lokal, vLLM, dan endpoint OpenAI-compatible kustom di CoreBlow.",
+      "read_when": [
+        "Menghubungkan API key Anthropic, OpenAI, Google Gemini, Xiaomi MiMo, DeepSeek, atau OpenRouter",
+        "Menjalankan model lokal melalui Ollama, LM Studio, vLLM, atau SGLang",
+        "Mengonfigurasi endpoint OpenAI-compatible kustom"
+      ],
+      "content": "# Provider Model AI (43+ Provider)\n\nCoreBlow menyatukan katalog **43+ provider AI** ditambah **Ollama** dan **Custom OpenAI-Compatible Endpoint** di seluruh permukaan (CLI `coreblow auth`, TUI `coreblow setup` / `/model`, Gateway `/api/corehub/auth/*`, dan CoreBlow Studio Desktop).\n\n## Konfigurasi Cepat via Setup Wizard\n\n```bash\ncoreblow setup\n```\n\nBegitu Anda memasukkan API key, CoreBlow otomatis:\n1. Menyimpan kredensial secara atomik dengan izin `0600` di `~/.coreblow/.env` dan profil autentikasi kanonis.\n2. Melakukan **live `/models` sync** langsung ke API provider (OpenAI-compatible `/models`, Anthropic `/v1/models`, Google Gemini `/v1beta/models`) sehingga daftar model terbaru langsung muncul tanpa mengetik manual.\n3. Untuk **Xiaomi MiMo**, mendukung kunci pay-as-you-go (`sk-...` via `api.xiaomimimo.com/v1`) sekaligus auto-detect cluster **Token Plan** (`tp-...` / `ttp-...` via `token-plan-sgp`, `token-plan-ams`, atau `token-plan-cn`).\n\n## Kategori Provider yang Didukung\n\n| Kategori | Contoh Provider |\n| --- | --- |\n| **Cloud Frontier** | Anthropic, OpenAI, Google AI (Gemini), xAI (Grok), Mistral AI |\n| **Router & Akselerator** | OpenRouter, Groq, Fireworks AI, Together AI, Cerebras, DeepInfra, Perplexity, Vercel AI Gateway |\n| **Model Asia & Global** | Xiaomi MiMo, DeepSeek, Moonshot (Kimi), Qwen (DashScope), Z.AI (GLM), MiniMax, Tencent Hunyuan, StepFun, Volcengine, BytePlus, Qianfan |\n| **Enterprise Cloud** | Amazon Bedrock, Anthropic Vertex, Microsoft Foundry, Cloudflare AI Gateway, GitHub Copilot, NVIDIA NIM, Hugging Face |\n| **Lokal & Kustom** | Ollama, LM Studio, vLLM, SGLang, LiteLLM, serta Custom OpenAI-Compatible Endpoint (Base URL + optional API Key) |\n\n## Kelola Kredensial dari CLI\n\n```bash\n# Lihat status semua provider terkonfigurasi\ncoreblow auth list\n\n# Tambah atau ganti API key secara interaktif\ncoreblow auth add\n\n# Pilih atau ganti model default aktif\ncoreblow model\n```\n\n> [!NOTE]\n> Jika Anda menggunakan model lokal **Ollama** (`http://localhost:11434`), tidak diperlukan API key. Pastikan daemon Ollama aktif lalu pilih `Local models — Ollama` di `coreblow setup`."
+    },
+    {
+      "locale": "id",
+      "title": "Konfigurasi CoreBlow",
+      "canonicalRoute": "/user-guide/configuration",
+      "route": "/id/user-guide/configuration",
+      "path": "docs/id/user-guide/configuration.md",
+      "section": "user-guide",
+      "summary": "Struktur ~/.coreblow/coreblow.json, penyimpanan kredensial 0600 di .env, preset keamanan, model default, dan tingkat reasoning.",
+      "description": "Struktur ~/.coreblow/coreblow.json, penyimpanan kredensial 0600 di .env, preset keamanan, model default, dan tingkat reasoning.",
+      "read_when": [
+        "Mengedit ~/.coreblow/coreblow.json secara langsung",
+        "Memeriksa lokasi file konfigurasi, model default, atau thinkingDefault"
+      ],
+      "content": "# Konfigurasi CoreBlow\n\nSeluruh pengaturan inti CoreBlow disimpan secara terstruktur di `~/.coreblow/coreblow.json`, sedangkan rahasia/API key disimpan terpisah di `~/.coreblow/.env` (izin file `0600`) dan `auth-profiles.json`.\n\n## Lokasi File Utama\n\n| File | Fungsi |\n| --- | --- |\n| `~/.coreblow/coreblow.json` | Konfigurasi utama Gateway, model default, provider kustom, saluran, dan kebijakan eksekusi. |\n| `~/.coreblow/.env` | Variabel lingkungan rahasia (`ANTHROPIC_API_KEY`, `XIAOMI_API_KEY`, dll.) dengan izin `0600`. |\n| `~/.coreblow/sessions/` | Riwayat sesi percakapan dan memori SQLite WAL. |\n\n## Contoh Ringkas `coreblow.json`\n\n```json\n{\n  \"gateway\": {\n    \"mode\": \"local\"\n  },\n  \"agents\": {\n    \"defaults\": {\n      \"model\": {\n        \"primary\": \"xiaomi/mimo-v2-flash\"\n      },\n      \"thinkingDefault\": \"medium\"\n    }\n  },\n  \"tools\": {\n    \"exec\": {\n      \"security\": \"allowlist\",\n      \"ask\": \"on-miss\"\n    }\n  }\n}\n```\n\n## Validasi & Kelola dari CLI\n\n```bash\n# Cek lokasi dan validitas file konfigurasi\ncoreblow config file\ncoreblow config validate --json\n\n# Baca atau ubah nilai tertentu secara aman\ncoreblow config get agents.defaults.thinkingDefault\ncoreblow config set agents.defaults.thinkingDefault high\n```\n\n> [!TIP]\n> Gunakan `coreblow setup` atau `coreblow doctor` untuk memperbarui dan memvalidasi konfigurasi tanpa risiko salah sintaks JSON."
+    }
+  ]
+};
 export const DOCS_CONFIG = {
   "$schema": "https://mintlify.com/docs.json",
   "title": "CoreBlow Docs",
@@ -5727,7 +5838,7 @@ export const DOCS_CONFIG = {
             "tab": "CLI",
             "groups": [
               {
-                "group": "CLI Reference & Commands",
+                "group": "CLI Overview",
                 "pages": [
                   {
                     "label": "CLI Overview",
@@ -5740,150 +5851,76 @@ export const DOCS_CONFIG = {
                   {
                     "label": "Slash Commands (36)",
                     "page": "cli/slash-commands"
+                  }
+                ]
+              },
+              {
+                "group": "Setup & Configuration",
+                "pages": [
+                  {
+                    "label": "coreblow setup",
+                    "page": "cli/setup"
                   },
                   {
-                    "label": "coreblow acp",
-                    "page": "cli/acp"
-                  },
-                  {
-                    "label": "coreblow agent",
-                    "page": "cli/agent"
-                  },
-                  {
-                    "label": "coreblow agents",
-                    "page": "cli/agents"
-                  },
-                  {
-                    "label": "coreblow approvals",
-                    "page": "cli/approvals"
-                  },
-                  {
-                    "label": "coreblow auth",
-                    "page": "cli/auth"
-                  },
-                  {
-                    "label": "coreblow backup",
-                    "page": "cli/backup"
-                  },
-                  {
-                    "label": "coreblow bots",
-                    "page": "cli/bots"
-                  },
-                  {
-                    "label": "coreblow browser",
-                    "page": "cli/browser"
-                  },
-                  {
-                    "label": "coreblow channels",
-                    "page": "cli/channels"
-                  },
-                  {
-                    "label": "coreblow chat",
-                    "page": "cli/chat"
-                  },
-                  {
-                    "label": "coreblow commitments",
-                    "page": "cli/commitments"
-                  },
-                  {
-                    "label": "coreblow completion",
-                    "page": "cli/completion"
-                  },
-                  {
-                    "label": "coreblow config",
-                    "page": "cli/config"
+                    "label": "coreblow onboard",
+                    "page": "cli/onboard"
                   },
                   {
                     "label": "coreblow configure",
                     "page": "cli/configure"
                   },
                   {
-                    "label": "coreblow corebot",
-                    "page": "cli/corebot"
+                    "label": "coreblow config",
+                    "page": "cli/config"
+                  },
+                  {
+                    "label": "coreblow auth",
+                    "page": "cli/auth"
                   },
                   {
                     "label": "coreblow crestodian",
                     "page": "cli/crestodian"
                   },
                   {
-                    "label": "coreblow cron",
-                    "page": "cli/cron"
+                    "label": "coreblow migrate",
+                    "page": "cli/migrate"
                   },
                   {
-                    "label": "coreblow daemon",
-                    "page": "cli/daemon"
-                  },
-                  {
-                    "label": "coreblow dashboard",
-                    "page": "cli/dashboard"
-                  },
-                  {
-                    "label": "coreblow desktop",
-                    "page": "cli/desktop"
-                  },
-                  {
-                    "label": "coreblow devices",
-                    "page": "cli/devices"
-                  },
-                  {
-                    "label": "coreblow directory",
-                    "page": "cli/directory"
-                  },
-                  {
-                    "label": "coreblow dns",
-                    "page": "cli/dns"
+                    "label": "coreblow completion",
+                    "page": "cli/completion"
                   },
                   {
                     "label": "coreblow docs",
                     "page": "cli/docs"
                   },
                   {
-                    "label": "coreblow doctor",
-                    "page": "cli/doctor"
+                    "label": "coreblow update",
+                    "page": "cli/update"
                   },
                   {
-                    "label": "coreblow export-trajectory",
-                    "page": "cli/export-trajectory"
+                    "label": "coreblow uninstall",
+                    "page": "cli/uninstall"
                   },
                   {
-                    "label": "coreblow flows",
-                    "page": "cli/flows"
+                    "label": "coreblow reset",
+                    "page": "cli/reset"
+                  }
+                ]
+              },
+              {
+                "group": "Chat, TUI & Models",
+                "pages": [
+                  {
+                    "label": "coreblow tui",
+                    "page": "cli/tui"
                   },
                   {
-                    "label": "coreblow gateway",
-                    "page": "cli/gateway"
+                    "label": "coreblow chat",
+                    "page": "cli/chat"
                   },
                   {
-                    "label": "coreblow health",
-                    "page": "cli/health"
-                  },
-                  {
-                    "label": "coreblow hooks",
-                    "page": "cli/hooks"
-                  },
-                  {
-                    "label": "coreblow kanban",
-                    "page": "cli/kanban"
-                  },
-                  {
-                    "label": "coreblow logs",
-                    "page": "cli/logs"
-                  },
-                  {
-                    "label": "coreblow mcp",
-                    "page": "cli/mcp"
-                  },
-                  {
-                    "label": "coreblow memory",
-                    "page": "cli/memory"
-                  },
-                  {
-                    "label": "coreblow message",
-                    "page": "cli/message"
-                  },
-                  {
-                    "label": "coreblow migrate",
-                    "page": "cli/migrate"
+                    "label": "coreblow desktop",
+                    "page": "cli/desktop"
                   },
                   {
                     "label": "coreblow model",
@@ -5894,6 +5931,51 @@ export const DOCS_CONFIG = {
                     "page": "cli/models"
                   },
                   {
+                    "label": "coreblow agent",
+                    "page": "cli/agent"
+                  },
+                  {
+                    "label": "coreblow agents",
+                    "page": "cli/agents"
+                  },
+                  {
+                    "label": "coreblow sessions",
+                    "page": "cli/sessions"
+                  },
+                  {
+                    "label": "coreblow memory",
+                    "page": "cli/memory"
+                  }
+                ]
+              },
+              {
+                "group": "Gateway & Operations",
+                "pages": [
+                  {
+                    "label": "coreblow gateway",
+                    "page": "cli/gateway"
+                  },
+                  {
+                    "label": "coreblow daemon",
+                    "page": "cli/daemon"
+                  },
+                  {
+                    "label": "coreblow dashboard",
+                    "page": "cli/dashboard"
+                  },
+                  {
+                    "label": "coreblow status",
+                    "page": "cli/status"
+                  },
+                  {
+                    "label": "coreblow health",
+                    "page": "cli/health"
+                  },
+                  {
+                    "label": "coreblow logs",
+                    "page": "cli/logs"
+                  },
+                  {
                     "label": "coreblow node",
                     "page": "cli/node"
                   },
@@ -5902,36 +5984,131 @@ export const DOCS_CONFIG = {
                     "page": "cli/nodes"
                   },
                   {
-                    "label": "coreblow onboard",
-                    "page": "cli/onboard"
+                    "label": "coreblow devices",
+                    "page": "cli/devices"
                   },
                   {
-                    "label": "coreblow pairing",
-                    "page": "cli/pairing"
+                    "label": "coreblow system",
+                    "page": "cli/system"
+                  },
+                  {
+                    "label": "coreblow backup",
+                    "page": "cli/backup"
                   },
                   {
                     "label": "coreblow pause",
                     "page": "cli/pause"
                   },
                   {
+                    "label": "coreblow resume",
+                    "page": "cli/resume"
+                  }
+                ]
+              },
+              {
+                "group": "Agents, Automation & Tools",
+                "pages": [
+                  {
+                    "label": "coreblow acp",
+                    "page": "cli/acp"
+                  },
+                  {
+                    "label": "coreblow bots",
+                    "page": "cli/bots"
+                  },
+                  {
+                    "label": "coreblow browser",
+                    "page": "cli/browser"
+                  },
+                  {
+                    "label": "coreblow commitments",
+                    "page": "cli/commitments"
+                  },
+                  {
+                    "label": "coreblow corebot",
+                    "page": "cli/corebot"
+                  },
+                  {
+                    "label": "coreblow cron",
+                    "page": "cli/cron"
+                  },
+                  {
+                    "label": "coreblow export-trajectory",
+                    "page": "cli/export-trajectory"
+                  },
+                  {
+                    "label": "coreblow flows",
+                    "page": "cli/flows"
+                  },
+                  {
+                    "label": "coreblow hooks",
+                    "page": "cli/hooks"
+                  },
+                  {
+                    "label": "coreblow kanban",
+                    "page": "cli/kanban"
+                  },
+                  {
+                    "label": "coreblow mcp",
+                    "page": "cli/mcp"
+                  },
+                  {
                     "label": "coreblow plugins",
                     "page": "cli/plugins"
                   },
                   {
-                    "label": "coreblow qr",
-                    "page": "cli/qr"
-                  },
-                  {
-                    "label": "coreblow reset",
-                    "page": "cli/reset"
-                  },
-                  {
-                    "label": "coreblow resume",
-                    "page": "cli/resume"
-                  },
-                  {
                     "label": "coreblow sandbox",
                     "page": "cli/sandbox"
+                  },
+                  {
+                    "label": "coreblow skills",
+                    "page": "cli/skills"
+                  },
+                  {
+                    "label": "coreblow webhooks",
+                    "page": "cli/webhooks"
+                  }
+                ]
+              },
+              {
+                "group": "Channels & Messaging",
+                "pages": [
+                  {
+                    "label": "coreblow channels",
+                    "page": "cli/channels"
+                  },
+                  {
+                    "label": "coreblow directory",
+                    "page": "cli/directory"
+                  },
+                  {
+                    "label": "coreblow dns",
+                    "page": "cli/dns"
+                  },
+                  {
+                    "label": "coreblow message",
+                    "page": "cli/message"
+                  },
+                  {
+                    "label": "coreblow pairing",
+                    "page": "cli/pairing"
+                  },
+                  {
+                    "label": "coreblow qr",
+                    "page": "cli/qr"
+                  }
+                ]
+              },
+              {
+                "group": "Security & Diagnostics",
+                "pages": [
+                  {
+                    "label": "coreblow approvals",
+                    "page": "cli/approvals"
+                  },
+                  {
+                    "label": "coreblow doctor",
+                    "page": "cli/doctor"
                   },
                   {
                     "label": "coreblow secrets",
@@ -5940,42 +6117,6 @@ export const DOCS_CONFIG = {
                   {
                     "label": "coreblow security",
                     "page": "cli/security"
-                  },
-                  {
-                    "label": "coreblow sessions",
-                    "page": "cli/sessions"
-                  },
-                  {
-                    "label": "coreblow setup",
-                    "page": "cli/setup"
-                  },
-                  {
-                    "label": "coreblow skills",
-                    "page": "cli/skills"
-                  },
-                  {
-                    "label": "coreblow status",
-                    "page": "cli/status"
-                  },
-                  {
-                    "label": "coreblow system",
-                    "page": "cli/system"
-                  },
-                  {
-                    "label": "coreblow tui",
-                    "page": "cli/tui"
-                  },
-                  {
-                    "label": "coreblow uninstall",
-                    "page": "cli/uninstall"
-                  },
-                  {
-                    "label": "coreblow update",
-                    "page": "cli/update"
-                  },
-                  {
-                    "label": "coreblow webhooks",
-                    "page": "cli/webhooks"
                   }
                 ]
               }
@@ -9444,3 +9585,107 @@ export const SEARCH_INDEX = [
     ]
   }
 ];
+export const LOCALIZED_SEARCH_INDEX = {
+  "id": [
+    {
+      "locale": "id",
+      "title": "Panduan CLI CoreBlow",
+      "canonicalRoute": "/cli",
+      "route": "/id/cli",
+      "path": "docs/id/cli/index.md",
+      "section": "cli",
+      "summary": "Ringkasan lengkap antarmuka baris perintah coreblow, flag global, kontrak --json, dan pengelompokan perintah utama.",
+      "description": "Ringkasan lengkap antarmuka baris perintah coreblow, flag global, kontrak --json, dan pengelompokan perintah utama.",
+      "read_when": [
+        "Mencari referensi perintah CLI coreblow atau flag global",
+        "Menjalankan mode headless -p atau output --json untuk skrip"
+      ]
+    },
+    {
+      "locale": "id",
+      "title": "Memulai & Ringkasan Instalasi",
+      "canonicalRoute": "/getting-started",
+      "route": "/id/getting-started",
+      "path": "docs/id/getting-started/index.md",
+      "section": "getting-started",
+      "summary": "Instal CoreBlow di macOS, Linux, Windows, Homebrew, Nix, Docker, atau CoreBlow Studio Desktop.",
+      "description": "Instal CoreBlow di macOS, Linux, Windows, Homebrew, Nix, Docker, atau CoreBlow Studio Desktop.",
+      "read_when": [
+        "Menginstal CoreBlow untuk pertama kali",
+        "Memilih metode instalasi CLI, Desktop, Docker, Homebrew, atau Nix"
+      ]
+    },
+    {
+      "locale": "id",
+      "title": "Panduan Mulai Cepat",
+      "canonicalRoute": "/getting-started/quickstart",
+      "route": "/id/getting-started/quickstart",
+      "path": "docs/id/getting-started/quickstart.md",
+      "section": "getting-started",
+      "summary": "Mulai dari instalasi hingga Gateway aktif, model terautentikasi dengan live /models sync, reasoning effort, dan sesi chat pertama dalam 5 menit.",
+      "description": "Mulai dari instalasi hingga Gateway aktif, model terautentikasi dengan live /models sync, reasoning effort, dan sesi chat pertama dalam 5 menit.",
+      "read_when": [
+        "Menyiapkan CoreBlow segera setelah instalasi",
+        "Menjalankan coreblow setup untuk menghubungkan API key atau Ollama",
+        "Memulai sesi TUI, CLI, Control UI, atau Desktop pertama"
+      ]
+    },
+    {
+      "locale": "id",
+      "title": "Dokumentasi CoreBlow",
+      "canonicalRoute": "/",
+      "route": "/id",
+      "path": "docs/id/index.md",
+      "section": "overview",
+      "summary": "Panduan instalasi, referensi CLI, 43+ provider AI, saluran pesan, dan operasional Gateway local-first untuk CoreBlow.",
+      "description": "Panduan instalasi, referensi CLI, 43+ provider AI, saluran pesan, dan operasional Gateway local-first untuk CoreBlow.",
+      "read_when": [
+        "Memulai penggunaan CoreBlow dari awal dalam Bahasa Indonesia",
+        "Mencari panduan instalasi, Setup Wizard, CLI, atau integrasi saluran"
+      ]
+    },
+    {
+      "locale": "id",
+      "title": "Saluran Pesan (Messaging Channels)",
+      "canonicalRoute": "/integrations/channels",
+      "route": "/id/integrations/channels",
+      "path": "docs/id/integrations/channels/index.md",
+      "section": "integrations",
+      "summary": "Hubungkan agen CoreBlow ke Telegram, Discord, Slack, WhatsApp, Signal, Matrix, Microsoft Teams, dan saluran lainnya melalui satu Gateway.",
+      "description": "Hubungkan agen CoreBlow ke Telegram, Discord, Slack, WhatsApp, Signal, Matrix, Microsoft Teams, dan saluran lainnya melalui satu Gateway.",
+      "read_when": [
+        "Menghubungkan bot Telegram, Discord, Slack, atau WhatsApp ke CoreBlow",
+        "Mengatur pairing, allowlist, dan isolasi keamanan Trust Zone saluran publik"
+      ]
+    },
+    {
+      "locale": "id",
+      "title": "Provider Model AI (43+ Provider)",
+      "canonicalRoute": "/integrations/providers",
+      "route": "/id/integrations/providers",
+      "path": "docs/id/integrations/providers.md",
+      "section": "integrations",
+      "summary": "Hubungkan 43+ provider LLM cloud, Xiaomi MiMo (standard & Token Plan), Ollama lokal, vLLM, dan endpoint OpenAI-compatible kustom di CoreBlow.",
+      "description": "Hubungkan 43+ provider LLM cloud, Xiaomi MiMo (standard & Token Plan), Ollama lokal, vLLM, dan endpoint OpenAI-compatible kustom di CoreBlow.",
+      "read_when": [
+        "Menghubungkan API key Anthropic, OpenAI, Google Gemini, Xiaomi MiMo, DeepSeek, atau OpenRouter",
+        "Menjalankan model lokal melalui Ollama, LM Studio, vLLM, atau SGLang",
+        "Mengonfigurasi endpoint OpenAI-compatible kustom"
+      ]
+    },
+    {
+      "locale": "id",
+      "title": "Konfigurasi CoreBlow",
+      "canonicalRoute": "/user-guide/configuration",
+      "route": "/id/user-guide/configuration",
+      "path": "docs/id/user-guide/configuration.md",
+      "section": "user-guide",
+      "summary": "Struktur ~/.coreblow/coreblow.json, penyimpanan kredensial 0600 di .env, preset keamanan, model default, dan tingkat reasoning.",
+      "description": "Struktur ~/.coreblow/coreblow.json, penyimpanan kredensial 0600 di .env, preset keamanan, model default, dan tingkat reasoning.",
+      "read_when": [
+        "Mengedit ~/.coreblow/coreblow.json secara langsung",
+        "Memeriksa lokasi file konfigurasi, model default, atau thinkingDefault"
+      ]
+    }
+  ]
+};
