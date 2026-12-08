@@ -13,7 +13,7 @@ if (!fs.existsSync(docsDir)) {
   process.exit(1);
 }
 
-const PUBLISHED_LOCALES = ["id"];
+const PUBLISHED_LOCALES = ["id", "zh", "ja", "ko", "es", "pt", "de", "fr", "ar"];
 const allMarkdownFiles = walk(docsDir).filter((file) => /\.mdx?$/i.test(file));
 
 const docs = allMarkdownFiles
@@ -75,7 +75,9 @@ function walk(dir) {
 function isExcludedDoc(relPath) {
   const normalized = normalize(relPath);
   const firstSegment = normalized.split("/")[0];
-  return new Set(["id", "zh-CN", "ja-JP", "ko-KR", "_generated"]).has(firstSegment);
+  return new Set(["id", "zh", "ja", "ko", "es", "pt", "de", "fr", "ar", "zh-CN", "ja-JP", "ko-KR", "_generated"]).has(
+    firstSegment,
+  );
 }
 
 function buildLocalizedRecord(file, locale) {

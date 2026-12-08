@@ -394,6 +394,25 @@ function normalizeRoute(pathname) {
   return route;
 }
 
+const LOCALE_FLAG_SVG = {
+  en: '<rect width="24" height="18" fill="#FFFFFF"/><rect y="0" width="24" height="1.5" fill="#C81E32"/><rect y="3" width="24" height="1.5" fill="#C81E32"/><rect y="6" width="24" height="1.5" fill="#C81E32"/><rect y="9" width="24" height="1.5" fill="#C81E32"/><rect y="12" width="24" height="1.5" fill="#C81E32"/><rect y="15" width="24" height="1.5" fill="#C81E32"/><rect width="11" height="9.75" fill="#2A3F7A"/><circle cx="2.5" cy="2.3" r="0.7" fill="#FFFFFF"/><circle cx="5.5" cy="2.3" r="0.7" fill="#FFFFFF"/><circle cx="8.5" cy="2.3" r="0.7" fill="#FFFFFF"/><circle cx="4" cy="4.85" r="0.7" fill="#FFFFFF"/><circle cx="7" cy="4.85" r="0.7" fill="#FFFFFF"/><circle cx="2.5" cy="7.4" r="0.7" fill="#FFFFFF"/><circle cx="5.5" cy="7.4" r="0.7" fill="#FFFFFF"/><circle cx="8.5" cy="7.4" r="0.7" fill="#FFFFFF"/>',
+  id: '<rect width="24" height="9" fill="#E11D2E"/><rect y="9" width="24" height="9" fill="#FFFFFF"/>',
+  zh: '<rect width="24" height="18" fill="#DE2910"/><polygon points="4.8,2.4 5.5,4.4 7.6,4.4 5.9,5.6 6.5,7.6 4.8,6.4 3.1,7.6 3.7,5.6 2,4.4 4.1,4.4" fill="#FFDE00"/><circle cx="9.6" cy="2.4" r="0.8" fill="#FFDE00"/><circle cx="11.2" cy="4.2" r="0.8" fill="#FFDE00"/><circle cx="11.2" cy="6.6" r="0.8" fill="#FFDE00"/><circle cx="9.6" cy="8.4" r="0.8" fill="#FFDE00"/>',
+  ja: '<rect width="24" height="18" fill="#FFFFFF"/><circle cx="12" cy="9" r="5" fill="#BC002D"/>',
+  ko: '<rect width="24" height="18" fill="#FFFFFF"/><path d="M12 4.5a4.5 4.5 0 0 1 4.5 4.5c0 1.24-1.01 2.25-2.25 2.25S12 10.24 12 9a2.25 2.25 0 0 0-4.5 0A4.5 4.5 0 0 1 12 4.5Z" fill="#CD2E3A"/><path d="M12 13.5A4.5 4.5 0 0 1 7.5 9c0-1.24 1.01-2.25 2.25-2.25S12 7.76 12 9a2.25 2.25 0 0 0 4.5 0A4.5 4.5 0 0 1 12 13.5Z" fill="#0047A0"/><g stroke="#1E293B" stroke-width="1.2" stroke-linecap="square"><line x1="3.4" y1="4.8" x2="6" y2="2.2"/><line x1="4.6" y1="6" x2="7.2" y2="3.4"/><line x1="18" y1="2.2" x2="20.6" y2="4.8"/><line x1="16.8" y1="3.4" x2="19.4" y2="6"/><line x1="3.4" y1="13.2" x2="6" y2="15.8"/><line x1="4.6" y1="12" x2="7.2" y2="14.6"/><line x1="18" y1="15.8" x2="20.6" y2="13.2"/><line x1="16.8" y1="14.6" x2="19.4" y2="12"/></g>',
+  es: '<rect width="24" height="18" fill="#AA151B"/><rect y="4.5" width="24" height="9" fill="#F1BF00"/><rect x="5.4" y="6.8" width="3.2" height="4.4" rx="0.8" fill="#AA151B"/><rect x="6.2" y="7.6" width="1.6" height="2.4" fill="#F1BF00"/>',
+  pt: '<rect width="24" height="18" fill="#009C3B"/><polygon points="12,2 21.6,9 12,16 2.4,9" fill="#FFDF00"/><circle cx="12" cy="9" r="3.6" fill="#002776"/><path d="M8.7 8.4c2.1-.6 4.5-.2 6.6 1.1" stroke="#FFFFFF" stroke-width="1" fill="none"/>',
+  de: '<rect width="24" height="6" fill="#111827"/><rect y="6" width="24" height="6" fill="#DD0000"/><rect y="12" width="24" height="6" fill="#FFCE00"/>',
+  fr: '<rect width="8" height="18" fill="#002395"/><rect x="8" width="8" height="18" fill="#FFFFFF"/><rect x="16" width="8" height="18" fill="#ED2939"/>',
+  ar: '<rect width="24" height="18" fill="#006C35"/><rect x="5.5" y="6" width="13" height="1.8" rx="0.9" fill="#FFFFFF"/><rect x="7" y="8.8" width="10" height="1.4" rx="0.7" fill="#FFFFFF"/><rect x="6" y="12" width="12" height="1.2" rx="0.6" fill="#FFFFFF"/>',
+};
+
+function renderLocaleFlag(code, size = 20) {
+  const height = Math.round((size * 3) / 4);
+  const inner = LOCALE_FLAG_SVG[code] ?? LOCALE_FLAG_SVG.en;
+  return `<span class="lang-flag${size <= 18 ? " is-sm" : ""}" aria-hidden="true"><svg viewBox="0 0 24 18" width="${size}" height="${height}" xmlns="http://www.w3.org/2000/svg">${inner}</svg></span>`;
+}
+
 function renderShell(content, options = {}) {
   const locale = options.locale ?? "en";
   const localeMeta = getLocaleMeta(locale);
@@ -412,17 +431,19 @@ function renderShell(content, options = {}) {
     `<link rel="alternate" hreflang="x-default" href="https://docs.coreblow.com${escapeAttr(canonicalRoute)}" />`,
   ].join("\n  ");
 
+  const langCheckIcon =
+    '<svg class="lang-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
   const langMenuItems = SUPPORTED_LOCALES.map((loc) => {
     const targetHref = localizeRoute(canonicalRoute, loc.code);
     const active = loc.code === locale;
-    return `<a class="lang-option${active ? " is-active" : ""}" href="${escapeAttr(targetHref)}" hreflang="${escapeAttr(loc.htmlLang)}"${active ? ' aria-current="true"' : ""}><span>${escapeHtml(loc.label)}</span><span class="lang-code">${escapeHtml(loc.shortLabel)}</span></a>`;
+    return `<a class="lang-option${active ? " is-active" : ""}" href="${escapeAttr(targetHref)}" hreflang="${escapeAttr(loc.htmlLang)}" role="menuitemradio" aria-checked="${active ? "true" : "false"}"${active ? ' aria-current="true"' : ""}>${renderLocaleFlag(loc.code, 20)}<span class="lang-label">${escapeHtml(loc.label)}</span>${active ? langCheckIcon : ""}</a>`;
   }).join("");
 
   const searchIndexEndpoint =
     locale === "en" ? "/search-index.json" : `/search-index.json?lang=${encodeURIComponent(locale)}`;
 
   return `<!DOCTYPE html>
-<html lang="${escapeAttr(localeMeta.htmlLang)}" data-locale="${escapeAttr(locale)}">
+<html lang="${escapeAttr(localeMeta.htmlLang)}" dir="${escapeAttr(localeMeta.dir || "ltr")}" data-locale="${escapeAttr(locale)}">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -1534,9 +1555,9 @@ function renderShell(content, options = {}) {
     .lang-trigger {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       min-height: 34px;
-      padding: 0 10px;
+      padding: 0 9px 0 8px;
       border-radius: 8px;
       border: 1px solid var(--line);
       background: var(--surface);
@@ -1547,11 +1568,38 @@ function renderShell(content, options = {}) {
       cursor: pointer;
     }
     .lang-trigger:hover { border-color: var(--line-strong); background: var(--nav-hover-bg); color: var(--text); }
+    .lang-caret { opacity: 0.6; transition: transform 140ms ease; }
+    .lang-switcher.is-open .lang-caret { transform: rotate(180deg); }
+    .lang-flag {
+      position: relative;
+      display: inline-flex;
+      width: 20px;
+      height: 15px;
+      border-radius: 3px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .lang-flag.is-sm { width: 18px; height: 13.5px; }
+    .lang-flag svg { display: block; width: 100%; height: 100%; }
+    .lang-flag::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 3px;
+      box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.14);
+      pointer-events: none;
+    }
+    :root[data-theme="dark"] .lang-flag::after {
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+    }
     .lang-menu {
       position: absolute;
       right: 0;
       top: calc(100% + 6px);
-      min-width: 188px;
+      min-width: 214px;
+      max-height: 410px;
+      overflow-y: auto;
+      scrollbar-width: thin;
       padding: 6px;
       border-radius: 12px;
       border: 1px solid var(--line);
@@ -1562,22 +1610,28 @@ function renderShell(content, options = {}) {
       flex-direction: column;
       gap: 2px;
     }
+    :root[dir="rtl"] .lang-menu { right: auto; left: 0; }
+    :root[dir="rtl"] .code-block,
+    :root[dir="rtl"] .home-install,
+    :root[dir="rtl"] pre,
+    :root[dir="rtl"] code { direction: ltr; text-align: left; }
     .lang-switcher.is-open .lang-menu { display: flex; }
     .lang-option {
       display: flex;
       align-items: center;
-      justify-content: space-between;
       gap: 10px;
       padding: 8px 10px;
       border-radius: 8px;
       color: var(--text);
       text-decoration: none;
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 500;
     }
     .lang-option:hover { background: var(--nav-hover-bg); color: var(--text); }
-    .lang-option.is-active { background: var(--nav-active-bg); color: var(--text); font-weight: 600; }
-    .lang-code { font-family: var(--font-mono); font-size: 11px; opacity: 0.75; }
+    .lang-option.is-active { color: var(--accent); font-weight: 600; }
+    .lang-option.is-active:hover { background: var(--nav-hover-bg); color: var(--accent); }
+    .lang-label { flex: 1; min-width: 0; white-space: nowrap; }
+    .lang-check { color: var(--accent); flex-shrink: 0; }
     .sidebar-sections {
       display: flex;
       flex-direction: column;
@@ -1935,8 +1989,9 @@ function renderShell(content, options = {}) {
           </nav>
           <div class="lang-switcher" data-lang-switcher>
             <button class="lang-trigger" type="button" data-lang-toggle aria-haspopup="menu" aria-expanded="false" aria-label="${escapeAttr(`${ui.languageLabel}: ${localeMeta.label}`)}">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              ${renderLocaleFlag(locale, 18)}
               <span>${escapeHtml(localeMeta.shortLabel)}</span>
+              <svg class="lang-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
             </button>
             <div class="lang-menu" role="menu">
               ${langMenuItems}

@@ -399,3 +399,29 @@ test("Indonesian locale (/id) serves translated pages, 100% localized UI chrome,
   assert.ok(qsEntry, "Expected /id/getting-started/quickstart in localized search index");
   assert.equal(qsEntry.title, "Panduan Mulai Cepat");
 });
+
+test("All 10 official CoreBlow locales resolve with rectangular SVG flags, localized chrome, and RTL for Arabic", async () => {
+  const locales = [
+    { path: "/", lang: "en", dir: "ltr", expectedText: "CoreBlow Docs" },
+    { path: "/id", lang: "id", dir: "ltr", expectedText: "Dokumentasi CoreBlow" },
+    { path: "/zh", lang: "zh-CN", dir: "ltr", expectedText: "CoreBlow 文档" },
+    { path: "/ja", lang: "ja", dir: "ltr", expectedText: "CoreBlow ドキュメント" },
+    { path: "/ko", lang: "ko", dir: "ltr", expectedText: "CoreBlow 문서" },
+    { path: "/es", lang: "es", dir: "ltr", expectedText: "Documentación de CoreBlow" },
+    { path: "/pt", lang: "pt-BR", dir: "ltr", expectedText: "Documentação CoreBlow" },
+    { path: "/de", lang: "de", dir: "ltr", expectedText: "Schnellstart in 3 Schritten" },
+    { path: "/fr", lang: "fr", dir: "ltr", expectedText: "Documentation CoreBlow" },
+    { path: "/ar", lang: "ar", dir: "rtl", expectedText: "وثائق CoreBlow" },
+  ];
+  for (const item of locales) {
+    const res = await worker.fetch(new Request(`https://docs.coreblow.com${item.path}`));
+    assert.equal(res.status, 200, `Locale ${item.path} returned ${res.status}`);
+    const body = await res.text();
+    assert.ok(
+      body.includes(`<html lang="${item.lang}" dir="${item.dir}"`),
+      `Expected html lang="${item.lang}" dir="${item.dir}" on ${item.path}`,
+    );
+    assert.ok(body.includes(item.expectedText), `Expected localized title/text on ${item.path}`);
+    assert.ok(body.includes('class="lang-flag'), `Expected SVG flag markup on ${item.path}`);
+  }
+});
