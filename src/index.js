@@ -463,6 +463,10 @@ function renderShell(content, options = {}) {
       --stone: #5F6368;
       --line: #DADCE0;
       --line-soft: rgba(32, 33, 36, 0.08);
+      --line-strong: rgba(32, 33, 36, 0.22);
+      --nav-hover-bg: rgba(32, 33, 36, 0.04);
+      --nav-active-bg: rgba(32, 33, 36, 0.07);
+      --status-green: #146C37;
       --accent: rgb(251 82 7 / 92%);
       --accent-hover: rgb(224 68 4);
       --accent-soft: rgb(251 82 7 / 10%);
@@ -488,6 +492,10 @@ function renderShell(content, options = {}) {
       --stone: #94A3B8;
       --line: #2B343D;
       --line-soft: rgba(255, 255, 255, 0.08);
+      --line-strong: rgba(241, 245, 249, 0.22);
+      --nav-hover-bg: rgba(241, 245, 249, 0.05);
+      --nav-active-bg: rgba(241, 245, 249, 0.09);
+      --status-green: #22C55E;
       --accent: rgb(251 82 7 / 92%);
       --accent-hover: rgb(255 112 46);
       --accent-soft: rgb(251 82 7 / 16%);
@@ -612,8 +620,9 @@ function renderShell(content, options = {}) {
       transition: border-color 140ms ease, background-color 140ms ease;
     }
     .search-trigger:hover {
-      border-color: var(--accent);
+      border-color: var(--line-strong);
       background: var(--surface);
+      color: var(--text);
     }
     .search-trigger-label {
       overflow: hidden;
@@ -647,7 +656,7 @@ function renderShell(content, options = {}) {
       cursor: pointer;
       white-space: nowrap;
     }
-    .theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
+    .theme-toggle:hover { border-color: var(--line-strong); background: var(--nav-hover-bg); color: var(--text); }
     .external-nav {
       display: flex;
       align-items: center;
@@ -685,12 +694,12 @@ function renderShell(content, options = {}) {
       transition: background-color 120ms ease, color 120ms ease;
     }
     .product-nav a:hover {
-      background: var(--surface-3);
+      background: var(--nav-hover-bg);
       color: var(--text);
     }
     .product-nav a.active {
-      background: var(--accent-soft);
-      color: var(--accent);
+      background: var(--nav-active-bg);
+      color: var(--text);
     }
     .shell { width: min(1400px, calc(100% - 32px)); margin: 0 auto; }
     .layout {
@@ -757,10 +766,10 @@ function renderShell(content, options = {}) {
       font-size: 13.5px;
       line-height: 1.45;
     }
-    .sidebar a:hover { background: var(--surface-2); color: var(--text); }
+    .sidebar a:hover { background: var(--nav-hover-bg); color: var(--text); }
     .sidebar a.active {
-      background: var(--accent-soft);
-      color: var(--accent);
+      background: var(--nav-active-bg);
+      color: var(--text);
       font-weight: 600;
     }
     .sidebar-subgroup { margin: 6px 0 6px 10px; border-left: 1px solid var(--line); padding-left: 8px; }
@@ -808,16 +817,16 @@ function renderShell(content, options = {}) {
     }
     .toc a {
       display: block;
-      padding: 5px 0 5px 12px;
+      padding: 5px 10px;
+      border-radius: 8px;
       color: var(--muted);
       text-decoration: none;
-      border-left: 2px solid var(--line-soft);
       line-height: 1.4;
     }
-    .toc a:hover { border-left-color: var(--accent); color: var(--text); }
+    .toc a:hover { background: var(--nav-hover-bg); color: var(--text); }
     .toc a:is(:target-current, .target-current) {
-      border-left-color: var(--accent);
-      color: var(--accent);
+      background: var(--nav-active-bg);
+      color: var(--text);
       font-weight: 600;
     }
     .content {
@@ -873,9 +882,9 @@ function renderShell(content, options = {}) {
       transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
     }
     .doc-action-btn:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-      background: var(--accent-soft);
+      border-color: var(--line-strong);
+      color: var(--text);
+      background: var(--nav-hover-bg);
     }
     .mobile-toc {
       display: none;
@@ -1038,7 +1047,7 @@ function renderShell(content, options = {}) {
     }
     .button:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
     .button.secondary { border-color: var(--line); background: var(--surface); color: var(--text); }
-    .button.secondary:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+    .button.secondary:hover { border-color: var(--line-strong); background: var(--nav-hover-bg); color: var(--text); }
     .home-section-label {
       margin: 34px 0 14px;
       font-family: var(--font-display);
@@ -1053,23 +1062,22 @@ function renderShell(content, options = {}) {
     }
     .card {
       border: 1px solid var(--line-soft);
-      border-radius: 20px;
+      border-radius: 18px;
       background: var(--surface-2);
       padding: 20px 22px;
       text-decoration: none;
       display: flex;
       flex-direction: column;
       gap: 6px;
-      transition: border-color 140ms ease, background-color 140ms ease, transform 140ms ease;
+      transition: border-color 140ms ease, background-color 140ms ease;
     }
     .card:hover {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      transform: translateY(-1px);
+      border-color: var(--line-strong);
+      background: var(--nav-hover-bg);
     }
     .card.is-highlight {
-      background: var(--accent-soft);
-      border-color: transparent;
+      background: var(--surface);
+      border-color: var(--line);
     }
     .card h3 { margin: 0; font-family: var(--font-display); font-size: 17px; font-weight: 700; }
     .card p { margin: 0; color: var(--muted); line-height: 1.5; font-size: 14px; }
@@ -1084,9 +1092,9 @@ function renderShell(content, options = {}) {
       justify-content: space-between;
       gap: 10px;
       padding: 14px 18px;
-      border-radius: 16px;
-      border: 1px solid var(--line);
-      background: var(--surface);
+      border-radius: 14px;
+      border: 1px solid var(--line-soft);
+      background: var(--surface-2);
       text-decoration: none;
       font-size: 14px;
       font-weight: 600;
@@ -1094,9 +1102,9 @@ function renderShell(content, options = {}) {
       transition: border-color 140ms ease, background-color 140ms ease;
     }
     .area-link:hover {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      color: var(--accent);
+      border-color: var(--line-strong);
+      background: var(--nav-hover-bg);
+      color: var(--text);
     }
     .doc-body { line-height: 1.72; font-size: 16px; }
     .doc-body h1, .doc-body h2, .doc-body h3, .doc-body h4 {
@@ -1289,9 +1297,9 @@ function renderShell(content, options = {}) {
     }
     .feedback-btn:hover,
     .feedback-btn.is-selected {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      color: var(--accent);
+      border-color: var(--line-strong);
+      background: var(--nav-active-bg);
+      color: var(--text);
     }
     .feedback-links {
       display: inline-flex;
@@ -1304,7 +1312,7 @@ function renderShell(content, options = {}) {
       font-weight: 600;
       font-size: 13px;
     }
-    .feedback-links a:hover { color: var(--accent); }
+    .feedback-links a:hover { color: var(--text); }
     .doc-pager {
       margin-top: 20px;
       padding-top: 24px;
@@ -1325,8 +1333,8 @@ function renderShell(content, options = {}) {
       transition: border-color 140ms ease, background-color 140ms ease;
     }
     .pager-link:hover {
-      border-color: var(--accent);
-      background: var(--accent-soft);
+      border-color: var(--line-strong);
+      background: var(--nav-hover-bg);
     }
     .pager-link.is-next { text-align: right; grid-column: 2; }
     .pager-dir { font-size: 12px; font-weight: 600; color: var(--muted); }
@@ -1419,9 +1427,9 @@ function renderShell(content, options = {}) {
       cursor: pointer;
     }
     .command-chip:hover {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      color: var(--accent);
+      border-color: var(--line-strong);
+      background: var(--nav-active-bg);
+      color: var(--text);
     }
     .command-result {
       display: block;
@@ -1429,7 +1437,7 @@ function renderShell(content, options = {}) {
       padding: 11px 14px;
       text-decoration: none;
     }
-    .command-result:hover { background: var(--accent-soft); }
+    .command-result:hover { background: var(--nav-hover-bg); }
     .command-result strong { display: block; font-size: 14px; color: var(--text); }
     .command-result span { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
     .drawer-backdrop {
@@ -1534,7 +1542,7 @@ function renderShell(content, options = {}) {
       font-weight: 600;
       cursor: pointer;
     }
-    .lang-trigger:hover { border-color: var(--accent); color: var(--accent); }
+    .lang-trigger:hover { border-color: var(--line-strong); background: var(--nav-hover-bg); color: var(--text); }
     .lang-menu {
       position: absolute;
       right: 0;
@@ -1563,8 +1571,8 @@ function renderShell(content, options = {}) {
       font-size: 13px;
       font-weight: 500;
     }
-    .lang-option:hover { background: var(--surface-2); color: var(--accent); }
-    .lang-option.is-active { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+    .lang-option:hover { background: var(--nav-hover-bg); color: var(--text); }
+    .lang-option.is-active { background: var(--nav-active-bg); color: var(--text); font-weight: 600; }
     .lang-code { font-family: var(--font-mono); font-size: 11px; opacity: 0.75; }
     .sidebar-mobile-tabs {
       display: none;
@@ -1647,7 +1655,7 @@ function renderShell(content, options = {}) {
       text-align: left;
       cursor: pointer;
     }
-    .doc-action-item:hover { background: var(--accent-soft); color: var(--accent); }
+    .doc-action-item:hover { background: var(--nav-hover-bg); color: var(--text); }
     .release-pill {
       display: inline-flex;
       align-items: center;
@@ -1655,20 +1663,20 @@ function renderShell(content, options = {}) {
       margin: 0 0 14px;
       padding: 5px 14px;
       border-radius: 999px;
-      background: var(--accent-soft);
-      border: 1px solid rgb(251 82 7 / 22%);
-      color: var(--accent);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--text);
       font-size: 12.5px;
-      font-weight: 700;
+      font-weight: 600;
       text-decoration: none;
-      transition: border-color 140ms ease, transform 140ms ease;
+      transition: border-color 140ms ease, background-color 140ms ease;
     }
-    .release-pill:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .release-pill:hover { border-color: var(--line-strong); background: var(--nav-hover-bg); }
     .release-pill-dot {
       width: 7px;
       height: 7px;
       border-radius: 999px;
-      background: var(--accent);
+      background: var(--status-green);
       flex-shrink: 0;
     }
     .code-tabs {
@@ -1698,11 +1706,11 @@ function renderShell(content, options = {}) {
       font-weight: 600;
       cursor: pointer;
     }
-    .code-tab-btn:hover { color: var(--text); background: var(--surface-3); }
+    .code-tab-btn:hover { color: var(--text); background: var(--nav-hover-bg); }
     .code-tab-btn[aria-selected="true"] {
-      background: var(--accent-soft);
-      border-color: rgb(251 82 7 / 26%);
-      color: var(--accent);
+      background: var(--nav-active-bg);
+      border-color: var(--line);
+      color: var(--text);
     }
     .code-tab-panel { padding: 0; }
     .code-tab-panel[hidden] { display: none; }
@@ -1768,7 +1776,7 @@ function renderShell(content, options = {}) {
       font-weight: 600;
       transition: border-color 140ms ease, background-color 140ms ease;
     }
-    .integration-tile:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+    .integration-tile:hover { border-color: var(--line-strong); background: var(--nav-hover-bg); color: var(--text); }
     .integration-badge {
       display: inline-flex;
       align-items: center;
