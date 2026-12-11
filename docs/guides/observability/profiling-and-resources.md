@@ -26,6 +26,49 @@ coreblow export-trajectory
 
 For repeatable multi-turn throughput and RTT regression benchmarking, pair exported trajectories with the dedicated **`corebench`** satellite repository (`coreblow/corebench`).
 
+## Pure-Rust HTTP Benchmarking with `coreblow-bench`
+
+For zero-jitter HTTP/1.1 RTT and Time-To-First-Byte (TTFB) benchmarking against local or remote Gateway endpoints without Node.js event-loop overhead, use the standalone pure-Rust `coreblow-bench` CLI crate (`crates/coreblow-bench`):
+
+```bash
+# Build and benchmark the default local Gateway health endpoint (http://127.0.0.1:19496/health)
+cargo run --manifest-path crates/coreblow-bench/Cargo.toml --release --
+
+# Authenticated POST benchmark with custom concurrency, warmup, and JSON output
+cargo run --manifest-path crates/coreblow-bench/Cargo.toml --release -- \
+  -c 8 -n 200 -w 10 -X POST \
+  -H "Content-Type: application/json" \
+  --token "<gateway-token>" \
+  -d '{"prompt":"ping"}' \
+  --timeout-ms 5000 \
+  --json \
+  http://127.0.0.1:19496/health
+```
+
+| Flag | Default | Description |
+| :--- | :--- | :--- |
+| `[URL]` or `--url <URL>` | `http://127.0.0.1:19496/health` | Target HTTP/1.1 URL |
+| `-c`, `--concurrency <N>` | `4` | Concurrent worker threads (`>= 1`) |
+| `-n`, `--requests <N>` | `100` | Total measured requests (`>= 1`) |
+| `-w`, `--warmup <N>` | `5` | Warmup requests discarded before timing |
+| `-X`, `--method <METHOD>` | `GET` | HTTP method |
+| `-H`, `--header <Name: Value>` | — | Custom HTTP header (repeatable) |
+| `--token <TOKEN>` | — | Adds `Authorization: Bearer <TOKEN>` |
+| `-d`, `--body <BODY>` | — | Request body string |
+| `-t`, `--timeout-ms <MS>` | `5000` | Per-request timeout in milliseconds |
+| `--json` / `--markdown` | human table | Emit machine-readable JSON or a Markdown summary table |
+| `-h`, `--help` / `-V`, `--version` | — | Print CLI usage or version |
+
+Each run reports TCP `connect`, `ttfb`, and full `rtt` latency statistics (`min`, `max`, `mean`, `stddev`, and `p50`/`p90`/`p95`/`p99` in both nearest-rank and R-7 linear-interpolated forms), `throughput_rps`, `successful_rps`, `throughput_bytes_per_sec`, HTTP `status_codes` and `errors` counts, and an equal-width `rtt_histogram` (up to `10` buckets).
+
+## Core Logging, Redaction, and Hybrid Search Performance
+
+CoreBlow includes runtime hot-path optimizations to keep Gateway latency steady under high tool and logging throughput:
+
+- **Asynchronous Buffered Log Writes (`src/logging/logger.ts`)**: File log appends enqueue into a per-file asynchronous write buffer capped at `4 MB` (`MAX_PENDING_LOG_BUFFER_BYTES`) with a graceful process-exit flush, avoiding synchronous disk I/O stalls on active turns.
+- **Cached Redaction Patterns & Native Fast Path (`src/logging/redact.ts`)**: Compiled redaction regexes are memoized in bounded caches (`256` individual patterns, `64` compiled pattern lists) and logging config lookups are cached with a `5s` TTL (`CONFIG_REDACTION_CACHE_TTL_MS`), delegating dynamic secret scanning to `@coreblow/native` (`AhoCorasick` + `RegexSet`) when available.
+- **Single-Pass `O(N)` Linear Hybrid BM25 (`src/memory/hybrid-search.ts`)**: Linear hybrid search computes document BM25 scores and the maximum BM25 normalization denominator in a single `O(N)` pass before fusing vector and keyword scores.
+
 ## Isolating Slow Turns & Busy Queues
 
 1. **Measure Gateway vs. Provider Latency**: Separate local pre-flight steps (workspace bootstrap assembly, Cory SQLite WAL recall, sandbox launch) from upstream model TTFT/TPS using `diagnostics.otel` or **Logs** (`logs.tail`).

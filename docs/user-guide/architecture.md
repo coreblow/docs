@@ -47,9 +47,23 @@ Every service registers explicitly with deterministic topological boot dependenc
 | `cory-knowledge-scribe` | `cory-memory`, `cory-skill-synthesizer` | Background decision wiki compilation and prepared zero-stall compaction |
 | `pr-workflow-orchestrator` | `tool-runtime`, `war-room-orchestrator` | Deterministic 5-gate verification runner with 2-retry circuit breaker |
 
+## Optional Rust Native Acceleration and Execution Sidecar
+
+CoreBlow pairs its TypeScript microkernel with two optional, 100% pure-Rust (zero C/C++ bindings) components that accelerate hot paths and isolate command execution while preserving full pure-TypeScript fallback compatibility:
+
+- **`@coreblow/native` N-API v9 Acceleration (`crates/coreblow-native`, `packages/native/index.ts`)**: Provides five native hot-path modules behind a single typed loader (`loadCoreBlowNative()`):
+  - **`fs_pinned`**: Descriptor-pinned Unix `*at` file writes (`pinnedWriteFile`).
+  - **`audio_dsp`**: Sinc PCM resampling (`resamplePcm`) and G.711 μ-law codecs (`pcmToMulaw`, `mulawToPcm`), also resolved directly by `extensions/voice-call/src/telephony-audio.ts`.
+  - **`memory_engine`**: Binary `f32` vector serialization (`encodeF32VectorsBinary`, `decodeF32VectorsBinary`) and batch cosine top-K similarity search (`cosineSimilarityF32`, `batchCosineTopK`).
+  - **`security_scan`**: ReDoS-free `AhoCorasick` + `RegexSet` secret redaction (`redactSecretsFast`, `redactDynamicSecretsFast`).
+  - **`archive_safe`**: Streaming `.zip`, `.tar`, and `.tar.gz` extraction (`extractArchiveSafe`) with path-traversal, symlink, entry-count, and extracted-size guards.
+- **Per-Triple Prebuilt Resolution & Transparent TypeScript Fallback**: `resolveNativePlatformTriple()` maps the host OS, CPU architecture, and Linux libc (`glibc` vs. `musl`) to one of 8 prebuilt package targets (`@coreblow/native-darwin-arm64`, `@coreblow/native-darwin-x64`, `@coreblow/native-linux-x64-gnu`, `@coreblow/native-linux-x64-musl`, `@coreblow/native-linux-arm64-gnu`, `@coreblow/native-linux-arm64-musl`, `@coreblow/native-win32-x64-msvc`, `@coreblow/native-win32-arm64-msvc`), checking for a local `coreblow-native.<triple>.node` artifact before resolving the platform package. If no prebuilt binary is installed—or if `COREBLOW_DISABLE_NATIVE=1` (`true` / `yes`) is set—all callers fall back automatically to pure TypeScript.
+- **`coreblow-execd` Rust Sandbox Sidecar (`crates/coreblow-execd`, `src/execution/execd-client.ts`)**: Bundled alongside per-triple `@coreblow/native-<triple>` packages to run sandboxed shell commands over length-prefixed binary stdio framing with OS-native isolation and automatic fallback to TypeScript OS sandboxing (see [Execution Sandboxing & Isolated Code Execution](/guides/security/sandboxing)).
+
 ## Related Documentation
 
 - [Microkernel Design](/user-guide/architecture)
+- [Execution Sandboxing & Isolated Code Execution](/guides/security/sandboxing)
 - [CoreFlow Orchestration](/user-guide/coreflow-microkernel)
 - [Cory 4-Layer Memory](/user-guide/memory-and-rag)
 - [EvoLoop Cognitive Skills](/user-guide/tools-and-skills)

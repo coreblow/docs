@@ -73,6 +73,15 @@ CoreBlow Studio Desktop enforces hardened Electron isolation boundaries:
 - Managed local Gateway daemon spawns isolate execution via `ELECTRON_RUN_AS_NODE=1`.
 - Screen-capture capabilities require explicit interactive user consent before sharing frames into any agent turn.
 
+## Parallel Tauri 2.0 Rust Desktop Shell (PoC)
+
+Electron (`apps/desktop/electron/`) remains the **canonical production** CoreBlow Studio Desktop shell used for signed multi-OS installers and standard operator workflows. In parallel, CoreBlow maintains a **Proof-of-Concept (PoC)** Rust desktop shell under `apps/desktop/src-tauri/` (`coreblow-desktop`) built on Tauri 2.0 to evaluate native OS webviews (WKWebView on macOS, WebKitGTK on Linux, WebView2 on Windows):
+
+- **Embedded Shared Frontend**: Compiles the existing Vite + React UI (`../dist`) directly into the binary via the default `custom-protocol` feature (`tauri/custom-protocol`) with `withGlobalTauri: true`.
+- **Zero-Dependency Frontend Bridge (`apps/desktop/src/bridge/tauri-bridge.ts`)**: Implements the same `window.coreblowDesktop` contract expected by the React renderer by delegating to `window.__TAURI_INTERNALS__.invoke` and `window.__TAURI__.event.listen` without introducing extra runtime npm dependencies into `apps/desktop/`.
+- **Local Origin & CSP Alignment**: `apps/desktop/index.html` permits `tauri:` and `ipc:` (`http://ipc.localhost`) alongside `'self'` and loopback Gateway endpoints, and Gateway `checkBrowserOrigin` accepts packaged Tauri desktop origins strictly for verified local clients (see [Network Hardening](/guides/security/network-hardening)).
+- **3-OS PoC Verification**: Verified across macOS, Linux, and Windows in `.github/workflows/desktop-tauri-ci.yml` as a non-blocking parallel track alongside the production Electron release pipeline.
+
 ## Related Documentation
 
 - [Desktop OS Install Guides](/getting-started/install/macos)
